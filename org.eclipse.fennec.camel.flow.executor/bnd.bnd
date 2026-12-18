@@ -6,6 +6,7 @@ Bundle-Description: Runs flows: a flow (XMI) arrives as factory configuration, t
 -buildpath: \
 	org.osgi.framework;version=latest,\
 	org.osgi.util.tracker;version=latest,\
+	org.osgi.service.condition;version=latest,\
 	org.osgi.service.component.annotations;version=latest,\
 	org.osgi.service.metatype.annotations;version=latest,\
 	org.eclipse.fennec.camel.flow;version=snapshot,\

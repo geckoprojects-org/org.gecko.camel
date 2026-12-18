@@ -1,0 +1,58 @@
+/**
+ * Copyright (c) 2012 - 2026 Data In Motion and others.
+ * All rights reserved.
+ *
+ * This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License 2.0
+ * which is available at https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ *
+ * Contributors:
+ *     Mark Hoffmann - initial API and implementation
+ */
+// Release gate of an adapter (applied by every org.eclipse.fennec.camel.adapter.* project):
+// adapter.bndrun must resolve to exactly the checked-in -runbundles, and the OSGi test must pass,
+// before the adapter goes into the release catalog. After a deliberate change of the adapter (or the
+// base), write the new -runbundles with ./gradlew resolve.adapter -PupdateAdapters
+
+// adapter.bndrun includes the platform base: a change there must resolve the gate again (Gradle only
+// knows the bndrun of the task itself)
+def bndruns = files("adapter.bndrun", "test.bndrun",
+	rootProject.file("org.eclipse.fennec.camel.platform/base.bndrun"))
+
+def resolveAdapter = tasks.named("resolve.adapter") {
+	failOnChanges = !providers.gradleProperty("updateAdapters").isPresent()
+	inputs.files(bndruns)
+}
+
+def resolveTask = tasks.named("resolve.test") {
+	outputBndrun = layout.buildDirectory.file("test.bndrun")
+	inputs.files(bndruns)
+	// resolve.adapter may rewrite adapter.bndrun (-PupdateAdapters), which test.bndrun includes
+	mustRunAfter resolveAdapter
+}
+
+// The gate passes only if its tests ran: the bnd launcher reports a test bundle that does not
+// resolve, but the task stays green. A gate without a test report, or with zero tests, fails.
+def reports = layout.buildDirectory.dir("test-reports/testOSGi")
+tasks.named("testOSGi") {
+	bndrun = resolveTask.flatMap { it.outputBndrun }
+	doFirst {
+		project.delete(reports)
+	}
+	doLast {
+		def xml = fileTree(reports) { include "TEST-*.xml" }.files
+		int tests = xml.sum(0) { f ->
+			def m = (f.text =~ /<testsuite[^>]*\btests="(\d+)"/)
+			m.find() ? (m.group(1) as int) : 0
+		} as int
+		if (tests == 0) {
+			throw new GradleException("Release gate ${project.name}: no OSGi test ran (does the test bundle resolve? see the testOSGi output)")
+		}
+	}
+}
+
+tasks.named("check") {
+	dependsOn resolveAdapter
+}

@@ -32,6 +32,11 @@ Flow (XMI)  --resolver-->  feature.json (bundles + the flow as configuration)
   property `nsURI` of the data format reference names the model; the model bundle is then a
   requirement of the flow like a component (capability `org.eclipse.emf.ecore.generated_package`).
   A model reaches the catalog through a release gate of its own, like an adapter.
+- **Flow lifecycle**: per flow configuration the executor waits for the requirements, runs the
+  routes once all are present, stops them when one goes and runs them again when it is back. A
+  changed configuration replaces only that flow. Each flow has a `FlowStatus` service (`flow.id`,
+  `flow.version`, `flow.state` = WAITING/RUNNING/FAILED/STOPPED, missing requirements) and, while it
+  runs, a `Condition` `org.eclipse.fennec.camel.flow~<id>`.
 - **Runtime**: the platform base (Camel core, camel-core-osgi, flow model, executor, SCR,
   ConfigAdmin, slf4j) plus what the flow needs. ServiceLoader across bundles is mediated by nslm,
   a framework extension (no SPI Fly).
