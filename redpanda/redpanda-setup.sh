@@ -4,8 +4,8 @@
 # Based on redpanda-quickstart-one-broker setup
 
 # Environment Variables
-export REDPANDA_IMAGE="docker.redpanda.com/redpandadata/redpanda:v25.2.4"
-export CONSOLE_IMAGE="docker.redpanda.com/redpandadata/console:v3.2.1"
+export REDPANDA_IMAGE="docker.io/redpandadata/redpanda:v25.2.4"
+export CONSOLE_IMAGE="docker.io/redpandadata/console:v3.2.1"
 export PROJECT_NAME="redpanda-quickstart-one-broker"
 
 # Colors for output

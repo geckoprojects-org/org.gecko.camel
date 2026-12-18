@@ -137,8 +137,8 @@ docker compose ps
 Das Script setzt automatisch folgende Variablen:
 
 ```bash
-REDPANDA_IMAGE="docker.redpanda.com/redpandadata/redpanda:v25.2.4"
-CONSOLE_IMAGE="docker.redpanda.com/redpandadata/console:v3.2.1"
+REDPANDA_IMAGE="docker.io/redpandadata/redpanda:v25.2.4"
+CONSOLE_IMAGE="docker.io/redpandadata/console:v3.2.1"
 PROJECT_NAME="redpanda-quickstart-one-broker"
 ```
 
