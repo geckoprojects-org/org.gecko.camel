@@ -1,0 +1,31 @@
+Bundle-Name: Fennec Camel Catalog Scanner
+Bundle-Description: Builds a component catalog: expands Karaf features into bundles, fetches them into a local repository with Maven layout, wraps plain jars with bnd, maps manifests onto capabilities and requirements and Camel metadata onto component twins. Plain Java, runs outside OSGi.
+
+-library: enableEMF
+
+-buildpath: \
+	org.eclipse.fennec.camel.catalog;version=snapshot,\
+	org.osgi.resource;version=latest,\
+	biz.aQute.bndlib;version=latest,\
+	biz.aQute.bnd.util;version=latest,\
+	camel-tooling-model;version=latest,\
+	camel-util-json;version=latest
+
+Private-Package: org.eclipse.fennec.camel.catalog.scanner
+Main-Class: org.eclipse.fennec.camel.catalog.scanner.CatalogScanner
+
+# Runtime dependencies of bndlib for the scan task (outside OSGi, see build.gradle)
+-buildpath.runtime: \
+	org.osgi.service.repository;version=latest,\
+	org.osgi.service.serviceloader;version=latest,\
+	org.osgi.util.function;version=latest,\
+	org.osgi.util.promise;version=latest,\
+	org.osgi.util.tracker;version=latest,\
+	org.osgi.dto;version=latest,\
+	org.osgi.service.log;version=latest,\
+	org.osgi.namespace.contract;version=latest,\
+	org.osgi.namespace.extender;version=latest,\
+	org.osgi.namespace.implementation;version=latest,\
+	org.osgi.namespace.service;version=latest,\
+	slf4j.api;version=latest,\
+	slf4j.simple;version=latest

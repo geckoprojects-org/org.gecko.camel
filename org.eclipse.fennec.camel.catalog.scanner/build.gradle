@@ -1,0 +1,23 @@
+// Runs the scanner outside OSGi on the build path, e.g.
+// ./gradlew :org.eclipse.fennec.camel.catalog.scanner:scan
+tasks.register("scan", JavaExec) {
+	group = "fennec"
+	description = "Scans the Camel features of the prototype into a catalog XMI"
+	dependsOn "jar"
+	classpath = sourceSets.main.output + sourceSets.main.compileClasspath
+	mainClass = "org.eclipse.fennec.camel.catalog.scanner.CatalogScanner"
+	def ws = rootProject.layout.projectDirectory
+	args = providers.gradleProperty("scanArgs").map { it.split(" ").toList() }.getOrElse([
+		"--features", ws.file("org.eclipse.fennec.camel.catalog.scanner/features/apache-camel-4.18.4-features.xml").asFile.path,
+		"--repo", layout.buildDirectory.dir("repository").get().asFile.path,
+		"--name", "camel-4.18.4-prototype",
+		"--base", "camel-core",
+		"--feature", "camel-kafka",
+		"--feature", "camel-paho-mqtt5",
+		"--feature", "camel-ftp",
+		"--feature", "camel-minio",
+		"--feature", "camel-jackson",
+		"--exclude", "spifly",
+		"--out", layout.buildDirectory.file("catalog/camel-4.18.4-prototype.catalog").get().asFile.path
+	])
+}
