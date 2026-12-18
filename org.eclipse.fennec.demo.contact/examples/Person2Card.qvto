@@ -1,0 +1,44 @@
+/*
+ * Copyright (c) 2012 - 2026 Data In Motion and others.
+ * All rights reserved.
+ *
+ * This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License 2.0
+ * which is available at https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ *
+ * Contributors:
+ *     Mark Hoffmann - initial API and implementation
+ */
+-- An addressbook person (http://example.de/person/1.0) becomes a contact card
+-- (http://example.de/contact/1.0): e-mail contacts become e-mail addresses, mobile contacts
+-- become mobile phone numbers.
+modeltype AB uses 'http://example.de/person/1.0';
+modeltype CT uses 'http://example.de/contact/1.0';
+
+transformation Person2Card(in person : AB, out card : CT) {
+
+    main() {
+        person.objectsOfType(Person)->map toCard();
+    }
+
+    mapping Person::toCard() : Card {
+        givenName := self.firstName;
+        familyName := self.lastName;
+        formattedName := self.firstName + ' ' + self.lastName;
+        birthday := self.birthDate;
+        emails := self.contacts->select(c | c.type = ContactType::EMAIL)->map toEmail();
+        phones := self.contacts->select(c | c.type = ContactType::MOBILE)->map toPhone();
+    }
+
+    mapping Contact::toEmail() : Email {
+        address := self.value;
+        kind := Kind::home;
+    }
+
+    mapping Contact::toPhone() : Phone {
+        number := self.value;
+        kind := Kind::mobile;
+    }
+}

@@ -44,6 +44,17 @@ javac.target: 21
 		poll.time=-1; \
 		name="Adapters"
 
+# The model tooling flows use (Eclipse Fennec M2X: OCL, QVT-O, M2T), curated like the adapters;
+# snapshots from the Sonatype Central snapshot repository.
+-plugin.7.Models: \
+	aQute.bnd.repository.maven.provider.MavenBndRepository; \
+		snapshotUrl="https://central.sonatype.com/repository/maven-snapshots/"; \
+		releaseUrl=https://repo.maven.apache.org/maven2/; \
+		index=${.}/models.mvn; \
+		readOnly=true; \
+		poll.time=-1; \
+		name="Models"
+
 # Bundles not published anywhere yet, kept in the workspace with Maven layout (cnf/local); bnd
 # fetches them into the local Maven repository like any other release.
 -plugin.9.Local: \
