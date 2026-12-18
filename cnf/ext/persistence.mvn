@@ -15,7 +15,6 @@ org.eclipse.fennec.persistence:org.eclipse.fennec.query.model:0.1.0-SNAPSHOT
 org.eclipse.fennec.persistence:org.eclipse.fennec.command.model:0.1.0-SNAPSHOT
 org.eclipse.fennec.persistence:org.eclipse.fennec.expression.model:0.1.0-SNAPSHOT
 org.eclipse.fennec.persistence:org.eclipse.fennec.expression.ocl:0.1.0-SNAPSHOT
-org.osgi:org.osgi.util.pushstream:1.1.0
 org.eclipse.fennec.emf:org.eclipse.fennec.emf.osgi.metadata:1.1.0-SNAPSHOT
 org.eclipse.fennec.emf:org.eclipse.fennec.emf.osgi.eobject.registry:1.1.0-SNAPSHOT
 #
