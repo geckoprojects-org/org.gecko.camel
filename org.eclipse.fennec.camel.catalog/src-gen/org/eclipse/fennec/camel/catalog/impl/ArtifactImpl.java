@@ -27,6 +27,7 @@ import org.eclipse.emf.ecore.impl.ENotificationImpl;
 import org.eclipse.emf.ecore.impl.MinimalEObjectImpl;
 
 import org.eclipse.emf.ecore.util.EObjectContainmentWithInverseEList;
+import org.eclipse.emf.ecore.util.EObjectResolvingEList;
 import org.eclipse.emf.ecore.util.InternalEList;
 
 import org.eclipse.fennec.camel.catalog.Artifact;
@@ -60,6 +61,7 @@ import org.eclipse.fennec.camel.catalog.WrapInstruction;
  *   <li>{@link org.eclipse.fennec.camel.catalog.impl.ArtifactImpl#getWrap <em>Wrap</em>}</li>
  *   <li>{@link org.eclipse.fennec.camel.catalog.impl.ArtifactImpl#getCapabilities <em>Capabilities</em>}</li>
  *   <li>{@link org.eclipse.fennec.camel.catalog.impl.ArtifactImpl#getRequirements <em>Requirements</em>}</li>
+ *   <li>{@link org.eclipse.fennec.camel.catalog.impl.ArtifactImpl#getCompanions <em>Companions</em>}</li>
  * </ul>
  *
  * @generated
@@ -324,6 +326,16 @@ public class ArtifactImpl extends MinimalEObjectImpl.Container implements Artifa
 	 * @ordered
 	 */
 	protected EList<Requirement> requirements;
+
+	/**
+	 * The cached value of the '{@link #getCompanions() <em>Companions</em>}' reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getCompanions()
+	 * @generated
+	 * @ordered
+	 */
+	protected EList<Artifact> companions;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -713,6 +725,19 @@ public class ArtifactImpl extends MinimalEObjectImpl.Container implements Artifa
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
+	@Override
+	public EList<Artifact> getCompanions() {
+		if (companions == null) {
+			companions = new EObjectResolvingEList<Artifact>(Artifact.class, this, CatalogPackage.ARTIFACT__COMPANIONS);
+		}
+		return companions;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
 	@SuppressWarnings("unchecked")
 	@Override
 	public NotificationChain eInverseAdd(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
@@ -782,6 +807,8 @@ public class ArtifactImpl extends MinimalEObjectImpl.Container implements Artifa
 				return getCapabilities();
 			case CatalogPackage.ARTIFACT__REQUIREMENTS:
 				return getRequirements();
+			case CatalogPackage.ARTIFACT__COMPANIONS:
+				return getCompanions();
 		}
 		return super.eGet(featureID, resolve, coreType);
 	}
@@ -842,6 +869,10 @@ public class ArtifactImpl extends MinimalEObjectImpl.Container implements Artifa
 				getRequirements().clear();
 				getRequirements().addAll((Collection<? extends Requirement>)newValue);
 				return;
+			case CatalogPackage.ARTIFACT__COMPANIONS:
+				getCompanions().clear();
+				getCompanions().addAll((Collection<? extends Artifact>)newValue);
+				return;
 		}
 		super.eSet(featureID, newValue);
 	}
@@ -899,6 +930,9 @@ public class ArtifactImpl extends MinimalEObjectImpl.Container implements Artifa
 			case CatalogPackage.ARTIFACT__REQUIREMENTS:
 				getRequirements().clear();
 				return;
+			case CatalogPackage.ARTIFACT__COMPANIONS:
+				getCompanions().clear();
+				return;
 		}
 		super.eUnset(featureID);
 	}
@@ -941,6 +975,8 @@ public class ArtifactImpl extends MinimalEObjectImpl.Container implements Artifa
 				return capabilities != null && !capabilities.isEmpty();
 			case CatalogPackage.ARTIFACT__REQUIREMENTS:
 				return requirements != null && !requirements.isEmpty();
+			case CatalogPackage.ARTIFACT__COMPANIONS:
+				return companions != null && !companions.isEmpty();
 		}
 		return super.eIsSet(featureID);
 	}

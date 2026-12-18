@@ -43,7 +43,7 @@ import org.osgi.annotation.versioning.ProviderType;
  * @generated
  */
 @ProviderType
-@EPackage(uri = CatalogPackage.eNS_URI, fingerprint = "fp1:168c684322aed5daa8b2fbfbc9ef6d1804b02aa27236e7c2258e4d9ea2894264", genModel = "/model/camel-catalog.genmodel", genModelSourceLocations = {"model/camel-catalog.genmodel","org.eclipse.fennec.camel.catalog/model/camel-catalog.genmodel"}, ecore = "/model/camel-catalog.ecore", ecoreSourceLocations = "/model/camel-catalog.ecore")
+@EPackage(uri = CatalogPackage.eNS_URI, fingerprint = "fp1:8a3821e9a952e42266e6a9ce2d97d8332445e14a6a63f6ab01d75db73c50fda0", genModel = "/model/camel-catalog.genmodel", genModelSourceLocations = {"model/camel-catalog.genmodel","org.eclipse.fennec.camel.catalog/model/camel-catalog.genmodel"}, ecore = "/model/camel-catalog.ecore", ecoreSourceLocations = "/model/camel-catalog.ecore")
 public interface CatalogPackage extends org.eclipse.emf.ecore.EPackage {
 	/**
 	 * The package name.
@@ -378,13 +378,22 @@ public interface CatalogPackage extends org.eclipse.emf.ecore.EPackage {
 	int ARTIFACT__REQUIREMENTS = 14;
 
 	/**
+	 * The feature id for the '<em><b>Companions</b></em>' reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int ARTIFACT__COMPANIONS = 15;
+
+	/**
 	 * The number of structural features of the '<em>Artifact</em>' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int ARTIFACT_FEATURE_COUNT = 15;
+	int ARTIFACT_FEATURE_COUNT = 16;
 
 	/**
 	 * The number of operations of the '<em>Artifact</em>' class.
@@ -1783,6 +1792,17 @@ public interface CatalogPackage extends org.eclipse.emf.ecore.EPackage {
 	EReference getArtifact_Requirements();
 
 	/**
+	 * Returns the meta object for the reference list '{@link org.eclipse.fennec.camel.catalog.Artifact#getCompanions <em>Companions</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the reference list '<em>Companions</em>'.
+	 * @see org.eclipse.fennec.camel.catalog.Artifact#getCompanions()
+	 * @see #getArtifact()
+	 * @generated
+	 */
+	EReference getArtifact_Companions();
+
+	/**
 	 * Returns the meta object for class '{@link org.eclipse.fennec.camel.catalog.WrapInstruction <em>Wrap Instruction</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -2982,6 +3002,14 @@ public interface CatalogPackage extends org.eclipse.emf.ecore.EPackage {
 		 * @generated
 		 */
 		EReference ARTIFACT__REQUIREMENTS = eINSTANCE.getArtifact_Requirements();
+
+		/**
+		 * The meta object literal for the '<em><b>Companions</b></em>' reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference ARTIFACT__COMPANIONS = eINSTANCE.getArtifact_Companions();
 
 		/**
 		 * The meta object literal for the '{@link org.eclipse.fennec.camel.catalog.impl.WrapInstructionImpl <em>Wrap Instruction</em>}' class.

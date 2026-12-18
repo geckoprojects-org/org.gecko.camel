@@ -140,6 +140,8 @@ public class CatalogScanner {
 			catalog.getComponents().addAll(twins);
 		}
 
+		addCompanions(features, config, baseKeys, artifacts, twinsByArtifact);
+
 		TargetPlatform platform = platform(config, repo, catalog);
 		for (String key : baseKeys) {
 			Artifact a = artifacts.get(key);
@@ -154,6 +156,33 @@ public class CatalogScanner {
 		}
 		catalog.getPlatforms().add(platform);
 		return catalog;
+	}
+
+	/**
+	 * Records the Karaf feature membership: the artifacts of a component feature (without the base)
+	 * become companions of the artifacts in it that carry twins. Wrapped jars import everything
+	 * optionally, so only the feature says that kafka-clients needs zstd, snappy and lz4.
+	 */
+	private void addCompanions(KarafFeatures features, Config config, Set<String> baseKeys,
+			Map<String, Artifact> artifacts, Map<Artifact, List<ComponentTwin>> twinsByArtifact) {
+		for (String feature : config.componentFeatures()) {
+			List<Artifact> members = features.expand(feature, config.excludedFeatures(), new LinkedHashSet<>())
+					.stream()
+					.map(b -> b.coordinates().toString())
+					.filter(k -> !baseKeys.contains(k))
+					.map(artifacts::get)
+					.toList();
+			for (Artifact owner : members) {
+				if (twinsByArtifact.getOrDefault(owner, List.of()).isEmpty()) {
+					continue;
+				}
+				for (Artifact companion : members) {
+					if (companion != owner && !owner.getCompanions().contains(companion)) {
+						owner.getCompanions().add(companion);
+					}
+				}
+			}
+		}
 	}
 
 	private Artifact artifact(BundleRef ref, Repository repo, LocalRepository local) throws Exception {

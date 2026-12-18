@@ -47,6 +47,7 @@ import org.osgi.annotation.versioning.ProviderType;
  *   <li>{@link org.eclipse.fennec.camel.catalog.Artifact#getWrap <em>Wrap</em>}</li>
  *   <li>{@link org.eclipse.fennec.camel.catalog.Artifact#getCapabilities <em>Capabilities</em>}</li>
  *   <li>{@link org.eclipse.fennec.camel.catalog.Artifact#getRequirements <em>Requirements</em>}</li>
+ *   <li>{@link org.eclipse.fennec.camel.catalog.Artifact#getCompanions <em>Companions</em>}</li>
  * </ul>
  *
  * @see org.eclipse.fennec.camel.catalog.CatalogPackage#getArtifact()
@@ -409,5 +410,20 @@ public interface Artifact extends EObject {
 	 * @generated
 	 */
 	EList<Requirement> getRequirements();
+
+	/**
+	 * Returns the value of the '<em><b>Companions</b></em>' reference list.
+	 * The list contents are of type {@link org.eclipse.fennec.camel.catalog.Artifact}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * Bundles the Karaf feature of this artifact lists with it (without the base feature). Wrapped jars import everything optionally, so their real dependencies (e.g. the compression libraries of kafka-clients) are not visible as mandatory requirements; the resolver treats companions as mandatory requirements of this artifact. Set on artifacts that carry component twins.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Companions</em>' reference list.
+	 * @see org.eclipse.fennec.camel.catalog.CatalogPackage#getArtifact_Companions()
+	 * @model
+	 * @generated
+	 */
+	EList<Artifact> getCompanions();
 
 } // Artifact

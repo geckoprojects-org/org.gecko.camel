@@ -144,6 +144,11 @@
         <details key="documentation" value="Requirements of the manifest (osgi.wiring.package, osgi.ee, osgi.extender ...)"/>
       </eAnnotations>
     </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="companions" upperBound="-1" eType="#//Artifact">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="Bundles the Karaf feature of this artifact lists with it (without the base feature). Wrapped jars import everything optionally, so their real dependencies (e.g. the compression libraries of kafka-clients) are not visible as mandatory requirements; the resolver treats companions as mandatory requirements of this artifact. Set on artifacts that carry component twins."/>
+      </eAnnotations>
+    </eStructuralFeatures>
   </eClassifiers>
   <eClassifiers xsi:type="ecore:EEnum" name="ArtifactOrigin">
     <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">

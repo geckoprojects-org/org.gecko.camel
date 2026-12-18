@@ -547,6 +547,16 @@ public class CatalogPackageImpl extends EPackageImpl implements CatalogPackage {
 	 * @generated
 	 */
 	@Override
+	public EReference getArtifact_Companions() {
+		return (EReference)artifactEClass.getEStructuralFeatures().get(15);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public EClass getWrapInstruction() {
 		return wrapInstructionEClass;
 	}
@@ -1471,6 +1481,7 @@ public class CatalogPackageImpl extends EPackageImpl implements CatalogPackage {
 		createEReference(artifactEClass, ARTIFACT__WRAP);
 		createEReference(artifactEClass, ARTIFACT__CAPABILITIES);
 		createEReference(artifactEClass, ARTIFACT__REQUIREMENTS);
+		createEReference(artifactEClass, ARTIFACT__COMPANIONS);
 
 		wrapInstructionEClass = createEClass(WRAP_INSTRUCTION);
 		createEAttribute(wrapInstructionEClass, WRAP_INSTRUCTION__SOURCE);
@@ -1637,6 +1648,7 @@ public class CatalogPackageImpl extends EPackageImpl implements CatalogPackage {
 		initEReference(getArtifact_Wrap(), this.getWrapInstruction(), null, "wrap", null, 0, 1, Artifact.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getArtifact_Capabilities(), this.getCapability(), this.getCapability_Resource(), "capabilities", null, 0, -1, Artifact.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getArtifact_Requirements(), this.getRequirement(), this.getRequirement_Resource(), "requirements", null, 0, -1, Artifact.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getArtifact_Companions(), this.getArtifact(), null, "companions", null, 0, -1, Artifact.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(wrapInstructionEClass, WrapInstruction.class, "WrapInstruction", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getWrapInstruction_Source(), ecorePackage.getEString(), "source", null, 0, 1, WrapInstruction.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
