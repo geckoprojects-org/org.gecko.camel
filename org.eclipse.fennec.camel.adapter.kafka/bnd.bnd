@@ -14,6 +14,8 @@ Test-Cases: ${classes;HIERARCHY_INDIRECTLY_ANNOTATED;org.junit.platform.commons.
 	camel-base;version=latest,\
 	camel-core-model;version=latest,\
 	camel-support;version=latest,\
+	camel-util;version=latest,\
+	jakarta.xml.bind-api;version=latest,\
 	org.apache.kafka.clients;version=snapshot
 
 Private-Package: org.eclipse.fennec.camel.adapter.kafka

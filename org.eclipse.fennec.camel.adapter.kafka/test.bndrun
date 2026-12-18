@@ -7,3 +7,7 @@
 
 -runrequires.test: \
 	bnd.identity;id='org.eclipse.fennec.camel.adapter.kafka'
+
+# broker of the production test (Redpanda in Podman, see build.gradle)
+-runproperties.test: \
+	fennec.kafka.gate.brokers=localhost:29092
