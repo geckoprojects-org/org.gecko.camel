@@ -18,9 +18,9 @@ import java.util.Map;
 
 import org.eclipse.fennec.camel.camelspring.CamelSpringPackage;
 
-import org.gecko.emf.osgi.configurator.EPackageConfigurator;
+import org.eclipse.fennec.emf.osgi.configurator.EPackageConfigurator;
 
-import org.gecko.emf.osgi.constants.EMFNamespaces;
+import org.eclipse.fennec.emf.osgi.constants.EMFNamespaces;
 
 /**
  * <!-- begin-user-doc -->
@@ -32,6 +32,14 @@ import org.gecko.emf.osgi.constants.EMFNamespaces;
  */
 public class CamelSpringEPackageConfigurator implements EPackageConfigurator {
 	
+	/**
+	 * The fingerprint of this model version, computed from the <code>.ecore</code> at build
+	 * time. It identifies the model content, not the artifact - see the <code>emf.fingerprint</code>
+	 * service property.
+	 * @generated
+	 */
+	public static final String FINGERPRINT = "fp1:805c27be92f5263ae00ba7e1d5442e2111a71bc38b6c32c9b00f5382e75d6c09";
+
 	private CamelSpringPackage ePackage;
 
 	protected CamelSpringEPackageConfigurator(CamelSpringPackage ePackage){
@@ -40,7 +48,7 @@ public class CamelSpringEPackageConfigurator implements EPackageConfigurator {
 	
 	/**
 	 * (non-Javadoc)
-	 * @see org.gecko.emf.osgi.EPackageRegistryConfigurator#configureEPackage(org.eclipse.emf.ecore.EPackage.Registry)
+	 * @see org.eclipse.fennec.emf.osgi.EPackageRegistryConfigurator#configureEPackage(org.eclipse.emf.ecore.EPackage.Registry)
 	 * @generated
 	 */
 	@Override
@@ -50,7 +58,7 @@ public class CamelSpringEPackageConfigurator implements EPackageConfigurator {
 	
 	/**
 	 * (non-Javadoc)
-	 * @see org.gecko.emf.osgi.EPackageRegistryConfigurator#unconfigureEPackage(org.eclipse.emf.ecore.EPackage.Registry)
+	 * @see org.eclipse.fennec.emf.osgi.EPackageRegistryConfigurator#unconfigureEPackage(org.eclipse.emf.ecore.EPackage.Registry)
 	 * @generated
 	 */
 	@Override
@@ -64,10 +72,12 @@ public class CamelSpringEPackageConfigurator implements EPackageConfigurator {
 	 */
 	public Map<String, Object> getServiceProperties() {
 		Map<String, Object> properties = new HashMap<String, Object>();
-		properties.put(EMFNamespaces.EMF_MODEL_NAME, CamelSpringPackage.eNAME);
+		properties.put(EMFNamespaces.EMF_NAME, CamelSpringPackage.eNAME);
 		properties.put(EMFNamespaces.EMF_MODEL_NSURI, CamelSpringPackage.eNS_URI);
+		properties.put(EMFNamespaces.EMF_MODEL_REGISTRATION, EMFNamespaces.MODEL_REGISTRATION_PROVIDED);
 		properties.put(EMFNamespaces.EMF_MODEL_FILE_EXT, "camelspring");
 		properties.put(EMFNamespaces.EMF_MODEL_VERSION, "1.0");
+		properties.put(EMFNamespaces.EMF_MODEL_FINGERPRINT, FINGERPRINT);
 		return properties;
 	}
 }

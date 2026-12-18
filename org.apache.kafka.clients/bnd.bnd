@@ -1,7 +1,10 @@
-lib.version: 3.8.0
+lib.version: 3.9.2
+# lz4-java moved to at.yawk.lz4 (CVE fixes); that jar exports no packages, so it is embedded here
+lz4.version: 1.10.1
 
 -buildpath:  \
-	org.apache.kafka:kafka-clients;version=${lib.version}
+	org.apache.kafka:kafka-clients;version=${lib.version},\
+	at.yawk.lz4:lz4-java;version=${lz4.version}
 	
 -includeresource: \
 	OSGI-OPT/src=@${repo;org.apache.kafka:kafka-clients:jar:sources;${lib.version};EXACT},\
@@ -15,7 +18,8 @@ Bundle-Vendor: Data In Motion consulting GmbH
 Export-Package: \
 	kafka.*,\
 	common.message.*,\
-	org.apache.kafka.*
+	org.apache.kafka.*,\
+	net.jpountz.*
 Import-Package: \
 	sun*;'resolution:'=optional,\
 	com.google*;'resolution:'=optional,\

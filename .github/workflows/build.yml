@@ -1,39 +1,70 @@
+# Licence header check, build, unit and OSGi integration tests — on every branch.
+# This is the only place the tests run. Jenkins (see Jenkinsfile) waits for this check ("verify")
+# and then builds and publishes snapshots and releases, which is why there is no snapshot or
+# release workflow here. Set up after geckoprojects-org/org.gecko.messaging.
 name: CI Build
 
 on:
   push:
-    branches: [ "*" ]
+    branches:
+      - '**'
   pull_request:
-    branches: [ "*" ]
 
-env:
-  LC_ALL: en_US.UTF-8
-  GRADLE_OPTS: >-
-    -Dorg.gradle.parallel=true
+# Least privilege: this workflow only reads the repository.
+permissions:
+  contents: read
 
-defaults:
-  run:
-    shell: bash
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  build:
-    name: Gradle Build
+  verify:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # the test reports are published as check runs
+      checks: write
     steps:
-    - name: Git Checkout
-      uses: actions/checkout@v4
-    - name: Gradle Wrapper Validation
-      uses: gradle/actions/wrapper-validation@v4
-    - name: Set up Java
-      uses: actions/setup-java@v4
-      with:
-        distribution: "temurin"
-        cache: "gradle"
-        java-version: 17
-    - name: Grant execute permission for gradlew
-      run: chmod +x ./gradlew
-    - name: Gradle version
-      run: ./gradlew --no-daemon --version
-    - name: Build with Gradle
-      run: ./gradlew build --info
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      # Reads .licenserc.yaml at the repository root (skywalking-eyes format).
+      - name: Licence header check
+        uses: apache/skywalking-eyes/header@61275cc80d0798a405cb070f7d3a8aaf7cf2c2c1 # v0.8.0
+
+      - name: Set up Java 21
+        uses: actions/setup-java@03ad4de0992f5dab5e18fcb136590ce7c4a0ac95 # v5.6.0
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      # Handles the Gradle distribution and dependency caching.
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@3f131e8634966bd73d06cc69884922b02e6faf92 # v6.2.0
+
+      # `build` covers compile, EMF code generation, bnd bundle assembly, plain JUnit tests and
+      # the OSGi integration tests (testOSGi).
+      - name: Build and test
+        run: ./gradlew build --no-daemon --stacktrace
+
+      - name: Unit test report
+        if: always()
+        uses: mikepenz/action-junit-report@6ef3fdcfcd5f0b5d14df3e659ef19b8c6820f93d # v6.6.1
+        with:
+          report_paths: |
+            **/generated/test-reports/test/TEST-*.xml
+            **/generated/test-reports/testOSGi/TEST-*.xml
+          check_name: Test results
+          require_tests: false
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: test-results
+          path: |
+            **/generated/test-reports/**/TEST-*.xml
+            **/build/test-results/**/TEST-*.xml
+          if-no-files-found: ignore
+          retention-days: 7

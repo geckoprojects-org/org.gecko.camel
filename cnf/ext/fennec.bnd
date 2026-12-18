@@ -1,0 +1,65 @@
+# Eclipse Fennec workspace fragment (Gradle) — additive bnd properties.
+#
+# Layered on top of the bndtools `workspace-minimal` base template. Where a release goes — the
+# DIM Nexus and Sonatype, the Release repository and `-releaserepo` — is cnf/ext/release.bnd.
+# Set up after geckoprojects-org/org.gecko.messaging.
+
+# Single source of truth for the project coordinates: gradle.properties at the
+# workspace root (also read natively by Gradle). bnd imports it so the same values
+# drive both Gradle and bnd (see cnf/SETUP.MD).
+-include: ${workspace}/gradle.properties
+
+# fennec*: the Eclipse Fennec bnd libraries (cnf/ext/central.mvn); fennecEMF: Eclipse Fennec
+# emf.osgi, which provides the project library 'enableEMF' and the 'fennecEMF' code generator.
+-library: \
+	fennec,\
+	fennecTest,\
+	fennecJacoco,\
+	fennecEMF
+
+base-version: 1.0.0
+javac.source: 21
+javac.target: 21
+-require-bnd: "(version>=7.4.0)"
+-jpms-module-info:
+
+# Maven Central (read-only) — not provided by workspace-minimal. The snapshot URL serves
+# snapshots of org.geckoprojects and org.eclipse.fennec artifacts.
+# High plugin index so it never collides with the base plugins (.1/.2).
+-plugin.5.Central: \
+	aQute.bnd.repository.maven.provider.MavenBndRepository; \
+		snapshotUrl="https://central.sonatype.com/repository/maven-snapshots/"; \
+		releaseUrl=https://repo.maven.apache.org/maven2/; \
+		index=${.}/central.mvn; \
+		readOnly=true; \
+		poll.time=-1; \
+		name="Central"
+
+# Project coordinates, imported from gradle.properties (single source).
+github-orga:    ${github_org}
+github-project: ${github_repository}
+-groupid:       ${maven_group_id}
+
+# Bundle and pom metadata of the Gecko project, over the fennec library's Eclipse defaults; the
+# Sonatype Central Portal checks the pom's license, developers and scm.
+Bundle-Vendor: Data In Motion
+Bundle-License: EPL-2.0;description="Eclipse Public License 2.0";link="https://www.eclipse.org/legal/epl-2.0/"
+Bundle-Developers: \
+	jalbert; \
+		email="j.albert@data-in-motion.biz"; \
+		name="Juergen Albert"; \
+		organization="Data In Motion"; \
+		organizationUrl="https://www.datainmotion.de"; \
+		roles="architect,developer", \
+	mhoffmann; \
+		name="Mark Hoffmann"; \
+		email="m.hoffmann@data-in-motion.biz"; \
+		organization="Data In Motion"; \
+		organizationUrl="https://www.datainmotion.de"; \
+		roles="developer,architect"
+
+# okhttp-jvm 5.x from Central is itself a bundle with the BSN com.squareup.okhttp3 — the same as
+# the wrap in this workspace — but it imports GraalVM's com.oracle.svm.core.annotate without
+# resolution:=optional and so cannot start. Keep the resolver on the wrap (version
+# 5.3.2.<tstamp>, above the plain 5.3.2). Follow okhttp.version in com.squareup.okhttp3/bnd.bnd.
+-runblacklist.okhttp: bnd.identity;id='com.squareup.okhttp3';version='[5.3.2,5.3.2]'

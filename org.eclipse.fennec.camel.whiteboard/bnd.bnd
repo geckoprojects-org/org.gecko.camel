@@ -1,11 +1,11 @@
 src=${^src},src-gen
 
 -library: \
-	enable-emf
+	enableEMF
 
 -generate:\
 	model/camel-pipeline.ecore;\
-		generate=geckoEMF;\
+		generate=fennecEMF;\
 		genmodel=model/camel-pipeline.genmodel;\
 		output=src-gen
 
@@ -28,9 +28,7 @@ src=${^src},src-gen
 	camel-support;version=latest,\
 	camel-core-languages;version=latest,\
 	camel-core-processor;version=latest,\
-	org.gecko.emf.sensinact.tests;version=latest,\
 	org.eclipse.fennec.camel.model;version=snapshot,\
 	camel-direct
 	
-Bundle-Version: 4.10.5.SNAPSHOT
-Bundle-Name: Apache Camel WHitebaord
+Bundle-Name: Apache Camel Whiteboard

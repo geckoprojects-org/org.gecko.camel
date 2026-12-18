@@ -13,31 +13,62 @@ subprojects {
 
     //  Apply plugin: 'jacoco' to all submodules JUnit tests are generated as generated/jacoco/test.exec
     apply plugin: 'jacoco'
+    apply plugin: 'java'
     // We need to define a repository, otherwise Jacoco dependencies cannot be resolved
     repositories {
         mavenCentral()
     }
-    // Allow gradle to enable JUnit support in submodules
-    test {
-        useJUnitPlatform()
+    tasks.withType(JavaCompile).configureEach {
+        options.compilerArgs << '-parameters'
     }
-    
+
+    // Allow gradle to enable JUnit support in submodules
+    // Exclude @Tag("perf") (slow) and @Tag("remote") (needs external services like Redpanda or
+    // MinIO) tests from normal builds — run via the perfTest / remoteTest tasks.
+    test {
+        useJUnitPlatform {
+            excludeTags 'perf', 'remote'
+        }
+    }
+
+    // Dedicated task for slow tests (@Tag("perf"), kept out of the fast build).
+    // Run explicitly: ./gradlew perfTest
+    tasks.register('perfTest', Test) {
+        useJUnitPlatform {
+            includeTags 'perf'
+        }
+    }
+
+    // Plain-JUnit tests against external services (@Tag("remote")), e.g. Redpanda from
+    // redpanda/ or MinIO from minio/. Run explicitly: ./gradlew remoteTest
+    tasks.register('remoteTest', Test) {
+        useJUnitPlatform {
+            includeTags 'remote'
+        }
+    }
+
+    // Add JUnit dependencies for modules that have Gradle tests
+    dependencies {
+        testImplementation 'org.junit.jupiter:junit-jupiter:5.14.2'
+        testImplementation 'org.junit.platform:junit-platform-launcher:1.14.2'
+        testImplementation 'org.mockito:mockito-junit-jupiter:5.21.0'
+        testImplementation 'org.assertj:assertj-core:3.27.7'
+    }
 }
 
-// Sonar setup
+// Sonar setup — values come from gradle.properties (github_org, github_repository)
 sonarqube {
   properties {
-    property "sonar.projectName", "fennec.bnd.libraries"
-    property "sonar.projectKey", "eclipse-fennec-fennec.bnd.libraries"
-    property "sonar.organization", "eclipse-fennec"
+    property "sonar.projectName", github_repository
+    property "sonar.projectKey", github_org + "-" + github_repository
+    property "sonar.organization", github_org
     property "sonar.host.url", "https://sonarcloud.io"
-    property "sonar.coverage.jacoco.xmlReportPaths", "${rootDir}/build/reports/jacoco/codeCoverageReport/codeCoverageReport.xml"
-    //property "sonar.exclusions", "org.eclipse.fennec.project/**/*.java, org.eclipse.fennec.other.project/**/*.java"
+    property "sonar.coverage.jacoco.xmlReportPaths", rootDir.toString() + "/build/reports/jacoco/codeCoverageReport/codeCoverageReport.xml"
   }
 }
 
-task codeCoverageReport(type: JacocoReport) {
-    dependsOn(test)
+def codeCoverageReport = tasks.register('codeCoverageReport', JacocoReport) {
+    dependsOn(subprojects.collect { it.tasks.named('test') })
     // Gather execution data from all subprojects for JUnit generated/jacoco/test.exec for OSGi Tests generated/tmp/testOSGi/generated/jacoco.exec
     // Latter are generated via agent in the test.bndrun
     executionData fileTree(project.rootDir.absolutePath).include("**/**/*.exec")
@@ -58,4 +89,3 @@ task codeCoverageReport(type: JacocoReport) {
 tasks.named("sonar") {
     dependsOn(codeCoverageReport)
 }
-

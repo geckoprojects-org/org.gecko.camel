@@ -14,6 +14,7 @@
 package org.eclipse.fennec.minio.example.impl;
 
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.eclipse.fennec.minio.example.MinIOClient;
@@ -92,7 +93,12 @@ public class MinIOClientImpl implements MinIOClient {
 
 	@Override
 	public List<Bucket> listBuckets() throws Exception {
-		return minioClient.listBuckets(ListBucketsArgs.builder().build());
+		// since MinIO 8.6 the buckets come as a paged Iterable of Results
+		List<Bucket> buckets = new ArrayList<>();
+		for (Result<Bucket> result : minioClient.listBuckets(ListBucketsArgs.builder().build())) {
+			buckets.add(result.get());
+		}
+		return buckets;
 	}
 
 	@Override

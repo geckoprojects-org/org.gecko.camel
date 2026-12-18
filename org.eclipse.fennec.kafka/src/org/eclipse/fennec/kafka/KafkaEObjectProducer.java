@@ -33,7 +33,7 @@ import org.eclipse.fennec.demo.addressbook.ContactType;
 import org.eclipse.fennec.demo.addressbook.Person;
 import org.eclipse.fennec.kafka.emf.KafkaEMFConstants;
 import org.eclipse.fennec.kafka.emf.KafkaEObjectSerializer;
-import org.gecko.emf.osgi.annotation.require.RequireEMF;
+import org.eclipse.fennec.emf.osgi.annotation.require.RequireEMF;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;

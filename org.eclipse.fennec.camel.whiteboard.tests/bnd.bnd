@@ -1,13 +1,13 @@
 Test-Cases: ${classes;HIERARCHY_INDIRECTLY_ANNOTATED;org.junit.platform.commons.annotation.Testable;CONCRETE}
 
 -library: \
-	enable-emf,\
+	enableEMF,\
 	enableOSGi-Test
 
 # sets the usually required buildpath using the bnd library, you can extend it with the normal -buildpath to your liking
 -buildpath: \
 	org.osgi.framework;version=latest,\
-	org.eclipse.fennec.camel.whiteboard;version=latest,\
+	org.eclipse.fennec.camel.whiteboard;version=snapshot,\
 	org.osgi.service.cm;version=latest,\
 	org.osgi.service.condition;version=latest,\
 	org.osgi.util.tracker;version=latest,\
@@ -20,7 +20,8 @@ Test-Cases: ${classes;HIERARCHY_INDIRECTLY_ANNOTATED;org.junit.platform.commons.
 	
 Private-Package: org.eclipse.fennec.camel.whiteboard.tests
 
-Bundle-Version: 1.0.0.SNAPSHOT
 
 # Sometimes without DynamicImport Mockito will not find certain classes
 #DynamicImport-Package: *
+# test project: launches only, nothing to publish
+-releaserepo:
