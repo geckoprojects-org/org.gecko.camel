@@ -1,0 +1,7 @@
+# Gecko Messaging 2 (OSGi Messaging API 1.0): API, core and the in-memory implementation (no broker),
+# and what they bring along. Snapshot versions while Gecko Messaging 2 has no release.
+# org.osgi.util.pushstream comes from central.mvn.
+org.geckoprojects.messaging:org.gecko.messaging.api:2.0.0-SNAPSHOT
+org.geckoprojects.messaging:org.gecko.messaging.core:2.0.0-SNAPSHOT
+org.geckoprojects.messaging:org.gecko.messaging.memory:2.0.0-SNAPSHOT
+com.grack:nanojson:1.10

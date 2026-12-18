@@ -66,6 +66,17 @@ javac.target: 21
 		poll.time=-1; \
 		name="Persistence"
 
+# Messaging (Gecko Messaging 2: OSGi Messaging API, core and the in-memory implementation), curated
+# like the adapters; snapshots from the Sonatype Central snapshot repository.
+-plugin.8b.Messaging: \
+	aQute.bnd.repository.maven.provider.MavenBndRepository; \
+		snapshotUrl="https://central.sonatype.com/repository/maven-snapshots/"; \
+		releaseUrl=https://repo.maven.apache.org/maven2/; \
+		index=${.}/messaging.mvn; \
+		readOnly=true; \
+		poll.time=-1; \
+		name="Messaging"
+
 # Bundles not published anywhere yet, kept in the workspace with Maven layout (cnf/local); bnd
 # fetches them into the local Maven repository like any other release.
 -plugin.9.Local: \
