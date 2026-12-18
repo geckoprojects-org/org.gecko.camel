@@ -1,0 +1,109 @@
+// Release gate: adapter.bndrun must resolve to exactly the checked-in -runbundles, and the OSGi test
+// must pass, before the adapter goes into the release catalog. After a deliberate change of the
+// adapter (or the base), write the new -runbundles with ./gradlew resolve.adapter -PupdateAdapters
+def resolveAdapter = tasks.named("resolve.adapter") {
+	failOnChanges = !providers.gradleProperty("updateAdapters").isPresent()
+}
+
+def resolveTask = tasks.named("resolve.test") {
+	outputBndrun = layout.buildDirectory.file("test.bndrun")
+}
+
+tasks.named("testOSGi") {
+	bndrun = resolveTask.flatMap { it.outputBndrun }
+}
+
+tasks.named("check") {
+	dependsOn resolveAdapter
+}
+
+// Production test against a real broker: Redpanda (Kafka API) in a Podman container, started before
+// testOSGi and removed afterwards. Own container name and port (29092), so it does not collide with
+// the development setup in redpanda/ (19092). Without Podman the test is skipped with a message
+// (JUnit assumption in KafkaProductionTest); -PnoRedpanda skips it deliberately.
+// directly from Docker Hub: docker.redpanda.com is a proxy with its own (often exhausted) pull limit
+def redpandaImage = "docker.io/redpandadata/redpanda:v25.2.4"
+def redpandaContainer = "fennec-redpanda-gate"
+def redpandaPort = 29092
+
+def run = { List<String> command, long timeoutSeconds ->
+	def process = new ProcessBuilder(command).redirectErrorStream(true).start()
+	def output = new StringBuilder()
+	def reader = Thread.start { process.inputStream.eachLine { output.append(it).append('\n') } }
+	if (!process.waitFor(timeoutSeconds, java.util.concurrent.TimeUnit.SECONDS)) {
+		process.destroyForcibly()
+		return [-1, output.toString() + "(timeout after ${timeoutSeconds} s)"]
+	}
+	reader.join(1000)
+	return [process.exitValue(), output.toString()]
+}
+
+def podmanAvailable = {
+	try {
+		return run(["podman", "--version"], 10)[0] == 0
+	} catch (IOException e) {
+		return false
+	}
+}
+
+def redpandaStop = tasks.register("redpandaStop") {
+	group = "verification"
+	description = "Removes the Redpanda container of the kafka production test"
+	onlyIf { podmanAvailable() }
+	doLast {
+		run(["podman", "rm", "-f", "-i", redpandaContainer], 60)
+	}
+}
+
+def redpandaStart = tasks.register("redpandaStart") {
+	group = "verification"
+	description = "Starts Redpanda (${redpandaImage}) in Podman on localhost:${redpandaPort} for the kafka production test"
+	onlyIf {
+		if (providers.gradleProperty("noRedpanda").isPresent()) {
+			logger.warn("Redpanda: -PnoRedpanda given, the kafka production test will be skipped")
+			return false
+		}
+		if (!podmanAvailable()) {
+			logger.warn("Redpanda: Podman not found, the kafka production test will be skipped")
+			return false
+		}
+		return true
+	}
+	doLast {
+		// the image is pulled once; a pull that fails (offline, Docker Hub rate limit) is an outage
+		// of the infrastructure, not of the adapter: warn and let the test skip
+		if (run(["podman", "image", "exists", redpandaImage], 30)[0] != 0) {
+			def pulled = run(["podman", "pull", "-q", redpandaImage], 600)
+			if (pulled[0] != 0) {
+				def reason = pulled[1].readLines().findAll { it.startsWith("Error") }.join(" ")
+				logger.warn("Redpanda: image ${redpandaImage} could not be pulled, the kafka production test will be skipped. ${reason}")
+				logger.warn("Redpanda: with Docker Hub's rate limit, 'podman login docker.io' helps")
+				return
+			}
+		}
+		run(["podman", "rm", "-f", "-i", redpandaContainer], 60)
+		def started = run(["podman", "run", "-d", "--rm", "--name", redpandaContainer,
+			"-p", "127.0.0.1:${redpandaPort}:${redpandaPort}".toString(), redpandaImage,
+			"redpanda", "start", "--mode", "dev-container", "--smp", "1", "--memory", "1G",
+			"--kafka-addr", "0.0.0.0:${redpandaPort}".toString(),
+			"--advertise-kafka-addr", "localhost:${redpandaPort}".toString()], 600)
+		if (started[0] != 0) {
+			throw new GradleException("Redpanda did not start:\n" + started[1])
+		}
+		def healthy = run(["podman", "exec", redpandaContainer, "rpk", "cluster", "health",
+			"--watch", "--exit-when-healthy"], 120)
+		if (healthy[0] != 0) {
+			def logs = run(["podman", "logs", "--tail", "30", redpandaContainer], 30)
+			run(["podman", "rm", "-f", "-i", redpandaContainer], 60)
+			throw new GradleException("Redpanda not healthy:\n" + healthy[1] + "\n" + logs[1])
+		}
+		logger.lifecycle("Redpanda ready on localhost:${redpandaPort}")
+	}
+}
+
+tasks.named("testOSGi") {
+	dependsOn redpandaStart
+	finalizedBy redpandaStop
+	// the broker is outside Gradle's view: always run the test when asked
+	outputs.upToDateWhen { false }
+}

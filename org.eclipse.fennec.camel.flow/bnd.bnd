@@ -1,0 +1,16 @@
+Bundle-Name: Fennec Camel Flow Model
+Bundle-Description: Slim flow model: routes as endpoints, expressions and data formats, from which the resolver derives the functional requirements of a flow.
+src: src-gen,src
+
+-library: enableEMF
+
+# Generated from the ecore alone: the genmodel is derived from the GenModel annotations of
+# model/camel-flow.ecore and written next to it on every run (a build artifact, do not edit).
+-generate:\
+	model/camel-flow.ecore;\
+		generate=fennecEMF;\
+		ecore=model/camel-flow.ecore;\
+		lineEndings=lf;\
+		output=src-gen
+
+-includeresource.model: model=model

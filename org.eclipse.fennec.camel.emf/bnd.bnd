@@ -1,0 +1,32 @@
+Bundle-Name: Fennec Camel EMF
+Bundle-Description: Camel data format emf: marshals an EObject to XMI or EMF binary and back, with the models of the Fennec EMF OSGi ResourceSetFactory. Registered as DataFormatResolver service (dataformat=emf), like the resolvers camel-core-osgi registers for component bundles; the descriptors under META-INF describe it for the catalog.
+
+-library: enableEMF
+
+-buildpath: \
+	org.osgi.service.component.annotations;version=latest,\
+	camel-api;version=latest,\
+	camel-support;version=latest,\
+	camel-util;version=latest
+
+# plain JUnit test of the data format with a ResourceSetFactory stand-in
+-testpath: \
+	camel-core-engine;version=latest,\
+	camel-base-engine;version=latest,\
+	camel-base;version=latest,\
+	camel-core-model;version=latest,\
+	camel-core-processor;version=latest,\
+	camel-core-reifier;version=latest,\
+	camel-core-languages;version=latest,\
+	camel-management-api;version=latest,\
+	camel-util-json;version=latest,\
+	camel-xml-jaxp;version=latest,\
+	jakarta.xml.bind-api;version=latest,\
+	slf4j.api;version=latest,\
+	slf4j.simple;version=latest
+
+Private-Package: org.eclipse.fennec.camel.emf
+
+# the catalog descriptors (no META-INF/services/org/apache/camel/dataformat/emf: the resolver is a DS
+# service, camel-core-osgi must not register one of its own)
+-includeresource: resources

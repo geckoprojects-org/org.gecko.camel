@@ -6,3 +6,7 @@ generated/
 testdir/
 build/
 /sources/
+/dist/
+/.m2/
+/.metadata/
+.DS_Store

@@ -1,0 +1,35 @@
+Bundle-Name: Fennec Camel Flow Executor
+Bundle-Description: Runs flows: a flow (XMI) arrives as factory configuration, the executor waits until the components, languages and data formats the flow uses are present in the framework, translates the flow into Camel routes and starts them in its own OsgiDefaultCamelContext.
+
+-library: enableEMF
+
+-buildpath: \
+	org.osgi.framework;version=latest,\
+	org.osgi.util.tracker;version=latest,\
+	org.osgi.service.component.annotations;version=latest,\
+	org.osgi.service.metatype.annotations;version=latest,\
+	org.eclipse.fennec.camel.flow;version=snapshot,\
+	camel-api;version=latest,\
+	camel-core-model;version=latest,\
+	camel-core-osgi;version=latest,\
+	camel-core-engine;version=latest,\
+	camel-base-engine;version=latest,\
+	camel-base;version=latest,\
+	camel-support;version=latest,\
+	camel-util;version=latest,\
+	jakarta.xml.bind-api;version=latest,\
+	slf4j.api;version=latest
+
+# plain JUnit test of the translation: a Camel context without OSGi
+-testpath: \
+	camel-core-processor;version=latest,\
+	camel-core-reifier;version=latest,\
+	camel-core-languages;version=latest,\
+	camel-management-api;version=latest,\
+	camel-util-json;version=latest,\
+	camel-xml-jaxp;version=latest,\
+	camel-direct;version=latest,\
+	camel-timer;version=latest,\
+	slf4j.simple;version=latest
+
+Private-Package: org.eclipse.fennec.camel.flow.executor

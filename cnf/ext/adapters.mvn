@@ -1,0 +1,52 @@
+# Camel adapters of the release catalog: per adapter its component bundle and the third-party
+# artifacts it brings along, including the optional dependencies we deliberately ship (e.g. the
+# Kafka compression libraries). What is not listed here is not in the catalog.
+#
+# The first filling was derived once from the Karaf features of Camel 4.18.4 (as a hint only) and
+# then curated by hand. Every adapter is proven complete by its project
+# org.eclipse.fennec.camel.adapter.<name> (adapter.bndrun resolves, OSGi test green).
+#
+# timer and log are component bundles of camel-core (cnf/ext/central.mvn).
+
+# --- kafka: camel-kafka; kafka-clients wrapped by org.apache.kafka.clients (embeds lz4-java,
+# imports zstd and snappy mandatorily) ---
+org.apache.camel.karaf:camel-kafka:4.18.4
+org.apache.camel.karaf:camel-kafka:jar:sources:4.18.4
+org.apache.kafka:kafka-clients:3.9.2
+org.apache.kafka:kafka-clients:jar:sources:3.9.2
+com.github.luben:zstd-jni:1.5.7-6
+org.xerial.snappy:snappy-java:1.1.10.8
+at.yawk.lz4:lz4-java:1.10.1
+
+# --- paho-mqtt5: camel-paho-mqtt5; the paho client wrapped by org.eclipse.paho.mqttv5.client
+# (the original exports only one of its packages) ---
+org.apache.camel.karaf:camel-paho-mqtt5:4.18.4
+org.eclipse.paho:org.eclipse.paho.mqttv5.client:1.2.5
+
+# --- ftp (unused in the prototype flows: negative test) ---
+org.apache.camel.karaf:camel-ftp:4.18.4
+com.github.mwiede:jsch:2.28.2
+commons-net:commons-net:3.12.0
+
+# --- minio (unused in the prototype flows: negative test); minio wrapped by io.minio, OkHttp by
+# com.squareup.okhttp3, Kotlin by org.jetbrains.kotlin. Unlike the Karaf feature, with
+# kotlin-stdlib, okio, guava and simple-xml, which minio and OkHttp need at runtime ---
+org.apache.camel.karaf:camel-minio:4.18.4
+org.apache.camel.karaf:camel-minio:jar:sources:4.18.4
+io.minio:minio:8.6.0
+io.minio:minio:jar:sources:8.6.0
+com.carrotsearch.thirdparty:simple-xml-safe:2.7.1
+com.carrotsearch.thirdparty:simple-xml-safe:jar:sources:2.7.1
+xpp3:xpp3:1.1.3.3
+com.squareup.okhttp3:okhttp-jvm:5.3.2
+com.squareup.okhttp3:okhttp-jvm:jar:sources:5.3.2
+com.squareup.okio:okio:3.16.4
+com.squareup.okio:okio-jvm:3.16.4
+com.squareup.okio:okio-jvm:jar:sources:3.16.4
+org.jetbrains.kotlin:kotlin-stdlib:2.2.21
+org.jetbrains.kotlin:kotlin-stdlib:jar:sources:2.2.21
+org.jetbrains.kotlin:kotlin-reflect:2.2.21
+org.jetbrains.kotlin:kotlin-reflect:jar:sources:2.2.21
+
+# --- jackson (unused in the prototype flows: negative test); jackson itself is in central.mvn ---
+org.apache.camel.karaf:camel-jackson:4.18.4

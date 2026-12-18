@@ -1,0 +1,22 @@
+{
+  "dataformat": {
+    "kind": "dataformat",
+    "name": "emf",
+    "title": "EMF",
+    "description": "Marshal EObjects of EMF models to XMI or EMF binary and back, with the models registered in Fennec EMF OSGi.",
+    "deprecated": false,
+    "firstVersion": "1.0.0",
+    "label": "dataformat,transformation,emf",
+    "javaType": "org.eclipse.fennec.camel.emf.EmfDataFormat",
+    "supportLevel": "Preview",
+    "groupId": "org.geckoprojects.camel",
+    "artifactId": "org.eclipse.fennec.camel.emf",
+    "version": "1.0.0",
+    "modelName": "custom",
+    "modelJavaType": "org.apache.camel.model.dataformat.CustomDataFormat"
+  },
+  "properties": {
+    "format": { "index": 0, "kind": "attribute", "displayName": "Format", "group": "common", "required": false, "type": "enum", "javaType": "java.lang.String", "enum": [ "xmi", "binary" ], "deprecated": false, "autowired": false, "secret": false, "defaultValue": "xmi", "description": "xmi (text) or binary (EMF binary resource, compact)" },
+    "nsURI": { "index": 1, "kind": "attribute", "displayName": "Namespace URI", "group": "common", "required": false, "type": "string", "javaType": "java.lang.String", "deprecated": false, "autowired": false, "secret": false, "description": "Namespace URI of the model the data format carries. A flow that sets it requires the model (its generated package); marshal and unmarshal check that the root object belongs to it." }
+  }
+}

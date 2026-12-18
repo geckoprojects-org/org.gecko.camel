@@ -1,0 +1,9 @@
+# The OSGi test of the jackson adapter: the adapter plus the test bundle. Resolved at build time into
+# generated/test.bndrun (see build.gradle).
+
+-library: enableOSGi-Test
+
+-include: ~${.}/adapter.bndrun
+
+-runrequires.test: \
+	bnd.identity;id='org.eclipse.fennec.camel.adapter.jackson'

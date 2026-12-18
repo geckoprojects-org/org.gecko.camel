@@ -1,0 +1,26 @@
+Bundle-Name: Fennec Camel Adapter timer
+Bundle-Description: Release gate of the timer adapter: adapter.bndrun is its definition (base + adapter requirements, resolved -runbundles checked in), the OSGi test in this bundle proves it works. Camel timer component (component bundle of camel-core).
+
+Test-Cases: ${classes;HIERARCHY_INDIRECTLY_ANNOTATED;org.junit.platform.commons.annotation.Testable;CONCRETE}
+
+-library: enableOSGi-Test
+
+-buildpath: \
+	org.osgi.framework;version=latest,\
+	camel-api;version=latest,\
+	camel-core-osgi;version=latest,\
+	camel-core-engine;version=latest,\
+	camel-base-engine;version=latest,\
+	camel-base;version=latest,\
+	camel-core-model;version=latest,\
+	camel-util;version=latest,\
+	camel-support;version=latest
+
+Private-Package: org.eclipse.fennec.camel.adapter.timer
+
+# test bundle of the release gate: nothing to publish
+-releaserepo:
+
+# the workspace bundles of the -runbundles: built before the bndruns are resolved (a clean
+# checkout has no jars yet)
+-dependson: org.eclipse.fennec.camel.flow, org.eclipse.fennec.camel.flow.executor

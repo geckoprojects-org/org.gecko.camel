@@ -1,77 +1,42 @@
-# Initial Setup
+# Workspace setup
 
-## Basics
+This workspace follows the **fennec-gradle** template fragment, set up after
+geckoprojects-org/org.gecko.messaging, on Gradle 9 and bnd 7.4.0.
 
-The Maven group-id is defaulted to **org.gecko.emf.semantic** in *cnf/build.bnd* using the bnd **-groupid** instruction.
+## Project coordinates (one place)
 
-## Github - Create Project
-- Create a empty [GitHub repository](https://github.com/organizations/geckoprojects-org/repositories/new)
-  - Name: `org.gecko.emf.semantic`
-  - DO NOT!!! use any DEFAULTS like README or license
-  
-## Sonarcloud
-  - Add Project
-  - do the [Sonar Configuration](https://sonarcloud.io/organizations/geckoprojects-org/projects)
-  - press `+`_(upper right)_
-  - Analyze new project
-  - check `org.gecko.emf.semantic` and `SetUp`
-  - Select `with a GitHub Action`
-  - Copy the `SONAR_TOKEN` to notepad
-  - NOT!!!! follow the description .about `github/workflows/build.yml`. _this still [exists](../blob/main/.github/workflows/sonar.yml) in this template._
-  - GitHub -> Project-Settings -> Secrets -> [New Repository Secrets](Link: https://github.com/geckoprojects-org/org.gecko.emf.semantic/settings/secrets/actions/new)
-    - add `SONAR_TOKEN`
+All project-specific values live in **`gradle.properties`** at the workspace root: `github_org`,
+`github_repository`, `maven_group_id`. Gradle reads them natively; bnd imports the same file via
+`-include: ${workspace}/gradle.properties` in `cnf/ext/fennec.bnd`.
 
-## Gradle init
+`base-version` (1.0.0), the Java level (21) and the Central repository are set in
+`cnf/ext/fennec.bnd`. The fennec library owns `Bundle-Version` (`${base-version}.SNAPSHOT`, a
+`${tstamp}-SNAPSHOT` qualifier on snapshot builds); only the third-party wraps (`io.minio`,
+`com.squareup.okhttp3`, `org.jetbrains.kotlin`, `org.apache.kafka.clients`) carry their own.
 
-On Linux - make *gradlew* executable:
-```
-chmod +x gradlew
-./gradlew --version
-```
+## Libraries
 
-## Git init and push
-- execute this in your local folder
+`cnf/ext/fennec.bnd` enables `-library: fennec, fennecTest, fennecJacoco, fennecEMF`, resolved
+from Maven Central via `cnf/ext/central.mvn`:
 
-```
-git init
-git add .
-git commit -m "initial commit"
-git branch -M main
-git remote add origin git@github.com:geckoprojects-org/org.gecko.emf.semantic.git
-git push -u origin main
-git checkout -b snapshot
-git push --set-upstream origin snapshot
-git checkout -b "initial"
-```
+- `fennec`, `fennecTest`, `fennecJacoco` — Eclipse Fennec bnd libraries 0.0.10
+- `fennecEMF` — Eclipse Fennec emf.osgi 1.1.0-SNAPSHOT (Central snapshot repository). Projects enable EMF with `-library: enableEMF` and
+  generate code with `-generate: ...;generate=fennecEMF`. The API lives in
+  `org.eclipse.fennec.emf.osgi.*` (formerly `org.gecko.emf.osgi.*`).
 
-## GitHub Branch-Protection
-- Project -> Settings  -> Branches [add rule](https://github.com/geckoprojects-org/org.gecko.emf.semantic/settings/branch_protection_rules/new)
-  - Branch name pattern: `[ms][an][ia][np]*` *(ugly but works, protects 'main*' and 'snap*' by charachter )*
-  - Require pull request reviews before merging
-    - 1 reviewer
-    - Dismiss stale pull request approvals when new commits are pushed
-    - Require status checks to pass before merging
-      - Require branches to be up to date before merging
-    - Require linear history
-    - Include administrators
-    - NOT!!! Allow force pushes
-    - NOT!!! Allow deletion
+## Dependencies
 
-## Jenkins
-- wait up to 15 minutes for the auto-import
-- [Jenkins Mainpage](https://devel.data-in-motion.biz/jenkins/)
-- [Jenkins GitHub-Group](https://devel.data-in-motion.biz/jenkins/job/GH/) should show `org.gecko.emf.semantic`
-- [Jenkins org.gecko.emf.semantic branches](https://devel.data-in-motion.biz/jenkins/job/GH/job/org.gecko.emf.semantic/)
+Apache Camel is on the 4.18 LTS line (`org.apache.camel.karaf`). Kafka clients, MinIO, OkHttp and
+Jackson follow the versions of `camel-parent` 4.18.4. Notes:
 
-## License check
+- `lz4-java` moved to `at.yawk.lz4`; that jar exports no packages, so `org.apache.kafka.clients`
+  embeds and exports `net.jpountz.*`.
+- `okhttp-jvm` 5.x from Central has the same BSN as the `com.squareup.okhttp3` wrap but a mandatory
+  GraalVM import; `-runblacklist.okhttp` in `cnf/ext/fennec.bnd` keeps the resolver on the wrap.
 
-To execute the license check in you local build folder just run:
+## Release
 
-`docker run -it --rm -v $(pwd):/github/workspace ghcr.io/apache/skywalking-eyes/license-eye header check`
-
-It will give you the check result
-
-The license check also runs as GitHub action for branches **main** and **snapshot**. 
-
-To exclude or include files, use the `.licenserc.yaml` file in the build folder. To customize the build action use the *.github/workflows/license.yml*
-
+`cnf/ext/release.bnd` and the `Jenkinsfile`: the `snapshot` branch publishes snapshots to the DIM
+Nexus and the Sonatype Central snapshots, `main` publishes releases to the DIM Nexus and Maven
+Central (via `dist/bundles` and `.github/scripts/sonatype-upload.sh`). Jenkins waits for the
+GitHub Actions check `verify` (`ci/wait-for-github.sh`) before it builds.

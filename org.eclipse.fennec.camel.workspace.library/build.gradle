@@ -1,0 +1,9 @@
+// The library's index is taken from the target platform (required.bndrun includes the platform's
+// base.bndrun): when both run in one build, read base.bndrun after its resolve wrote it.
+// (The bnd settings plugin only includes the projects a build needs.)
+tasks.named("jar") {
+	mustRunAfter {
+		def platform = rootProject.findProject(":org.eclipse.fennec.camel.platform")
+		platform == null ? [] : [platform.tasks.named("resolve.base")]
+	}
+}

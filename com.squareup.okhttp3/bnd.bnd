@@ -1,11 +1,11 @@
-okhttp.version: 4.12.0
+okhttp.version: 5.3.2
 
 -buildpath:  \
-	com.squareup.okhttp3:okhttp;version=${okhttp.version}
+	com.squareup.okhttp3:okhttp-jvm;version=${okhttp.version}
 	
 -includeresource: \
-	OSGI-OPT/src=@${repo;com.squareup.okhttp3:okhttp:jar:sources;${okhttp.version};EXACT},\
-	@${repo;com.squareup.okhttp3:okhttp;${okhttp.version}}!/META-INF/*.json
+	OSGI-OPT/src=@${repo;com.squareup.okhttp3:okhttp-jvm:jar:sources;${okhttp.version};EXACT},\
+	@${repo;com.squareup.okhttp3:okhttp-jvm;${okhttp.version}}!/META-INF/*.json
 
 Bundle-Version: ${okhttp.version}.SNAPSHOT
 Bundle-Name: OkHttp3 Re-packaged JAR
@@ -18,4 +18,6 @@ Import-Package: \
 	sun.*;'resolution:'=optional,\
 	android*;'resolution:'=optional,\
 	dalvik*;'resolution:'=optional,\
+	com.oracle.svm*;'resolution:'=optional,\
+	org.graalvm*;'resolution:'=optional,\
 	*

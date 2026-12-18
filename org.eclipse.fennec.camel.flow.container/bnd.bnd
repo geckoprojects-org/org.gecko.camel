@@ -1,0 +1,12 @@
+Bundle-Name: Fennec Camel Flow Container
+Bundle-Description: Runs the feature of a flow in a container: the flow runner image (Feature Launcher with Felix) and the demo that resolves the kafka round trip flow against the release catalog and runs it against Redpanda.
+
+# no bundle: the container image and its demo
+-nobundles: true
+-releaserepo:
+
+# the demo needs the feature (resolver), the repository (scanner) and Redpanda (kafka adapter)
+-dependson: \
+	org.eclipse.fennec.camel.catalog.resolver,\
+	org.eclipse.fennec.camel.catalog.scanner,\
+	org.eclipse.fennec.camel.adapter.kafka

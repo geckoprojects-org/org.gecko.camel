@@ -1,0 +1,19 @@
+lib.version: 1.2.5
+
+# The original jar exports only org.eclipse.paho.mqttv5.client, but camel-paho-mqtt5 also imports
+# the persist, common and packet packages.
+-buildpath: \
+	org.eclipse.paho:org.eclipse.paho.mqttv5.client;version=${lib.version}
+
+# ServiceLoader providers (NetworkModuleFactory): the client finds them with java.util.ServiceLoader
+-includeresource: \
+	@${repo;org.eclipse.paho:org.eclipse.paho.mqttv5.client;${lib.version}}!/META-INF/services/*
+
+Bundle-Version: ${lib.version}.SNAPSHOT
+Bundle-Name: Eclipse Paho MQTT v5 Client Repackaged
+Bundle-Vendor: Data In Motion consulting GmbH
+
+Export-Package: org.eclipse.paho.mqttv5.*;version=${lib.version}
+Import-Package: \
+	javax.net*;resolution:=optional,\
+	*

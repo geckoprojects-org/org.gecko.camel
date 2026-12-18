@@ -1,0 +1,10 @@
+Bundle-Name: Fennec Camel Target Platform
+Bundle-Description: The target platform of the Camel catalog: framework, execution environment and the base feature every flow gets (Camel core without its component bundles). base.bndrun is the definition; the adapters include it.
+
+# a definition project: builds no bundle, publishes nothing
+-nobundles: true
+-releaserepo:
+
+# the workspace bundles of the -runbundles: built before the bndruns are resolved (a clean
+# checkout has no jars yet)
+-dependson: org.eclipse.fennec.camel.flow, org.eclipse.fennec.camel.flow.executor

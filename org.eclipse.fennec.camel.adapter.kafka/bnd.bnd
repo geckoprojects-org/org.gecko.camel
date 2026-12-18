@@ -1,0 +1,28 @@
+Bundle-Name: Fennec Camel Adapter kafka
+Bundle-Description: Release gate of the kafka adapter: adapter.bndrun is its definition (base + adapter requirements, resolved -runbundles checked in), the OSGi test in this bundle proves it works. Camel kafka component; kafka-clients wrapped by org.apache.kafka.clients (embeds lz4-java, imports zstd-jni and snappy-java mandatorily).
+
+Test-Cases: ${classes;HIERARCHY_INDIRECTLY_ANNOTATED;org.junit.platform.commons.annotation.Testable;CONCRETE}
+
+-library: enableOSGi-Test
+
+-buildpath: \
+	org.osgi.framework;version=latest,\
+	camel-api;version=latest,\
+	camel-core-osgi;version=latest,\
+	camel-core-engine;version=latest,\
+	camel-base-engine;version=latest,\
+	camel-base;version=latest,\
+	camel-core-model;version=latest,\
+	camel-support;version=latest,\
+	camel-util;version=latest,\
+	jakarta.xml.bind-api;version=latest,\
+	org.apache.kafka.clients;version=snapshot
+
+Private-Package: org.eclipse.fennec.camel.adapter.kafka
+
+# test bundle of the release gate: nothing to publish
+-releaserepo:
+
+# the workspace bundles of the -runbundles: built before the bndruns are resolved (a clean
+# checkout has no jars yet)
+-dependson: org.apache.kafka.clients, org.eclipse.fennec.camel.flow, org.eclipse.fennec.camel.flow.executor

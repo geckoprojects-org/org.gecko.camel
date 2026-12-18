@@ -1,0 +1,434 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<genmodel:GenModel xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" xmlns:genmodel="http://www.eclipse.org/emf/2002/GenModel"
+    copyrightText="Copyright (c) 2012 - 2026 Data In Motion and others.&#xA;All rights reserved.&#xA;&#xA;This program and the accompanying materials are made&#xA;available under the terms of the Eclipse Public License 2.0&#xA;which is available at https://www.eclipse.org/legal/epl-2.0/&#xA;&#xA;SPDX-License-Identifier: EPL-2.0&#xA;&#xA;Contributors:&#xA;     Mark Hoffmann - initial API and implementation"
+    modelDirectory="/org.eclipse.fennec.camel.catalog/src-gen" modelPluginID="org.eclipse.fennec.camel.catalog"
+    modelName="Catalog" rootExtendsClass="org.eclipse.emf.ecore.impl.MinimalEObjectImpl$Container"
+    importerID="org.eclipse.emf.importer.ecore" bundleManifest="false" complianceLevel="17.0"
+    copyrightFields="false" operationReflection="true" importOrganizing="true" oSGiCompatible="true">
+  <foreignModel>camel-catalog.ecore</foreignModel>
+  <genPackages prefix="Catalog" basePackage="org.eclipse.fennec.camel" resource="XMI"
+      disposableProviderFactory="true" fileExtensions="catalog">
+    <ecorePackage href="camel-catalog.ecore#/"/>
+    <genEnums typeSafeEnumCompatible="false">
+      <ecoreEnum href="camel-catalog.ecore#//ArtifactOrigin"/>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="camel-catalog.ecore#//ArtifactOrigin/BUNDLE"/>
+      </genEnumLiterals>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="camel-catalog.ecore#//ArtifactOrigin/WRAPPED"/>
+      </genEnumLiterals>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="camel-catalog.ecore#//ArtifactOrigin/PLATFORM"/>
+      </genEnumLiterals>
+    </genEnums>
+    <genEnums typeSafeEnumCompatible="false">
+      <ecoreEnum href="camel-catalog.ecore#//AttributeType"/>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="camel-catalog.ecore#//AttributeType/STRING"/>
+      </genEnumLiterals>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="camel-catalog.ecore#//AttributeType/VERSION"/>
+      </genEnumLiterals>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="camel-catalog.ecore#//AttributeType/LONG"/>
+      </genEnumLiterals>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="camel-catalog.ecore#//AttributeType/DOUBLE"/>
+      </genEnumLiterals>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="camel-catalog.ecore#//AttributeType/LIST_STRING"/>
+      </genEnumLiterals>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="camel-catalog.ecore#//AttributeType/LIST_VERSION"/>
+      </genEnumLiterals>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="camel-catalog.ecore#//AttributeType/LIST_LONG"/>
+      </genEnumLiterals>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="camel-catalog.ecore#//AttributeType/LIST_DOUBLE"/>
+      </genEnumLiterals>
+    </genEnums>
+    <genEnums typeSafeEnumCompatible="false">
+      <ecoreEnum href="camel-catalog.ecore#//ComponentKind"/>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="camel-catalog.ecore#//ComponentKind/COMPONENT"/>
+      </genEnumLiterals>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="camel-catalog.ecore#//ComponentKind/LANGUAGE"/>
+      </genEnumLiterals>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="camel-catalog.ecore#//ComponentKind/DATAFORMAT"/>
+      </genEnumLiterals>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="camel-catalog.ecore#//ComponentKind/CUSTOM"/>
+      </genEnumLiterals>
+    </genEnums>
+    <genEnums typeSafeEnumCompatible="false">
+      <ecoreEnum href="camel-catalog.ecore#//SupportLevel"/>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="camel-catalog.ecore#//SupportLevel/STABLE"/>
+      </genEnumLiterals>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="camel-catalog.ecore#//SupportLevel/PREVIEW"/>
+      </genEnumLiterals>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="camel-catalog.ecore#//SupportLevel/EXPERIMENTAL"/>
+      </genEnumLiterals>
+    </genEnums>
+    <genEnums typeSafeEnumCompatible="false">
+      <ecoreEnum href="camel-catalog.ecore#//OptionKind"/>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="camel-catalog.ecore#//OptionKind/PARAMETER"/>
+      </genEnumLiterals>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="camel-catalog.ecore#//OptionKind/PATH"/>
+      </genEnumLiterals>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="camel-catalog.ecore#//OptionKind/PROPERTY"/>
+      </genEnumLiterals>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="camel-catalog.ecore#//OptionKind/ATTRIBUTE"/>
+      </genEnumLiterals>
+    </genEnums>
+    <genClasses>
+      <ecoreClass href="camel-catalog.ecore#//Catalog"/>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Catalog/name"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Catalog/version"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Catalog/camelVersion"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Catalog/generatedAt"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Catalog/generator"/>
+      </genFeatures>
+      <genFeatures property="None" children="true" createChild="true">
+        <ecoreFeature xsi:type="ecore:EReference" href="camel-catalog.ecore#//Catalog/repositories"/>
+      </genFeatures>
+      <genFeatures property="None" children="true" createChild="true">
+        <ecoreFeature xsi:type="ecore:EReference" href="camel-catalog.ecore#//Catalog/artifacts"/>
+      </genFeatures>
+      <genFeatures property="None" children="true" createChild="true">
+        <ecoreFeature xsi:type="ecore:EReference" href="camel-catalog.ecore#//Catalog/components"/>
+      </genFeatures>
+      <genFeatures property="None" children="true" createChild="true">
+        <ecoreFeature xsi:type="ecore:EReference" href="camel-catalog.ecore#//Catalog/platforms"/>
+      </genFeatures>
+      <genFeatures property="None" children="true" createChild="true">
+        <ecoreFeature xsi:type="ecore:EReference" href="camel-catalog.ecore#//Catalog/hulls"/>
+      </genFeatures>
+    </genClasses>
+    <genClasses>
+      <ecoreClass href="camel-catalog.ecore#//Repository"/>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Repository/id"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Repository/url"/>
+      </genFeatures>
+    </genClasses>
+    <genClasses>
+      <ecoreClass href="camel-catalog.ecore#//Artifact"/>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Artifact/groupId"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Artifact/artifactId"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Artifact/version"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Artifact/classifier"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Artifact/type"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Artifact/digest"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Artifact/digestAlgorithm"/>
+      </genFeatures>
+      <genFeatures notify="false" createChild="false" propertySortChoices="true">
+        <ecoreFeature xsi:type="ecore:EReference" href="camel-catalog.ecore#//Artifact/repository"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Artifact/location"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Artifact/bsn"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Artifact/bundleVersion"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Artifact/origin"/>
+      </genFeatures>
+      <genFeatures property="None" children="true" createChild="true">
+        <ecoreFeature xsi:type="ecore:EReference" href="camel-catalog.ecore#//Artifact/wrap"/>
+      </genFeatures>
+      <genFeatures property="None" children="true" createChild="true">
+        <ecoreFeature xsi:type="ecore:EReference" href="camel-catalog.ecore#//Artifact/capabilities"/>
+      </genFeatures>
+      <genFeatures property="None" children="true" createChild="true">
+        <ecoreFeature xsi:type="ecore:EReference" href="camel-catalog.ecore#//Artifact/requirements"/>
+      </genFeatures>
+      <genFeatures notify="false" createChild="false" propertySortChoices="true">
+        <ecoreFeature xsi:type="ecore:EReference" href="camel-catalog.ecore#//Artifact/companions"/>
+      </genFeatures>
+    </genClasses>
+    <genClasses>
+      <ecoreClass href="camel-catalog.ecore#//WrapInstruction"/>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//WrapInstruction/source"/>
+      </genFeatures>
+      <genFeatures property="None" children="true" createChild="true">
+        <ecoreFeature xsi:type="ecore:EReference" href="camel-catalog.ecore#//WrapInstruction/instructions"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//WrapInstruction/originalDigest"/>
+      </genFeatures>
+    </genClasses>
+    <genClasses>
+      <ecoreClass href="camel-catalog.ecore#//Entry"/>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Entry/key"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Entry/value"/>
+      </genFeatures>
+    </genClasses>
+    <genClasses image="false">
+      <ecoreClass href="camel-catalog.ecore#//Namespaced"/>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Namespaced/namespace"/>
+      </genFeatures>
+      <genFeatures property="None" children="true" createChild="true">
+        <ecoreFeature xsi:type="ecore:EReference" href="camel-catalog.ecore#//Namespaced/attributes"/>
+      </genFeatures>
+      <genFeatures property="None" children="true" createChild="true">
+        <ecoreFeature xsi:type="ecore:EReference" href="camel-catalog.ecore#//Namespaced/directives"/>
+      </genFeatures>
+    </genClasses>
+    <genClasses>
+      <ecoreClass href="camel-catalog.ecore#//Capability"/>
+      <genFeatures property="None" notify="false" createChild="false">
+        <ecoreFeature xsi:type="ecore:EReference" href="camel-catalog.ecore#//Capability/resource"/>
+      </genFeatures>
+    </genClasses>
+    <genClasses>
+      <ecoreClass href="camel-catalog.ecore#//Requirement"/>
+      <genFeatures property="None" notify="false" createChild="false">
+        <ecoreFeature xsi:type="ecore:EReference" href="camel-catalog.ecore#//Requirement/resource"/>
+      </genFeatures>
+    </genClasses>
+    <genClasses>
+      <ecoreClass href="camel-catalog.ecore#//Attribute"/>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Attribute/name"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Attribute/type"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Attribute/value"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Attribute/values"/>
+      </genFeatures>
+    </genClasses>
+    <genClasses>
+      <ecoreClass href="camel-catalog.ecore#//Directive"/>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Directive/name"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Directive/value"/>
+      </genFeatures>
+    </genClasses>
+    <genClasses>
+      <ecoreClass href="camel-catalog.ecore#//ComponentTwin"/>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//ComponentTwin/name"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//ComponentTwin/kind"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//ComponentTwin/title"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//ComponentTwin/description"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//ComponentTwin/javaType"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//ComponentTwin/syntax"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//ComponentTwin/alternativeSyntax"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//ComponentTwin/extendsScheme"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//ComponentTwin/firstVersion"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//ComponentTwin/labels"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//ComponentTwin/supportLevel"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//ComponentTwin/deprecated"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//ComponentTwin/consumerOnly"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//ComponentTwin/producerOnly"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//ComponentTwin/remote"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//ComponentTwin/lenientProperties"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//ComponentTwin/async"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//ComponentTwin/metadataPath"/>
+      </genFeatures>
+      <genFeatures notify="false" createChild="false" propertySortChoices="true">
+        <ecoreFeature xsi:type="ecore:EReference" href="camel-catalog.ecore#//ComponentTwin/artifact"/>
+      </genFeatures>
+      <genFeatures property="None" children="true" createChild="true">
+        <ecoreFeature xsi:type="ecore:EReference" href="camel-catalog.ecore#//ComponentTwin/capability"/>
+      </genFeatures>
+      <genFeatures property="None" children="true" createChild="true">
+        <ecoreFeature xsi:type="ecore:EReference" href="camel-catalog.ecore#//ComponentTwin/options"/>
+      </genFeatures>
+      <genFeatures property="None" children="true" createChild="true">
+        <ecoreFeature xsi:type="ecore:EReference" href="camel-catalog.ecore#//ComponentTwin/headers"/>
+      </genFeatures>
+    </genClasses>
+    <genClasses>
+      <ecoreClass href="camel-catalog.ecore#//Option"/>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Option/name"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Option/kind"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Option/displayName"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Option/description"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Option/type"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Option/javaType"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Option/required"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Option/defaultValue"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Option/enumValues"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Option/secret"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Option/group"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Option/labels"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Option/deprecated"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Option/multiValue"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Option/prefix"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Option/autowired"/>
+      </genFeatures>
+    </genClasses>
+    <genClasses>
+      <ecoreClass href="camel-catalog.ecore#//Header"/>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Header/name"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Header/javaType"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Header/description"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Header/group"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Header/constantName"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Header/deprecated"/>
+      </genFeatures>
+    </genClasses>
+    <genClasses>
+      <ecoreClass href="camel-catalog.ecore#//TargetPlatform"/>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//TargetPlatform/name"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//TargetPlatform/framework"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//TargetPlatform/executionEnvironment"/>
+      </genFeatures>
+      <genFeatures property="None" children="true" createChild="true">
+        <ecoreFeature xsi:type="ecore:EReference" href="camel-catalog.ecore#//TargetPlatform/systemCapabilities"/>
+      </genFeatures>
+      <genFeatures notify="false" createChild="false" propertySortChoices="true">
+        <ecoreFeature xsi:type="ecore:EReference" href="camel-catalog.ecore#//TargetPlatform/baseFeature"/>
+      </genFeatures>
+    </genClasses>
+    <genClasses>
+      <ecoreClass href="camel-catalog.ecore#//ComponentHull"/>
+      <genFeatures notify="false" createChild="false" propertySortChoices="true">
+        <ecoreFeature xsi:type="ecore:EReference" href="camel-catalog.ecore#//ComponentHull/component"/>
+      </genFeatures>
+      <genFeatures notify="false" createChild="false" propertySortChoices="true">
+        <ecoreFeature xsi:type="ecore:EReference" href="camel-catalog.ecore#//ComponentHull/platform"/>
+      </genFeatures>
+      <genFeatures notify="false" createChild="false" propertySortChoices="true">
+        <ecoreFeature xsi:type="ecore:EReference" href="camel-catalog.ecore#//ComponentHull/artifacts"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//ComponentHull/resolvedAt"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//ComponentHull/resolver"/>
+      </genFeatures>
+    </genClasses>
+  </genPackages>
+</genmodel:GenModel>

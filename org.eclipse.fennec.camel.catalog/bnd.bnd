@@ -1,0 +1,16 @@
+Bundle-Name: Fennec Camel Catalog Model
+Bundle-Description: Digital twin of the Camel components of a repository: artifacts with the capabilities and requirements of their manifests, component twins with options and headers, target platforms and hulls.
+src: src-gen,src
+
+-library: enableEMF
+
+# Generated from the ecore alone: the genmodel is derived from the GenModel annotations of
+# model/camel-catalog.ecore and written next to it on every run (a build artifact, do not edit).
+-generate:\
+	model/camel-catalog.ecore;\
+		generate=fennecEMF;\
+		ecore=model/camel-catalog.ecore;\
+		lineEndings=lf;\
+		output=src-gen
+
+-includeresource.model: model=model
