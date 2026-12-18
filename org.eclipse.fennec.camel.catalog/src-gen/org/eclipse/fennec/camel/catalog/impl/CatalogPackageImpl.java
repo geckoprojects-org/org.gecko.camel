@@ -277,7 +277,7 @@ public class CatalogPackageImpl extends EPackageImpl implements CatalogPackage {
 	 * @generated
 	 */
 	@Override
-	public EAttribute getCatalog_CamelVersion() {
+	public EAttribute getCatalog_Version() {
 		return (EAttribute)catalogEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -287,7 +287,7 @@ public class CatalogPackageImpl extends EPackageImpl implements CatalogPackage {
 	 * @generated
 	 */
 	@Override
-	public EAttribute getCatalog_GeneratedAt() {
+	public EAttribute getCatalog_CamelVersion() {
 		return (EAttribute)catalogEClass.getEStructuralFeatures().get(2);
 	}
 
@@ -297,7 +297,7 @@ public class CatalogPackageImpl extends EPackageImpl implements CatalogPackage {
 	 * @generated
 	 */
 	@Override
-	public EAttribute getCatalog_Generator() {
+	public EAttribute getCatalog_GeneratedAt() {
 		return (EAttribute)catalogEClass.getEStructuralFeatures().get(3);
 	}
 
@@ -307,8 +307,8 @@ public class CatalogPackageImpl extends EPackageImpl implements CatalogPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getCatalog_Repositories() {
-		return (EReference)catalogEClass.getEStructuralFeatures().get(4);
+	public EAttribute getCatalog_Generator() {
+		return (EAttribute)catalogEClass.getEStructuralFeatures().get(4);
 	}
 
 	/**
@@ -317,7 +317,7 @@ public class CatalogPackageImpl extends EPackageImpl implements CatalogPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getCatalog_Artifacts() {
+	public EReference getCatalog_Repositories() {
 		return (EReference)catalogEClass.getEStructuralFeatures().get(5);
 	}
 
@@ -327,7 +327,7 @@ public class CatalogPackageImpl extends EPackageImpl implements CatalogPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getCatalog_Components() {
+	public EReference getCatalog_Artifacts() {
 		return (EReference)catalogEClass.getEStructuralFeatures().get(6);
 	}
 
@@ -337,7 +337,7 @@ public class CatalogPackageImpl extends EPackageImpl implements CatalogPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getCatalog_Platforms() {
+	public EReference getCatalog_Components() {
 		return (EReference)catalogEClass.getEStructuralFeatures().get(7);
 	}
 
@@ -347,8 +347,18 @@ public class CatalogPackageImpl extends EPackageImpl implements CatalogPackage {
 	 * @generated
 	 */
 	@Override
-	public EReference getCatalog_Hulls() {
+	public EReference getCatalog_Platforms() {
 		return (EReference)catalogEClass.getEStructuralFeatures().get(8);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getCatalog_Hulls() {
+		return (EReference)catalogEClass.getEStructuralFeatures().get(9);
 	}
 
 	/**
@@ -1452,6 +1462,7 @@ public class CatalogPackageImpl extends EPackageImpl implements CatalogPackage {
 		// Create classes and their features
 		catalogEClass = createEClass(CATALOG);
 		createEAttribute(catalogEClass, CATALOG__NAME);
+		createEAttribute(catalogEClass, CATALOG__VERSION);
 		createEAttribute(catalogEClass, CATALOG__CAMEL_VERSION);
 		createEAttribute(catalogEClass, CATALOG__GENERATED_AT);
 		createEAttribute(catalogEClass, CATALOG__GENERATOR);
@@ -1619,6 +1630,7 @@ public class CatalogPackageImpl extends EPackageImpl implements CatalogPackage {
 		// Initialize classes, features, and operations; add parameters
 		initEClass(catalogEClass, Catalog.class, "Catalog", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getCatalog_Name(), ecorePackage.getEString(), "name", null, 1, 1, Catalog.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getCatalog_Version(), ecorePackage.getEString(), "version", null, 1, 1, Catalog.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getCatalog_CamelVersion(), ecorePackage.getEString(), "camelVersion", null, 1, 1, Catalog.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getCatalog_GeneratedAt(), ecorePackage.getEDate(), "generatedAt", null, 0, 1, Catalog.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getCatalog_Generator(), ecorePackage.getEString(), "generator", null, 0, 1, Catalog.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);

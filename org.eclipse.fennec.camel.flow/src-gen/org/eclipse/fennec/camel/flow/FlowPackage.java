@@ -42,7 +42,7 @@ import org.osgi.annotation.versioning.ProviderType;
  * @generated
  */
 @ProviderType
-@EPackage(uri = FlowPackage.eNS_URI, fingerprint = "fp1:9a0da472026175b398f6a6b4f1faa59cd302ad1b9d32ad2fcce8673b97141591", genModel = "/model/camel-flow.genmodel", genModelSourceLocations = {"model/camel-flow.genmodel","org.eclipse.fennec.camel.flow/model/camel-flow.genmodel"}, ecore = "/model/camel-flow.ecore", ecoreSourceLocations = "/model/camel-flow.ecore")
+@EPackage(uri = FlowPackage.eNS_URI, fingerprint = "fp1:7f3c65b2a9ac5aa76afcba9d034e5b6d282216e13c6637771eb05471381a3e82", genModel = "/model/camel-flow.genmodel", genModelSourceLocations = {"model/camel-flow.genmodel","org.eclipse.fennec.camel.flow/model/camel-flow.genmodel"}, ecore = "/model/camel-flow.ecore", ecoreSourceLocations = "/model/camel-flow.ecore")
 public interface FlowPackage extends org.eclipse.emf.ecore.EPackage {
 	/**
 	 * The package name.
@@ -96,13 +96,31 @@ public interface FlowPackage extends org.eclipse.emf.ecore.EPackage {
 	int FLOW__ID = 0;
 
 	/**
+	 * The feature id for the '<em><b>Version</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FLOW__VERSION = 1;
+
+	/**
+	 * The feature id for the '<em><b>Name</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FLOW__NAME = 2;
+
+	/**
 	 * The feature id for the '<em><b>Description</b></em>' attribute.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int FLOW__DESCRIPTION = 1;
+	int FLOW__DESCRIPTION = 3;
 
 	/**
 	 * The feature id for the '<em><b>Routes</b></em>' containment reference list.
@@ -111,7 +129,7 @@ public interface FlowPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int FLOW__ROUTES = 2;
+	int FLOW__ROUTES = 4;
 
 	/**
 	 * The feature id for the '<em><b>Properties</b></em>' containment reference list.
@@ -120,7 +138,7 @@ public interface FlowPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int FLOW__PROPERTIES = 3;
+	int FLOW__PROPERTIES = 5;
 
 	/**
 	 * The number of structural features of the '<em>Flow</em>' class.
@@ -129,7 +147,7 @@ public interface FlowPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int FLOW_FEATURE_COUNT = 4;
+	int FLOW_FEATURE_COUNT = 6;
 
 	/**
 	 * The number of operations of the '<em>Flow</em>' class.
@@ -907,6 +925,28 @@ public interface FlowPackage extends org.eclipse.emf.ecore.EPackage {
 	EAttribute getFlow_Id();
 
 	/**
+	 * Returns the meta object for the attribute '{@link org.eclipse.fennec.camel.flow.Flow#getVersion <em>Version</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Version</em>'.
+	 * @see org.eclipse.fennec.camel.flow.Flow#getVersion()
+	 * @see #getFlow()
+	 * @generated
+	 */
+	EAttribute getFlow_Version();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.eclipse.fennec.camel.flow.Flow#getName <em>Name</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Name</em>'.
+	 * @see org.eclipse.fennec.camel.flow.Flow#getName()
+	 * @see #getFlow()
+	 * @generated
+	 */
+	EAttribute getFlow_Name();
+
+	/**
 	 * Returns the meta object for the attribute '{@link org.eclipse.fennec.camel.flow.Flow#getDescription <em>Description</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -1437,6 +1477,22 @@ public interface FlowPackage extends org.eclipse.emf.ecore.EPackage {
 		 * @generated
 		 */
 		EAttribute FLOW__ID = eINSTANCE.getFlow_Id();
+
+		/**
+		 * The meta object literal for the '<em><b>Version</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute FLOW__VERSION = eINSTANCE.getFlow_Version();
+
+		/**
+		 * The meta object literal for the '<em><b>Name</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute FLOW__NAME = eINSTANCE.getFlow_Name();
 
 		/**
 		 * The meta object literal for the '<em><b>Description</b></em>' attribute feature.

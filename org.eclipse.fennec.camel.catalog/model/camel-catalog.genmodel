@@ -97,6 +97,9 @@
         <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Catalog/name"/>
       </genFeatures>
       <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Catalog/version"/>
+      </genFeatures>
+      <genFeatures createChild="false">
         <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//Catalog/camelVersion"/>
       </genFeatures>
       <genFeatures createChild="false">

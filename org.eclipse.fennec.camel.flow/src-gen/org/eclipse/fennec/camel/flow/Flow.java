@@ -33,6 +33,8 @@ import org.osgi.annotation.versioning.ProviderType;
  * </p>
  * <ul>
  *   <li>{@link org.eclipse.fennec.camel.flow.Flow#getId <em>Id</em>}</li>
+ *   <li>{@link org.eclipse.fennec.camel.flow.Flow#getVersion <em>Version</em>}</li>
+ *   <li>{@link org.eclipse.fennec.camel.flow.Flow#getName <em>Name</em>}</li>
  *   <li>{@link org.eclipse.fennec.camel.flow.Flow#getDescription <em>Description</em>}</li>
  *   <li>{@link org.eclipse.fennec.camel.flow.Flow#getRoutes <em>Routes</em>}</li>
  *   <li>{@link org.eclipse.fennec.camel.flow.Flow#getProperties <em>Properties</em>}</li>
@@ -65,6 +67,56 @@ public interface Flow extends EObject {
 	 * @generated
 	 */
 	void setId(String value);
+
+	/**
+	 * Returns the value of the '<em><b>Version</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * Version of the flow, given when the flow is created or changed (major.minor.micro). The feature of a flow is named after it: org.geckoprojects.camel.flow:<id>:<version>.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Version</em>' attribute.
+	 * @see #setVersion(String)
+	 * @see org.eclipse.fennec.camel.flow.FlowPackage#getFlow_Version()
+	 * @model required="true"
+	 * @generated
+	 */
+	String getVersion();
+
+	/**
+	 * Sets the value of the '{@link org.eclipse.fennec.camel.flow.Flow#getVersion <em>Version</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @param value the new value of the '<em>Version</em>' attribute.
+	 * @see #getVersion()
+	 * @generated
+	 */
+	void setVersion(String value);
+
+	/**
+	 * Returns the value of the '<em><b>Name</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * Display name of the flow
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Name</em>' attribute.
+	 * @see #setName(String)
+	 * @see org.eclipse.fennec.camel.flow.FlowPackage#getFlow_Name()
+	 * @model
+	 * @generated
+	 */
+	String getName();
+
+	/**
+	 * Sets the value of the '{@link org.eclipse.fennec.camel.flow.Flow#getName <em>Name</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @param value the new value of the '<em>Name</em>' attribute.
+	 * @see #getName()
+	 * @generated
+	 */
+	void setName(String value);
 
 	/**
 	 * Returns the value of the '<em><b>Description</b></em>' attribute.

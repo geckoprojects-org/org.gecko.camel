@@ -28,6 +28,11 @@ def inventory = tasks.register("inventory") {
 	description = "Lists the bundles of the target platform and of every adapter (role, bsn, version, file, GAV)"
 	dependsOn snapshotProjects.collect { ":${it}:jar" }
 	inputs.files(bndruns)
+	// when the gate runs in the same build, read the bndruns after it checked (or updated) them
+	// (the bnd settings plugin only includes the projects a build needs)
+	mustRunAfter {
+		adapterDirs.collect { rootProject.findProject(":${it.name}")?.tasks?.findByName("resolve.adapter") }.findAll { it != null }
+	}
 	outputs.file(inventoryFile)
 	doLast {
 		def ws = rootProject.bndWorkspace
@@ -94,6 +99,8 @@ tasks.register("scan", JavaExec) {
 		"--inventory", inventoryFile.get().asFile.path,
 		"--repo", repository.get().asFile.path,
 		"--name", "camel-4.18.4",
+		// the catalog version, given per release: -PcatalogVersion=..., default the workspace base version
+		"--catalog-version", providers.gradleProperty("catalogVersion").getOrElse("1.0.0"),
 		"--camel-version", "4.18.4",
 		"--ee", "JavaSE-21",
 		"--platform", "linux-x86_64:osname=Linux,processor=x86-64",

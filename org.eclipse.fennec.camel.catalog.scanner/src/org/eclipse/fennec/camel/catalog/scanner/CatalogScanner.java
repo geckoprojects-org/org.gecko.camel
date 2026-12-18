@@ -85,6 +85,7 @@ public class CatalogScanner {
 	 * What to scan.
 	 *
 	 * @param name catalog name
+	 * @param version catalog version, given per release
 	 * @param camelVersion Camel version of the catalog
 	 * @param inventory the bundles of the release gate
 	 * @param executionEnvironment e.g. JavaSE-21
@@ -92,7 +93,7 @@ public class CatalogScanner {
 	 * @param repository the catalog repository with Maven layout
 	 * @param output the catalog XMI file
 	 */
-	public record Config(String name, String camelVersion, Inventory inventory, String executionEnvironment,
+	public record Config(String name, String version, String camelVersion, Inventory inventory, String executionEnvironment,
 			List<PlatformSpec> platforms, LocalRepository repository, Path output) {
 	}
 
@@ -109,6 +110,7 @@ public class CatalogScanner {
 		Inventory inventory = config.inventory();
 		Catalog catalog = factory.createCatalog();
 		catalog.setName(config.name());
+		catalog.setVersion(config.version());
 		catalog.setCamelVersion(config.camelVersion());
 		catalog.setGeneratedAt(new Date());
 		catalog.setGenerator(GENERATOR);
@@ -268,7 +270,7 @@ public class CatalogScanner {
 	}
 
 	/**
-	 * Arguments: {@code --inventory <file> --repo <dir> --out <file> [--name <name>]
+	 * Arguments: {@code --inventory <file> --repo <dir> --out <file> --catalog-version <v> [--name <name>]
 	 * [--camel-version <v>] [--ee <ee>] [--platform <name:osname=..,processor=..>]...}
 	 */
 	public static void main(String[] args) throws Exception {
@@ -278,6 +280,7 @@ public class CatalogScanner {
 		}
 		Config config = new Config(
 				one(opts, "--name", "camel"),
+				one(opts, "--catalog-version", null),
 				one(opts, "--camel-version", "4.18.4"),
 				Inventory.read(Path.of(one(opts, "--inventory", null))),
 				one(opts, "--ee", "JavaSE-21"),
@@ -292,8 +295,8 @@ public class CatalogScanner {
 		catalog.getArtifacts().forEach(a -> origins.merge(a.getOrigin(), 1, Integer::sum));
 		Map<ComponentKind, Integer> kinds = new LinkedHashMap<>();
 		catalog.getComponents().forEach(c -> kinds.merge(c.getKind(), 1, Integer::sum));
-		System.out.printf("Catalog %s: %d artifacts %s, %d twins %s, %d platforms, base feature %d artifacts, %d ms -> %s%n",
-				catalog.getName(), catalog.getArtifacts().size(), origins, catalog.getComponents().size(), kinds,
+		System.out.printf("Catalog %s %s: %d artifacts %s, %d twins %s, %d platforms, base feature %d artifacts, %d ms -> %s%n",
+				catalog.getName(), catalog.getVersion(), catalog.getArtifacts().size(), origins, catalog.getComponents().size(), kinds,
 				catalog.getPlatforms().size(), catalog.getPlatforms().get(0).getBaseFeature().size(),
 				System.currentTimeMillis() - start, config.output());
 		for (Artifact a : catalog.getArtifacts()) {

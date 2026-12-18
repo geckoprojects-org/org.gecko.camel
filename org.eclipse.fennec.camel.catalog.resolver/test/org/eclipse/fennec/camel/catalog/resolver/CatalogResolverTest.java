@@ -41,6 +41,7 @@ import org.eclipse.fennec.camel.catalog.resolver.CatalogResolver.Request;
 import org.eclipse.fennec.camel.catalog.resolver.CatalogResolver.Resolution;
 import org.eclipse.fennec.camel.catalog.resolver.CatalogResolver.Resolved;
 import org.eclipse.fennec.camel.catalog.scanner.Inventory;
+import org.eclipse.fennec.camel.catalog.scanner.LocalRepository;
 import org.eclipse.fennec.camel.flow.Endpoint;
 import org.eclipse.fennec.camel.flow.Expression;
 import org.eclipse.fennec.camel.flow.Flow;
@@ -65,6 +66,7 @@ class CatalogResolverTest {
 	private static Catalog catalog;
 	private static Inventory inventory;
 	private static Path flowsDir;
+	private static String catalogDigest;
 	private final CatalogResolver resolver = new FelixCatalogResolver();
 
 	@BeforeAll
@@ -76,6 +78,7 @@ class CatalogResolverTest {
 		catalog = (Catalog) rs.getResource(URI.createFileURI(dir.resolve("camel-4.18.4.catalog").toString()), true)
 				.getContents().get(0);
 		inventory = Inventory.read(dir.resolve("inventory.tsv"));
+		catalogDigest = LocalRepository.sha256(dir.resolve("camel-4.18.4.catalog"));
 		flowsDir = Path.of(System.getProperty("flows.dir"));
 		Files.createDirectories(flowsDir);
 	}
@@ -89,6 +92,7 @@ class CatalogResolverTest {
 		FlowFactory f = FlowFactory.eINSTANCE;
 		Flow flow = f.createFlow();
 		flow.setId("timer-to-kafka");
+		flow.setVersion("1.0.0");
 		Route route = f.createRoute();
 		route.setId("produce");
 		route.setFrom(endpoint("timer", "tick"));
@@ -135,7 +139,7 @@ class CatalogResolverTest {
 	}
 
 	private Resolution resolve(Flow flow, String platform) {
-		return resolver.resolve(new Request(catalog, platform(platform), flow.getId(), FunctionalRequirement.of(flow)));
+		return resolver.resolve(Request.of(catalog, platform(platform), flow));
 	}
 
 	private static Set<String> bsns(Resolution r) {
@@ -152,8 +156,7 @@ class CatalogResolverTest {
 		System.out.println(report);
 		Files.writeString(flowsDir.resolve(name + ".txt"), report, StandardCharsets.UTF_8);
 		if (r.isResolved()) {
-			Files.writeString(flowsDir.resolve(name + ".json"),
-					FeatureWriter.feature(r, "org.geckoprojects.camel.flow:" + r.request().name() + ":1.0.0"), StandardCharsets.UTF_8);
+			Files.writeString(flowsDir.resolve(name + ".json"), FeatureWriter.feature(r, catalogDigest), StandardCharsets.UTF_8);
 		}
 	}
 
@@ -171,6 +174,16 @@ class CatalogResolverTest {
 		for (String scheme : List.of("ftp", "ftps", "sftp", "minio", "jackson")) {
 			assertFalse(twins.contains(scheme), scheme + " must not be in the feature of " + r.request().name());
 		}
+	}
+
+	@Test
+	void featureNamedAfterFlowVersionAndRecordsCatalog() throws Exception {
+		Resolution r = resolve(kafkaFlow(), "linux-x86_64");
+		String json = FeatureWriter.feature(r, catalogDigest);
+		assertTrue(json.contains("\"id\": \"org.geckoprojects.camel.flow:timer-to-kafka:1.0.0\""), json);
+		assertTrue(json.contains("\"fennec-catalog\""));
+		assertTrue(json.contains("\"version\": \"" + catalog.getVersion() + "\""));
+		assertTrue(json.contains("\"sha256\": \"" + catalogDigest + "\""));
 	}
 
 	@Test
@@ -214,7 +227,7 @@ class CatalogResolverTest {
 
 	@Test
 	void optionalDependencies_costs() throws Exception {
-		Request request = new Request(catalog, platform("linux-x86_64"), "timer-to-kafka", FunctionalRequirement.of(kafkaFlow()));
+		Request request = Request.of(catalog, platform("linux-x86_64"), kafkaFlow());
 		Resolution with = resolver.resolve(request);
 		Resolution without = resolver.resolve(request.withoutOptional());
 		write(without, "timer-to-kafka.linux-x86_64.without-optional");
@@ -262,7 +275,7 @@ class CatalogResolverTest {
 				default -> FunctionalRequirement.component(t.getName(), "adapter " + adapter);
 				}).toList();
 		assertFalse(requirements.isEmpty(), "adapter " + adapter + " has no component twin");
-		Resolution r = resolver.resolve(new Request(catalog, platform("linux-x86_64"), "adapter-" + adapter, requirements)
+		Resolution r = resolver.resolve(new Request(catalog, platform("linux-x86_64"), "adapter-" + adapter, "1.0.0", requirements)
 				.restrictedTo(a -> gate.contains(coordinates(a))));
 		write(r, "adapter-" + adapter);
 		assertTrue(r.isResolved(), r.failure());

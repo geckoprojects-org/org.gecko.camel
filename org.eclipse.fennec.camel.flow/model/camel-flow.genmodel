@@ -16,6 +16,12 @@
         <ecoreFeature xsi:type="ecore:EAttribute" href="camel-flow.ecore#//Flow/id"/>
       </genFeatures>
       <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-flow.ecore#//Flow/version"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-flow.ecore#//Flow/name"/>
+      </genFeatures>
+      <genFeatures createChild="false">
         <ecoreFeature xsi:type="ecore:EAttribute" href="camel-flow.ecore#//Flow/description"/>
       </genFeatures>
       <genFeatures property="None" children="true" createChild="true">

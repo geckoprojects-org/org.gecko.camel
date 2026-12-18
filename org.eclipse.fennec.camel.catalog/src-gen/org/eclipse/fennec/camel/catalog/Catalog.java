@@ -35,6 +35,7 @@ import org.osgi.annotation.versioning.ProviderType;
  * </p>
  * <ul>
  *   <li>{@link org.eclipse.fennec.camel.catalog.Catalog#getName <em>Name</em>}</li>
+ *   <li>{@link org.eclipse.fennec.camel.catalog.Catalog#getVersion <em>Version</em>}</li>
  *   <li>{@link org.eclipse.fennec.camel.catalog.Catalog#getCamelVersion <em>Camel Version</em>}</li>
  *   <li>{@link org.eclipse.fennec.camel.catalog.Catalog#getGeneratedAt <em>Generated At</em>}</li>
  *   <li>{@link org.eclipse.fennec.camel.catalog.Catalog#getGenerator <em>Generator</em>}</li>
@@ -75,6 +76,31 @@ public interface Catalog extends EObject {
 	 * @generated
 	 */
 	void setName(String value);
+
+	/**
+	 * Returns the value of the '<em><b>Version</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * Version of the catalog, given per release. A flow version can resolve differently against another catalog, so the feature of a flow records the catalog it was resolved against.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Version</em>' attribute.
+	 * @see #setVersion(String)
+	 * @see org.eclipse.fennec.camel.catalog.CatalogPackage#getCatalog_Version()
+	 * @model required="true"
+	 * @generated
+	 */
+	String getVersion();
+
+	/**
+	 * Sets the value of the '{@link org.eclipse.fennec.camel.catalog.Catalog#getVersion <em>Version</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @param value the new value of the '<em>Version</em>' attribute.
+	 * @see #getVersion()
+	 * @generated
+	 */
+	void setVersion(String value);
 
 	/**
 	 * Returns the value of the '<em><b>Camel Version</b></em>' attribute.

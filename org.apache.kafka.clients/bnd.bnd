@@ -6,8 +6,9 @@ lz4.version: 1.10.1
 	org.apache.kafka:kafka-clients;version=${lib.version},\
 	at.yawk.lz4:lz4-java;version=${lz4.version}
 	
+# no sources in the bundle (OSGI-OPT/src doubled its size); the sources jar stays in the repository
+-sources: false
 -includeresource: \
-	OSGI-OPT/src=@${repo;org.apache.kafka:kafka-clients:jar:sources;${lib.version};EXACT},\
 	@${repo;org.apache.kafka:kafka-clients;${lib.version}}!/META-INF/services/*
 
 Bundle-Version: ${lib.version}.SNAPSHOT

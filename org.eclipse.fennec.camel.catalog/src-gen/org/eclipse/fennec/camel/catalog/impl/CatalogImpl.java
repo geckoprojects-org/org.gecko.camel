@@ -47,6 +47,7 @@ import org.eclipse.fennec.camel.catalog.TargetPlatform;
  * </p>
  * <ul>
  *   <li>{@link org.eclipse.fennec.camel.catalog.impl.CatalogImpl#getName <em>Name</em>}</li>
+ *   <li>{@link org.eclipse.fennec.camel.catalog.impl.CatalogImpl#getVersion <em>Version</em>}</li>
  *   <li>{@link org.eclipse.fennec.camel.catalog.impl.CatalogImpl#getCamelVersion <em>Camel Version</em>}</li>
  *   <li>{@link org.eclipse.fennec.camel.catalog.impl.CatalogImpl#getGeneratedAt <em>Generated At</em>}</li>
  *   <li>{@link org.eclipse.fennec.camel.catalog.impl.CatalogImpl#getGenerator <em>Generator</em>}</li>
@@ -79,6 +80,26 @@ public class CatalogImpl extends MinimalEObjectImpl.Container implements Catalog
 	 * @ordered
 	 */
 	protected String name = NAME_EDEFAULT;
+
+	/**
+	 * The default value of the '{@link #getVersion() <em>Version</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getVersion()
+	 * @generated
+	 * @ordered
+	 */
+	protected static final String VERSION_EDEFAULT = null;
+
+	/**
+	 * The cached value of the '{@link #getVersion() <em>Version</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getVersion()
+	 * @generated
+	 * @ordered
+	 */
+	protected String version = VERSION_EDEFAULT;
 
 	/**
 	 * The default value of the '{@link #getCamelVersion() <em>Camel Version</em>}' attribute.
@@ -230,6 +251,29 @@ public class CatalogImpl extends MinimalEObjectImpl.Container implements Catalog
 		name = newName;
 		if (eNotificationRequired())
 			eNotify(new ENotificationImpl(this, Notification.SET, CatalogPackage.CATALOG__NAME, oldName, name));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public String getVersion() {
+		return version;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void setVersion(String newVersion) {
+		String oldVersion = version;
+		version = newVersion;
+		if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.SET, CatalogPackage.CATALOG__VERSION, oldVersion, version));
 	}
 
 	/**
@@ -398,6 +442,8 @@ public class CatalogImpl extends MinimalEObjectImpl.Container implements Catalog
 		switch (featureID) {
 			case CatalogPackage.CATALOG__NAME:
 				return getName();
+			case CatalogPackage.CATALOG__VERSION:
+				return getVersion();
 			case CatalogPackage.CATALOG__CAMEL_VERSION:
 				return getCamelVersion();
 			case CatalogPackage.CATALOG__GENERATED_AT:
@@ -429,6 +475,9 @@ public class CatalogImpl extends MinimalEObjectImpl.Container implements Catalog
 		switch (featureID) {
 			case CatalogPackage.CATALOG__NAME:
 				setName((String)newValue);
+				return;
+			case CatalogPackage.CATALOG__VERSION:
+				setVersion((String)newValue);
 				return;
 			case CatalogPackage.CATALOG__CAMEL_VERSION:
 				setCamelVersion((String)newValue);
@@ -474,6 +523,9 @@ public class CatalogImpl extends MinimalEObjectImpl.Container implements Catalog
 			case CatalogPackage.CATALOG__NAME:
 				setName(NAME_EDEFAULT);
 				return;
+			case CatalogPackage.CATALOG__VERSION:
+				setVersion(VERSION_EDEFAULT);
+				return;
 			case CatalogPackage.CATALOG__CAMEL_VERSION:
 				setCamelVersion(CAMEL_VERSION_EDEFAULT);
 				return;
@@ -512,6 +564,8 @@ public class CatalogImpl extends MinimalEObjectImpl.Container implements Catalog
 		switch (featureID) {
 			case CatalogPackage.CATALOG__NAME:
 				return NAME_EDEFAULT == null ? name != null : !NAME_EDEFAULT.equals(name);
+			case CatalogPackage.CATALOG__VERSION:
+				return VERSION_EDEFAULT == null ? version != null : !VERSION_EDEFAULT.equals(version);
 			case CatalogPackage.CATALOG__CAMEL_VERSION:
 				return CAMEL_VERSION_EDEFAULT == null ? camelVersion != null : !CAMEL_VERSION_EDEFAULT.equals(camelVersion);
 			case CatalogPackage.CATALOG__GENERATED_AT:
@@ -544,6 +598,8 @@ public class CatalogImpl extends MinimalEObjectImpl.Container implements Catalog
 		StringBuilder result = new StringBuilder(super.toString());
 		result.append(" (name: ");
 		result.append(name);
+		result.append(", version: ");
+		result.append(version);
 		result.append(", camelVersion: ");
 		result.append(camelVersion);
 		result.append(", generatedAt: ");

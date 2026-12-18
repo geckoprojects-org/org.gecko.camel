@@ -244,7 +244,7 @@ public class FlowPackageImpl extends EPackageImpl implements FlowPackage {
 	 * @generated
 	 */
 	@Override
-	public EAttribute getFlow_Description() {
+	public EAttribute getFlow_Version() {
 		return (EAttribute)flowEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -254,8 +254,28 @@ public class FlowPackageImpl extends EPackageImpl implements FlowPackage {
 	 * @generated
 	 */
 	@Override
+	public EAttribute getFlow_Name() {
+		return (EAttribute)flowEClass.getEStructuralFeatures().get(2);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getFlow_Description() {
+		return (EAttribute)flowEClass.getEStructuralFeatures().get(3);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public EReference getFlow_Routes() {
-		return (EReference)flowEClass.getEStructuralFeatures().get(2);
+		return (EReference)flowEClass.getEStructuralFeatures().get(4);
 	}
 
 	/**
@@ -265,7 +285,7 @@ public class FlowPackageImpl extends EPackageImpl implements FlowPackage {
 	 */
 	@Override
 	public EReference getFlow_Properties() {
-		return (EReference)flowEClass.getEStructuralFeatures().get(3);
+		return (EReference)flowEClass.getEStructuralFeatures().get(5);
 	}
 
 	/**
@@ -729,6 +749,8 @@ public class FlowPackageImpl extends EPackageImpl implements FlowPackage {
 		// Create classes and their features
 		flowEClass = createEClass(FLOW);
 		createEAttribute(flowEClass, FLOW__ID);
+		createEAttribute(flowEClass, FLOW__VERSION);
+		createEAttribute(flowEClass, FLOW__NAME);
 		createEAttribute(flowEClass, FLOW__DESCRIPTION);
 		createEReference(flowEClass, FLOW__ROUTES);
 		createEReference(flowEClass, FLOW__PROPERTIES);
@@ -832,6 +854,8 @@ public class FlowPackageImpl extends EPackageImpl implements FlowPackage {
 		// Initialize classes, features, and operations; add parameters
 		initEClass(flowEClass, Flow.class, "Flow", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getFlow_Id(), ecorePackage.getEString(), "id", null, 1, 1, Flow.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getFlow_Version(), ecorePackage.getEString(), "version", null, 1, 1, Flow.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getFlow_Name(), ecorePackage.getEString(), "name", null, 0, 1, Flow.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getFlow_Description(), ecorePackage.getEString(), "description", null, 0, 1, Flow.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getFlow_Routes(), this.getRoute(), null, "routes", null, 0, -1, Flow.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getFlow_Properties(), this.getProperty(), null, "properties", null, 0, -1, Flow.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);

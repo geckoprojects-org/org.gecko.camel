@@ -43,7 +43,7 @@ import org.osgi.annotation.versioning.ProviderType;
  * @generated
  */
 @ProviderType
-@EPackage(uri = CatalogPackage.eNS_URI, fingerprint = "fp1:8a3821e9a952e42266e6a9ce2d97d8332445e14a6a63f6ab01d75db73c50fda0", genModel = "/model/camel-catalog.genmodel", genModelSourceLocations = {"model/camel-catalog.genmodel","org.eclipse.fennec.camel.catalog/model/camel-catalog.genmodel"}, ecore = "/model/camel-catalog.ecore", ecoreSourceLocations = "/model/camel-catalog.ecore")
+@EPackage(uri = CatalogPackage.eNS_URI, fingerprint = "fp1:afb2f4572e1f12a221b336aca809045ef4e6cd21fbb9237727ffafc593013cbc", genModel = "/model/camel-catalog.genmodel", genModelSourceLocations = {"model/camel-catalog.genmodel","org.eclipse.fennec.camel.catalog/model/camel-catalog.genmodel"}, ecore = "/model/camel-catalog.ecore", ecoreSourceLocations = "/model/camel-catalog.ecore")
 public interface CatalogPackage extends org.eclipse.emf.ecore.EPackage {
 	/**
 	 * The package name.
@@ -97,13 +97,22 @@ public interface CatalogPackage extends org.eclipse.emf.ecore.EPackage {
 	int CATALOG__NAME = 0;
 
 	/**
+	 * The feature id for the '<em><b>Version</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CATALOG__VERSION = 1;
+
+	/**
 	 * The feature id for the '<em><b>Camel Version</b></em>' attribute.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int CATALOG__CAMEL_VERSION = 1;
+	int CATALOG__CAMEL_VERSION = 2;
 
 	/**
 	 * The feature id for the '<em><b>Generated At</b></em>' attribute.
@@ -112,7 +121,7 @@ public interface CatalogPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int CATALOG__GENERATED_AT = 2;
+	int CATALOG__GENERATED_AT = 3;
 
 	/**
 	 * The feature id for the '<em><b>Generator</b></em>' attribute.
@@ -121,7 +130,7 @@ public interface CatalogPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int CATALOG__GENERATOR = 3;
+	int CATALOG__GENERATOR = 4;
 
 	/**
 	 * The feature id for the '<em><b>Repositories</b></em>' containment reference list.
@@ -130,7 +139,7 @@ public interface CatalogPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int CATALOG__REPOSITORIES = 4;
+	int CATALOG__REPOSITORIES = 5;
 
 	/**
 	 * The feature id for the '<em><b>Artifacts</b></em>' containment reference list.
@@ -139,7 +148,7 @@ public interface CatalogPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int CATALOG__ARTIFACTS = 5;
+	int CATALOG__ARTIFACTS = 6;
 
 	/**
 	 * The feature id for the '<em><b>Components</b></em>' containment reference list.
@@ -148,7 +157,7 @@ public interface CatalogPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int CATALOG__COMPONENTS = 6;
+	int CATALOG__COMPONENTS = 7;
 
 	/**
 	 * The feature id for the '<em><b>Platforms</b></em>' containment reference list.
@@ -157,7 +166,7 @@ public interface CatalogPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int CATALOG__PLATFORMS = 7;
+	int CATALOG__PLATFORMS = 8;
 
 	/**
 	 * The feature id for the '<em><b>Hulls</b></em>' containment reference list.
@@ -166,7 +175,7 @@ public interface CatalogPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int CATALOG__HULLS = 8;
+	int CATALOG__HULLS = 9;
 
 	/**
 	 * The number of structural features of the '<em>Catalog</em>' class.
@@ -175,7 +184,7 @@ public interface CatalogPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int CATALOG_FEATURE_COUNT = 9;
+	int CATALOG_FEATURE_COUNT = 10;
 
 	/**
 	 * The number of operations of the '<em>Catalog</em>' class.
@@ -1497,6 +1506,17 @@ public interface CatalogPackage extends org.eclipse.emf.ecore.EPackage {
 	EAttribute getCatalog_Name();
 
 	/**
+	 * Returns the meta object for the attribute '{@link org.eclipse.fennec.camel.catalog.Catalog#getVersion <em>Version</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Version</em>'.
+	 * @see org.eclipse.fennec.camel.catalog.Catalog#getVersion()
+	 * @see #getCatalog()
+	 * @generated
+	 */
+	EAttribute getCatalog_Version();
+
+	/**
 	 * Returns the meta object for the attribute '{@link org.eclipse.fennec.camel.catalog.Catalog#getCamelVersion <em>Camel Version</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -2782,6 +2802,14 @@ public interface CatalogPackage extends org.eclipse.emf.ecore.EPackage {
 		 * @generated
 		 */
 		EAttribute CATALOG__NAME = eINSTANCE.getCatalog_Name();
+
+		/**
+		 * The meta object literal for the '<em><b>Version</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute CATALOG__VERSION = eINSTANCE.getCatalog_Version();
 
 		/**
 		 * The meta object literal for the '<em><b>Camel Version</b></em>' attribute feature.

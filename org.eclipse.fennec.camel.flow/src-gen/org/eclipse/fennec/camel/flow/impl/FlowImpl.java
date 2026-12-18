@@ -43,6 +43,8 @@ import org.eclipse.fennec.camel.flow.Route;
  * </p>
  * <ul>
  *   <li>{@link org.eclipse.fennec.camel.flow.impl.FlowImpl#getId <em>Id</em>}</li>
+ *   <li>{@link org.eclipse.fennec.camel.flow.impl.FlowImpl#getVersion <em>Version</em>}</li>
+ *   <li>{@link org.eclipse.fennec.camel.flow.impl.FlowImpl#getName <em>Name</em>}</li>
  *   <li>{@link org.eclipse.fennec.camel.flow.impl.FlowImpl#getDescription <em>Description</em>}</li>
  *   <li>{@link org.eclipse.fennec.camel.flow.impl.FlowImpl#getRoutes <em>Routes</em>}</li>
  *   <li>{@link org.eclipse.fennec.camel.flow.impl.FlowImpl#getProperties <em>Properties</em>}</li>
@@ -70,6 +72,46 @@ public class FlowImpl extends MinimalEObjectImpl.Container implements Flow {
 	 * @ordered
 	 */
 	protected String id = ID_EDEFAULT;
+
+	/**
+	 * The default value of the '{@link #getVersion() <em>Version</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getVersion()
+	 * @generated
+	 * @ordered
+	 */
+	protected static final String VERSION_EDEFAULT = null;
+
+	/**
+	 * The cached value of the '{@link #getVersion() <em>Version</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getVersion()
+	 * @generated
+	 * @ordered
+	 */
+	protected String version = VERSION_EDEFAULT;
+
+	/**
+	 * The default value of the '{@link #getName() <em>Name</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getName()
+	 * @generated
+	 * @ordered
+	 */
+	protected static final String NAME_EDEFAULT = null;
+
+	/**
+	 * The cached value of the '{@link #getName() <em>Name</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getName()
+	 * @generated
+	 * @ordered
+	 */
+	protected String name = NAME_EDEFAULT;
 
 	/**
 	 * The default value of the '{@link #getDescription() <em>Description</em>}' attribute.
@@ -159,6 +201,52 @@ public class FlowImpl extends MinimalEObjectImpl.Container implements Flow {
 	 * @generated
 	 */
 	@Override
+	public String getVersion() {
+		return version;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void setVersion(String newVersion) {
+		String oldVersion = version;
+		version = newVersion;
+		if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.SET, FlowPackage.FLOW__VERSION, oldVersion, version));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public String getName() {
+		return name;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void setName(String newName) {
+		String oldName = name;
+		name = newName;
+		if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.SET, FlowPackage.FLOW__NAME, oldName, name));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public String getDescription() {
 		return description;
 	}
@@ -228,6 +316,10 @@ public class FlowImpl extends MinimalEObjectImpl.Container implements Flow {
 		switch (featureID) {
 			case FlowPackage.FLOW__ID:
 				return getId();
+			case FlowPackage.FLOW__VERSION:
+				return getVersion();
+			case FlowPackage.FLOW__NAME:
+				return getName();
 			case FlowPackage.FLOW__DESCRIPTION:
 				return getDescription();
 			case FlowPackage.FLOW__ROUTES:
@@ -249,6 +341,12 @@ public class FlowImpl extends MinimalEObjectImpl.Container implements Flow {
 		switch (featureID) {
 			case FlowPackage.FLOW__ID:
 				setId((String)newValue);
+				return;
+			case FlowPackage.FLOW__VERSION:
+				setVersion((String)newValue);
+				return;
+			case FlowPackage.FLOW__NAME:
+				setName((String)newValue);
 				return;
 			case FlowPackage.FLOW__DESCRIPTION:
 				setDescription((String)newValue);
@@ -276,6 +374,12 @@ public class FlowImpl extends MinimalEObjectImpl.Container implements Flow {
 			case FlowPackage.FLOW__ID:
 				setId(ID_EDEFAULT);
 				return;
+			case FlowPackage.FLOW__VERSION:
+				setVersion(VERSION_EDEFAULT);
+				return;
+			case FlowPackage.FLOW__NAME:
+				setName(NAME_EDEFAULT);
+				return;
 			case FlowPackage.FLOW__DESCRIPTION:
 				setDescription(DESCRIPTION_EDEFAULT);
 				return;
@@ -299,6 +403,10 @@ public class FlowImpl extends MinimalEObjectImpl.Container implements Flow {
 		switch (featureID) {
 			case FlowPackage.FLOW__ID:
 				return ID_EDEFAULT == null ? id != null : !ID_EDEFAULT.equals(id);
+			case FlowPackage.FLOW__VERSION:
+				return VERSION_EDEFAULT == null ? version != null : !VERSION_EDEFAULT.equals(version);
+			case FlowPackage.FLOW__NAME:
+				return NAME_EDEFAULT == null ? name != null : !NAME_EDEFAULT.equals(name);
 			case FlowPackage.FLOW__DESCRIPTION:
 				return DESCRIPTION_EDEFAULT == null ? description != null : !DESCRIPTION_EDEFAULT.equals(description);
 			case FlowPackage.FLOW__ROUTES:
@@ -321,6 +429,10 @@ public class FlowImpl extends MinimalEObjectImpl.Container implements Flow {
 		StringBuilder result = new StringBuilder(super.toString());
 		result.append(" (id: ");
 		result.append(id);
+		result.append(", version: ");
+		result.append(version);
+		result.append(", name: ");
+		result.append(name);
 		result.append(", description: ");
 		result.append(description);
 		result.append(')');

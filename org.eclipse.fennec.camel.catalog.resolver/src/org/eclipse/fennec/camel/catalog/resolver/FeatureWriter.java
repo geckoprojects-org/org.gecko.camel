@@ -32,8 +32,11 @@ import org.eclipse.fennec.camel.catalog.resolver.CatalogResolver.Resolved;
 /**
  * Writes a resolution as an OSGi feature (Feature Service, JSON) and as a readable report.
  * <p>
- * The feature lists every bundle with its Maven id, its SHA-256 and the reason it is there (bundle
- * metadata), the framework in the {@code launch-framework} extension. Every bundle, the optional ones
+ * The feature is named after the flow and its version ({@value #FLOW_GROUP_ID}:id:version). It lists
+ * every bundle with its Maven id, its SHA-256 and the reason it is there (bundle metadata), the
+ * framework in the {@code launch-framework} extension, and the catalog it was resolved against in the
+ * {@code fennec-catalog} extension: the same flow version can resolve differently against another
+ * catalog. Every bundle, the optional ones
  * included, is installed with the feature, so that optional imports are wired at the first resolve.
  * The feature format has no place for a merge strategy (spec gap S9: the strategy belongs to the
  * runtime API and its default is unspecified); the intended strategy is recorded in the informative
@@ -41,7 +44,17 @@ import org.eclipse.fennec.camel.catalog.resolver.CatalogResolver.Resolved;
  */
 public final class FeatureWriter {
 
+	/** The group id of flow features. */
+	public static final String FLOW_GROUP_ID = "org.geckoprojects.camel.flow";
+
 	private FeatureWriter() {
+	}
+
+	/**
+	 * The feature id of a flow: {@value #FLOW_GROUP_ID}:id:version.
+	 */
+	public static String featureId(Resolution resolution) {
+		return FLOW_GROUP_ID + ":" + resolution.request().name() + ":" + resolution.request().version();
 	}
 
 	/**
@@ -58,16 +71,17 @@ public final class FeatureWriter {
 	/**
 	 * The resolution as feature JSON.
 	 *
-	 * @param featureId the feature's id, e.g. org.geckoprojects.camel.flow:my-flow:1.0.0
+	 * @param catalogDigest SHA-256 of the catalog file resolved against, or null
 	 */
-	public static String feature(Resolution resolution, String featureId) {
+	public static String feature(Resolution resolution, String catalogDigest) {
+		Catalog catalog = resolution.request().catalog();
 		if (!resolution.isResolved()) {
 			throw new IllegalArgumentException("Not resolved: " + resolution.failure());
 		}
 		StringBuilder sb = new StringBuilder();
 		sb.append("{\n");
 		sb.append("\t\"feature-resource-version\": \"1.0\",\n");
-		sb.append("\t\"id\": ").append(string(featureId)).append(",\n");
+		sb.append("\t\"id\": ").append(string(featureId(resolution))).append(",\n");
 		sb.append("\t\"name\": ").append(string("Flow " + resolution.request().name())).append(",\n");
 		sb.append("\t\"description\": ").append(string("Resolved from catalog " + resolution.request().catalog().getName()
 				+ " for target platform " + resolution.request().platform().getName())).append(",\n");
@@ -92,6 +106,19 @@ public final class FeatureWriter {
 				.append("\n\t\t\t\t}\n");
 		sb.append("\t\t\t]\n");
 		sb.append("\t\t},\n");
+		sb.append("\t\t\"fennec-catalog\": {\n");
+		sb.append("\t\t\t\"kind\": \"optional\",\n");
+		sb.append("\t\t\t\"type\": \"json\",\n");
+		sb.append("\t\t\t\"json\": {\n");
+		sb.append("\t\t\t\t\"name\": ").append(string(catalog.getName())).append(",\n");
+		sb.append("\t\t\t\t\"version\": ").append(string(String.valueOf(catalog.getVersion()))).append(",\n");
+		sb.append("\t\t\t\t\"camelVersion\": ").append(string(catalog.getCamelVersion())).append(",\n");
+		sb.append("\t\t\t\t\"platform\": ").append(string(resolution.request().platform().getName()));
+		if (catalogDigest != null) {
+			sb.append(",\n\t\t\t\t\"sha256\": ").append(string(catalogDigest));
+		}
+		sb.append("\n\t\t\t}\n");
+		sb.append("\t\t},\n");
 		sb.append("\t\t\"fennec-merge\": {\n");
 		sb.append("\t\t\t\"kind\": \"optional\",\n");
 		sb.append("\t\t\t\"type\": \"text\",\n");
@@ -111,7 +138,8 @@ public final class FeatureWriter {
 	public static String report(Resolution resolution) throws IOException {
 		StringBuilder sb = new StringBuilder();
 		Catalog catalog = resolution.request().catalog();
-		sb.append("Flow ").append(resolution.request().name()).append(" on ").append(resolution.request().platform().getName())
+		sb.append("Flow ").append(resolution.request().name()).append(' ').append(resolution.request().version())
+				.append(" against catalog ").append(catalog.getName()).append(' ').append(catalog.getVersion()).append(" on ").append(resolution.request().platform().getName())
 				.append(resolution.request().resolveOptional() ? "" : " (without optional dependencies)").append('\n');
 		if (!resolution.isResolved()) {
 			sb.append("NOT RESOLVED: ").append(resolution.failure()).append('\n');

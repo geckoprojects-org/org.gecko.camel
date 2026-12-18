@@ -41,7 +41,7 @@ public class FlowEPackageConfigurator implements EPackageConfigurator {
 	 * service property.
 	 * @generated
 	 */
-	public static final String FINGERPRINT = "fp1:9a0da472026175b398f6a6b4f1faa59cd302ad1b9d32ad2fcce8673b97141591";
+	public static final String FINGERPRINT = "fp1:7f3c65b2a9ac5aa76afcba9d034e5b6d282216e13c6637771eb05471381a3e82";
 
 	private FlowPackage ePackage;
 

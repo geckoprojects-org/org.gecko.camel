@@ -19,6 +19,7 @@ import java.util.function.Predicate;
 import org.eclipse.fennec.camel.catalog.Artifact;
 import org.eclipse.fennec.camel.catalog.Catalog;
 import org.eclipse.fennec.camel.catalog.TargetPlatform;
+import org.eclipse.fennec.camel.flow.Flow;
 
 /**
  * Resolves the functional requirements of a flow against a catalog for one target platform. A small
@@ -31,25 +32,34 @@ public interface CatalogResolver {
 	 *
 	 * @param catalog the catalog
 	 * @param platform the target platform; its base feature is always part of the result
-	 * @param name name of the flow, for the feature
+	 * @param name id of the flow, for the feature
+	 * @param version version of the flow, for the feature
 	 * @param requirements the functional requirements of the flow
 	 * @param resolveOptional resolve optional requirements when the catalog has a provider (the rule);
 	 *            false: leave them to the platform, as bnd does
 	 * @param artifacts the artifacts of the catalog that may be used (e.g. only one adapter)
 	 */
-	record Request(Catalog catalog, TargetPlatform platform, String name, List<FunctionalRequirement> requirements,
-			boolean resolveOptional, Predicate<Artifact> artifacts) {
+	record Request(Catalog catalog, TargetPlatform platform, String name, String version,
+			List<FunctionalRequirement> requirements, boolean resolveOptional, Predicate<Artifact> artifacts) {
 
-		public Request(Catalog catalog, TargetPlatform platform, String name, List<FunctionalRequirement> requirements) {
-			this(catalog, platform, name, requirements, true, a -> true);
+		public Request(Catalog catalog, TargetPlatform platform, String name, String version,
+				List<FunctionalRequirement> requirements) {
+			this(catalog, platform, name, version, requirements, true, a -> true);
+		}
+
+		/**
+		 * The request for a flow: its id, version and functional requirements.
+		 */
+		public static Request of(Catalog catalog, TargetPlatform platform, Flow flow) {
+			return new Request(catalog, platform, flow.getId(), flow.getVersion(), FunctionalRequirement.of(flow));
 		}
 
 		public Request withoutOptional() {
-			return new Request(catalog, platform, name, requirements, false, artifacts);
+			return new Request(catalog, platform, name, version, requirements, false, artifacts);
 		}
 
 		public Request restrictedTo(Predicate<Artifact> allowed) {
-			return new Request(catalog, platform, name, requirements, resolveOptional, allowed);
+			return new Request(catalog, platform, name, version, requirements, resolveOptional, allowed);
 		}
 	}
 
