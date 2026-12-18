@@ -19,3 +19,7 @@ Private-Package: org.eclipse.fennec.camel.adapter.minio
 
 # test bundle of the release gate: nothing to publish
 -releaserepo:
+
+# the workspace bundles of the -runbundles: built before the bndruns are resolved (a clean
+# checkout has no jars yet)
+-dependson: com.squareup.okhttp3, io.minio, org.eclipse.fennec.camel.flow, org.eclipse.fennec.camel.flow.executor, org.jetbrains.kotlin

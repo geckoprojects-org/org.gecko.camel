@@ -14,3 +14,6 @@ fennec-base:\
         path            = template
 Bundle-Name: Fennec Camel Workspace Library
 Bundle-Description: Fennec Camel Workspace Library
+# the workspace bundles of the -runbundles: built before the bndruns are resolved (a clean
+# checkout has no jars yet)
+-dependson: org.eclipse.fennec.camel.flow, org.eclipse.fennec.camel.flow.executor

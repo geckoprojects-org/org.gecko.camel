@@ -4,3 +4,7 @@ Bundle-Description: The target platform of the Camel catalog: framework, executi
 # a definition project: builds no bundle, publishes nothing
 -nobundles: true
 -releaserepo:
+
+# the workspace bundles of the -runbundles: built before the bndruns are resolved (a clean
+# checkout has no jars yet)
+-dependson: org.eclipse.fennec.camel.flow, org.eclipse.fennec.camel.flow.executor
