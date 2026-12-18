@@ -67,7 +67,7 @@ def publish() {
         // which the upload below hands to the Portal.
         def release = env.DO_RELEASE == 'true'
         def expected = release ? (env.NEXUS_RELEASE == 'false' ? ['Dist'] : ['Release', 'Dist']) : ['Sonatype', 'Release']
-        def repos = sh(returnStdout: true, script: './gradlew -q :org.eclipse.fennec.camel.whiteboard:bndproperties $COMMON_ARGS 2>/dev/null | grep "^-releaserepo:" || true').trim()
+        def repos = sh(returnStdout: true, script: './gradlew -q :org.eclipse.fennec.camel.flow:bndproperties $COMMON_ARGS 2>/dev/null | grep "^-releaserepo:" || true').trim()
         echo "bnd ${repos}"
         if (!expected.every { repos.contains(it) }) {
             error("bnd would release to '${repos}' - expected ${expected.join(' and ')}. DO_RELEASE or GPG_PASSPHRASE did not reach bnd, or maven-central is off (cnf/ext/release.bnd, the fennec library's releng/central.bnd).")

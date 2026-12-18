@@ -2,171 +2,72 @@
 
 [![CI Build](https://github.com/geckoprojects-org/org.gecko.emf.semantic/actions/workflows/build.yml/badge.svg)](https://github.com/geckoprojects-org/org.gecko.emf.semantic/actions/workflows/build.yml)[![License](https://github.com/geckoprojects-org/org.gecko.emf.semantic/actions/workflows/license.yml/badge.svg)](https://github.com/geckoprojects-org/org.gecko.emf.semantic/actions/workflows/license.yml )[![Sonar](https://github.com/geckoprojects-org/org.gecko.emf.semantic/actions/workflows/sonar.yml/badge.svg)](https://github.com/geckoprojects-org/org.gecko.emf.semantic/actions/workflows/sonar.yml )[![Bugs](https://sonarcloud.io/api/project_badges/measure?project=geckoprojects-org_org.gecko.emf.semantic&metric=bugs)](https://sonarcloud.io/dashboard?id=geckoprojects-org_org.gecko.emf.semantic)[![Code Smells](https://sonarcloud.io/api/project_badges/measure?project=geckoprojects-org_org.gecko.emf.semantic&metric=code_smells)](https://sonarcloud.io/dashboard?id=geckoprojects-org_org.gecko.emf.semantic)[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=geckoprojects-org_org.gecko.emf.semantic&metric=coverage)](https://sonarcloud.io/dashboard?id=geckoprojects-org_org.gecko.emf.semantic)[![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=geckoprojects-org_org.gecko.emf.semantic&metric=sqale_rating)](https://sonarcloud.io/dashboard?id=geckoprojects-org_org.gecko.emf.semantic)[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=geckoprojects-org_org.gecko.emf.semantic&metric=alert_status)](https://sonarcloud.io/dashboard?id=geckoprojects-org_org.gecko.emf.semantic)[![Reliability Rating](https://sonarcloud.io/api/project_badges/measure?project=geckoprojects-org_org.gecko.emf.semantic&metric=reliability_rating)](https://sonarcloud.io/dashboard?id=geckoprojects-org_org.gecko.emf.semantic)[![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=geckoprojects-org_org.gecko.emf.semantic&metric=security_rating)](https://sonarcloud.io/dashboard?id=geckoprojects-org_org.gecko.emf.semantic)[![Technical Debt](https://sonarcloud.io/api/project_badges/measure?project=geckoprojects-org_org.gecko.emf.semantic&metric=sqale_index)](https://sonarcloud.io/dashboard?id=geckoprojects-org_org.gecko.emf.semantic)[![Vulnerabilities](https://sonarcloud.io/api/project_badges/measure?project=geckoprojects-org_org.gecko.emf.semantic&metric=vulnerabilities)](https://sonarcloud.io/dashboard?id=geckoprojects-org_org.gecko.emf.semantic)
 
-A dedicated Apache Camel workspace focused on building dynamic, configuration-driven Camel integration solutions using OSGi whiteboard pattern. The project contains EMF-based models for pipeline definitions and OSGi bundles for dynamic Camel context management.
+Apache Camel flows as models: a flow (EMF, XMI) says which routes run; a catalog per release
+says which Camel components exist, as a digital twin of their bundles; a resolver turns a flow into
+an OSGi feature that holds exactly the bundles the flow needs; the flow runner starts that feature
+in a container, where the flow executor runs the flow.
 
-## Project Structure
+## How it fits together
 
-### Core OSGi Bundles
+```
+Flow (XMI)  --resolver-->  feature.json (bundles + the flow as configuration)
+                 ^                         |
+   catalog of the release                  v
+   (scanner, from the release gate)   flow runner (Feature Launcher + Felix)
+                                           |
+                                      flow executor -> Camel routes
+```
 
-#### EMF Pipeline Models & Whiteboard Implementation
-- **org.eclipse.fennec.camel.whiteboard**: EMF pipeline models and whiteboard implementation
-  - **Active**: EMF generated pipeline models (`src-gen/org/eclipse/fennec/camel/whiteboard/pipeline/`)
-  - **CamelCondition Service**: Infrastructure readiness coordination for OsgiCamelContext
-  - **Archived**: Complete whiteboard reference implementation (`src/org/eclipse/fennec/camel/old/`)
+- **Release gate**: one bnd project per adapter (`org.eclipse.fennec.camel.adapter.<name>`). Its
+  `adapter.bndrun` (platform base + the adapter's bundles) must resolve to the checked-in
+  `-runbundles`, and its OSGi test must pass, before the adapter goes into the catalog.
+- **Catalog**: the scanner reads the platform and every adapter.bndrun and writes the catalog (XMI)
+  and its Maven repository: artifacts with capabilities and requirements, component twins
+  (components, languages, data formats with their options), target platforms (linux x86-64 and
+  aarch64).
+- **Resolver**: outside OSGi, with the Felix resolver. A flow's components, languages and data
+  formats are its requirements; optional dependencies are taken when the catalog has a provider.
+  The report gives the reason for every bundle.
+- **Runtime**: the platform base (Camel core, camel-core-osgi, flow model, executor, SCR,
+  ConfigAdmin, slf4j) plus what the flow needs. ServiceLoader across bundles is mediated by nslm,
+  a framework extension (no SPI Fly).
 
-- **org.eclipse.fennec.camel.model**: EMF model definitions for pipeline configuration
-  - Ecore models for camel-spring integration and pipeline definitions
+## Projects
 
-- **org.eclipse.fennec.camel.whiteboard.tests**: OSGi integration tests for whiteboard implementation
-  - Integration test patterns and CamelCondition service testing
+| Project | Purpose |
+|---|---|
+| `org.eclipse.fennec.camel.flow` | Slim flow model; functional requirements of a flow; flow as XMI text |
+| `org.eclipse.fennec.camel.flow.executor` | Runs a flow given as factory configuration in its own Camel context |
+| `org.eclipse.fennec.camel.flow.container` | Flow runner image and the container demo |
+| `org.eclipse.fennec.camel.platform` | Target platform: framework, execution environment, base (`base.bndrun`) |
+| `org.eclipse.fennec.camel.adapter.*` | Release gates: timer, log, kafka, pahomqtt5, ftp, minio, jackson |
+| `org.eclipse.fennec.camel.catalog` | Catalog model (digital twin of the components of a release) |
+| `org.eclipse.fennec.camel.catalog.scanner` | Builds the catalog and its repository from the release gate |
+| `org.eclipse.fennec.camel.catalog.resolver` | Resolves a flow against the catalog, writes feature and report |
+| `org.eclipse.fennec.camel.workspace.library` | bnd library `fennecCamel`: the platform base for other workspaces |
+| `org.apache.kafka.clients`, `org.eclipse.paho.mqttv5.client`, `io.minio`, `com.squareup.okhttp3`, `org.jetbrains.kotlin` | Wraps of third-party libraries the adapters use |
+| `org.eclipse.fennec.kafka`, `org.eclipse.fennec.demo.model` | EObject serialization for Kafka, demo model (addressbook) |
+| `org.gecko.minio`, `org.gecko.minio.config`, `org.eclipse.fennec.minio.*` | MinIO client for OSGi and its example |
 
-#### Working Examples & Reference Implementations
-- **org.apache.camel**: **Stable Working Example** - Complete Apache Camel OSGi setup with EMF integration
-  - Proven whiteboard patterns with dependency tracking
-  - EMF type converters and processors
-  - **Status: Reference only - no modifications**
-  - See [org.apache.camel/README-WORKING-EXAMPLE.md](org.apache.camel/README-WORKING-EXAMPLE.md)
-  - **Tutorials**: [Kafka](org.apache.camel/KAFKA-TUTORIAL.md) | [EMF](org.apache.camel/EMF-TUTORIAL.md) | [Simple](org.apache.camel/SIMPLE-TUTORIAL.md) | [Configuration Guide](org.apache.camel/COMPONENT-CONFIGURATION-GUIDE.md)
-
-#### Kafka Integration
-- **org.apache.kafka.clients**: Apache Kafka clients bundle for Kafka connectivity
-- **org.eclipse.fennec.kafka**: Fennec Kafka integration with EObject support
-  - `KafkaEObjectConsumer` and `KafkaEObjectProducer` for EMF object streaming
-  - `RobustKafkaConsumer` and `RobustKafkaProducer` for reliable messaging
-
-#### Demo & Testing
-- **org.eclipse.fennec.demo.model**: Demo EMF model (addressbook) for testing and examples
-
-### Development Infrastructure
-
-#### Build & Configuration
-- **cnf/**: BND workspace configuration
-  - `build.bnd`: Workspace build configuration
-  - `central.mvn`, `eclipse.mvn`, `apache.mvn`: Maven repository configurations
-- **gradle/**: Gradle wrapper and build infrastructure
-- **sources/**: Reference source implementations (camel-blueprint, camel-core-osgi, osgi-test)
-
-#### External Services Setup
-- **redpanda/**: Kafka-compatible streaming platform setup
-  - Docker Compose configuration for local development
-  - Management scripts for cluster operations
-  - See [redpanda/README.md](redpanda/readme.md) for Redpanda setup and usage
-
-## Key Features
-
-### OSGi-Native Architecture
-- **Configuration-Driven Pipelines**: EMF models for type-safe pipeline definitions
-- **Dynamic Service Discovery**: OSGi whiteboard pattern for component registration  
-- **Dependency Tracking**: Service readiness coordination with CamelCondition
-- **Early Activation**: Components activate immediately for monitoring, with deferred Camel context creation
-
-### Apache Camel Integration
-- **OsgiDefaultCamelContext**: Full OSGi service registry integration
-- **EMF Type Converters**: Automatic XML ↔ EObject conversions
-- **Component Whiteboard**: Dynamic component discovery and configuration
-- **Route Providers**: Service-based route contribution with ordering
-
-### Message Streaming
-- **Kafka Integration**: Native Kafka support with EObject serialization
-- **Redpanda Setup**: Local streaming platform for development and testing
-- **Robust Producers/Consumers**: Error handling and retry mechanisms
+The dependencies: `cnf/ext/central.mvn` (platform, tooling), `cnf/ext/adapters.mvn` (what the
+adapters bring).
 
 ## Quick Start
 
-### Build the Project
 ```bash
-# Build all bundles
-./gradlew build
-
-# Run OSGi integration tests  
-./gradlew testOSGi
-
-# Generate test coverage
-./gradlew codeCoverageReport
+./gradlew build                                   # all projects, the release gate included
+./gradlew resolve.adapter -PupdateAdapters        # after a deliberate change of an adapter or the base
+./gradlew :org.eclipse.fennec.camel.catalog.resolver:test
+                                                  # catalog, flows resolved, features and reports
+                                                  # in org.eclipse.fennec.camel.catalog.resolver/generated/flows
+./gradlew :org.eclipse.fennec.camel.flow.container:containerDemo
+                                                  # the kafka round trip flow in the flow runner
+                                                  # against Redpanda (Podman)
 ```
 
-### Run Camel Examples
-```bash
-# Start the working Camel example
-cd org.apache.camel
-./gradlew resolve.camel
-java -jar generated/camel.jar
-```
-
-### Start Kafka/Redpanda for Messaging
-```bash
-# Start Redpanda cluster for Kafka messaging
-cd redpanda
-./redpanda-setup.sh start
-
-# Open Redpanda Console
-./redpanda-setup.sh console
-
-# Create test topics
-./redpanda-setup.sh topics
-```
-
-### Run Integration Tests
-```bash
-# Run whiteboard integration tests
-cd org.eclipse.fennec.camel.whiteboard.tests  
-./gradlew testOSGi
-
-# Run Kafka integration tests
-cd org.eclipse.fennec.kafka
-./gradlew testOSGi
-```
-
-## Architecture Overview
-
-### EMF Pipeline Models
-- **PipelineDefinition**: Reusable pipeline templates with dependencies and parameters
-- **ConsumerConfiguration**: Consumer instances that use pipelines with parameter values  
-- **ServiceDependency**: Tracks OSGi service dependencies with filters and cardinality
-- **TextualRouteDefinition**: YAML/JSON/XML route definitions
-
-### OSGi Whiteboard Pattern
-- **ConfigurationAgent**: Processes EMF consumer configurations
-- **PipelineWhiteboardInstance**: Per-pipeline components with dependency tracking
-- **CamelCondition**: Infrastructure readiness coordination service
-- **Route Providers**: Service-based route contribution with startup ordering
-
-### Development Status
-The project has completed a **dynamic, configuration-driven Camel pipeline architecture** using OSGi native capabilities. The implementation leverages battle-tested OSGi infrastructure (ConfigAdmin + ServiceTrackers + Felix SCR) instead of custom solutions, resulting in 90% code reduction with proven reliability.
-
-## Documentation
-
-### Project Documentation
-- **[CLAUDE.md](CLAUDE.md)**: Complete development guide and architecture overview
-- **[org.eclipse.fennec.camel.whiteboard/docs/](org.eclipse.fennec.camel.whiteboard/docs/)**: Detailed architecture documentation
-  - `DEVELOPMENT_DIARY.md`: Implementation progress and decisions
-  - `CAMEL_WHITEBOARD_ARCHITECTURE.md`: Whiteboard pattern details
-  - `DYNAMIC_PIPELINE_REQUIREMENTS.md`: Pipeline requirements and patterns
-
-### Working Examples Documentation  
-- **[org.apache.camel/Apache-Camel-EMF-Integration-Guide.md](org.apache.camel/Apache-Camel-EMF-Integration-Guide.md)**: Complete pipeline configuration examples
-- **[org.apache.camel/CAMEL_WHITEBOARD_ARCHITECTURE.md](org.apache.camel/CAMEL_WHITEBOARD_ARCHITECTURE.md)**: Whiteboard pattern architecture
-- **[org.apache.camel/CONTEXT_STARTUP_ORDER.md](org.apache.camel/CONTEXT_STARTUP_ORDER.md)**: CamelContext startup sequence
-
-### Integration Tutorials
-- **[org.apache.camel/KAFKA-TUTORIAL.md](org.apache.camel/KAFKA-TUTORIAL.md)**: Step-by-step Kafka integration with Redpanda setup
-- **[org.apache.camel/EMF-TUTORIAL.md](org.apache.camel/EMF-TUTORIAL.md)**: EMF object processing and route configuration
-- **[org.apache.camel/SIMPLE-TUTORIAL.md](org.apache.camel/SIMPLE-TUTORIAL.md)**: Timer-based routes with EMF object creation
-- **[org.apache.camel/COMPONENT-CONFIGURATION-GUIDE.md](org.apache.camel/COMPONENT-CONFIGURATION-GUIDE.md)**: Critical @Component annotation and targeting requirements
-
-### External Services Documentation
-- **[redpanda/README.md](redpanda/readme.md)**: Redpanda setup and management guide for Kafka development
-
-## Key Libraries and Dependencies
-
-- **Apache Camel 4.10+**: Core integration framework with OSGi support
-- **Eclipse EMF**: Core modeling framework for pipeline definitions
-- **Gecko EMF OSGi**: OSGi integration for EMF
-- **Apache Felix**: OSGi framework implementation
-- **BND/Gradle**: OSGi bundle tooling and build system
-- **Apache Kafka**: Message streaming platform
-- **Redpanda**: Kafka-compatible streaming platform for development
-- **JUnit 5**: Testing framework with OSGi support
+The kafka gate and the demo start Redpanda in Podman (`fennec-redpanda-gate`, localhost:29092);
+without Podman they are skipped with a message. For development, `redpanda/` has a Compose setup
+(see [redpanda/readme.md](redpanda/readme.md)).
 
 ## License
 

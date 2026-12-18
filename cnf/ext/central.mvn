@@ -40,7 +40,6 @@ org.apache.felix:org.apache.felix.gogo.runtime:1.1.6
 org.apache.felix:org.apache.felix.gogo.jline:1.1.8
 org.apache.felix:org.apache.felix.gogo.shell:1.1.4
 org.apache.felix:org.apache.felix.gogo.command:1.1.2
-org.apache.aries.spifly:org.apache.aries.spifly.dynamic.framework.extension:1.3.7
 org.slf4j:slf4j-api:2.0.17
 org.slf4j:slf4j-simple:2.0.17
 
@@ -72,11 +71,6 @@ org.apache.camel.karaf:camel-base:4.18.4
 org.apache.camel.karaf:camel-base:jar:sources:4.18.4
 org.apache.camel.karaf:camel-base-engine:4.18.4
 org.apache.camel.karaf:camel-base-engine:jar:sources:4.18.4
-org.apache.camel.karaf:camel-bean:4.18.4
-org.apache.camel.karaf:camel-bean:jar:sources:4.18.4
-org.apache.camel.karaf:camel-blueprint:4.18.4
-org.apache.camel.karaf:camel-blueprint:jar:sources:4.18.4
-org.apache.camel.karaf:camel-core-catalog:4.18.4
 org.apache.camel.karaf:camel-core-engine:4.18.4
 org.apache.camel.karaf:camel-core-engine:jar:sources:4.18.4
 org.apache.camel.karaf:camel-core-languages:4.18.4
@@ -88,12 +82,9 @@ org.apache.camel.karaf:camel-core-osgi:jar:sources:4.18.4
 org.apache.camel.karaf:camel-core-processor:4.18.4
 org.apache.camel.karaf:camel-core-processor:jar:sources:4.18.4
 org.apache.camel.karaf:camel-core-reifier:4.18.4
-org.apache.camel.karaf:camel-core-xml:4.18.4
 org.apache.camel.karaf:camel-direct:4.18.4
 org.apache.camel.karaf:camel-direct:jar:sources:4.18.4
 org.apache.camel.karaf:camel-log:4.18.4
-org.apache.camel.karaf:camel-main:4.18.4
-org.apache.camel.karaf:camel-management:4.18.4
 org.apache.camel.karaf:camel-management-api:4.18.4
 org.apache.camel.karaf:camel-support:4.18.4
 org.apache.camel.karaf:camel-support:jar:sources:4.18.4
@@ -101,30 +92,9 @@ org.apache.camel.karaf:camel-timer:4.18.4
 org.apache.camel.karaf:camel-util:4.18.4
 org.apache.camel.karaf:camel-util:jar:sources:4.18.4
 org.apache.camel.karaf:camel-util-json:4.18.4
-org.apache.camel.karaf:camel-xml-io:4.18.4
-org.apache.camel.karaf:camel-xml-io-util:4.18.4
-org.apache.camel.karaf:camel-xml-jaxb:4.18.4
 org.apache.camel.karaf:camel-xml-jaxp:4.18.4
-org.apache.camel.karaf:camel-browse:4.18.4
-org.apache.camel.karaf:camel-cluster:4.18.4
-org.apache.camel.karaf:camel-controlbus:4.18.4
-org.apache.camel.karaf:camel-dataformat:4.18.4
-org.apache.camel.karaf:camel-dataset:4.18.4
 org.apache.camel.karaf:camel-file:4.18.4
 org.apache.camel.karaf:camel-health:4.18.4
-org.apache.camel.karaf:camel-language:4.18.4
-org.apache.camel.karaf:camel-mock:4.18.4
-org.apache.camel.karaf:camel-ref:4.18.4
-org.apache.camel.karaf:camel-rest:4.18.4
-org.apache.camel.karaf:camel-saga:4.18.4
-org.apache.camel.karaf:camel-scheduler:4.18.4
-org.apache.camel.karaf:camel-seda:4.18.4
-org.apache.camel.karaf:camel-stub:4.18.4
-org.apache.camel.karaf:camel-validator:4.18.4
-org.apache.camel.karaf:camel-xpath:4.18.4
-org.apache.camel.karaf:camel-xslt:4.18.4
-org.apache.camel.karaf:camel-jsonapi:4.18.4
-org.apache.camel.karaf:camel-jsonb:4.18.4
 
 # --- Common libraries ---
 com.fasterxml.jackson.core:jackson-annotations:2.21

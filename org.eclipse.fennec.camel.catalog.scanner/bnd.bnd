@@ -1,5 +1,5 @@
 Bundle-Name: Fennec Camel Catalog Scanner
-Bundle-Description: Builds a component catalog: expands Karaf features into bundles, fetches them into a local repository with Maven layout, wraps plain jars with bnd, maps manifests onto capabilities and requirements and Camel metadata onto component twins. Plain Java, runs outside OSGi.
+Bundle-Description: Builds the catalog of a release from the release gate: reads the resolved -runbundles of the target platform and of every adapter, copies the bundles into a local repository with Maven layout, maps manifests onto capabilities and requirements, Camel metadata onto component twins, and the adapters onto companions. Plain Java, runs outside OSGi.
 
 -library: enableEMF
 
