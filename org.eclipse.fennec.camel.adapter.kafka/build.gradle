@@ -21,7 +21,8 @@ tasks.named("check") {
 // testOSGi and removed afterwards. Own container name and port (29092), so it does not collide with
 // the development setup in redpanda/ (19092). Without Podman the test is skipped with a message
 // (JUnit assumption in KafkaProductionTest); -PnoRedpanda skips it deliberately.
-def redpandaImage = "docker.redpanda.com/redpandadata/redpanda:v25.2.4"
+// directly from Docker Hub: docker.redpanda.com is a proxy with its own (often exhausted) pull limit
+def redpandaImage = "docker.io/redpandadata/redpanda:v25.2.4"
 def redpandaContainer = "fennec-redpanda-gate"
 def redpandaPort = 29092
 
