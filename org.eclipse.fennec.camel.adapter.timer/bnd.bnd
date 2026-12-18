@@ -3,7 +3,7 @@ Bundle-Description: Release gate of the timer adapter: adapter.bndrun is its def
 
 Test-Cases: ${classes;HIERARCHY_INDIRECTLY_ANNOTATED;org.junit.platform.commons.annotation.Testable;CONCRETE}
 
--library: enableOSGi-Test
+-library: enableOSGi-Test, enableEMF
 
 -buildpath: \
 	org.osgi.framework;version=latest,\
@@ -14,7 +14,11 @@ Test-Cases: ${classes;HIERARCHY_INDIRECTLY_ANNOTATED;org.junit.platform.commons.
 	camel-base;version=latest,\
 	camel-core-model;version=latest,\
 	camel-util;version=latest,\
-	camel-support;version=latest
+	camel-support;version=latest,\
+	org.osgi.service.cm;version=latest,\
+	org.osgi.util.tracker;version=latest,\
+	org.osgi.service.condition;version=latest,\
+	org.eclipse.fennec.camel.flow;version=snapshot
 
 Private-Package: org.eclipse.fennec.camel.adapter.timer
 
