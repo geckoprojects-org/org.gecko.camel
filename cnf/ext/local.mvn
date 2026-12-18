@@ -1,0 +1,5 @@
+# Bundles not published anywhere yet, kept in the workspace (cnf/local, Maven layout).
+#
+# nslm: the ServiceLoader mediator without metadata (instead of SPI Fly), Java 21 weaver as framework
+# extension of the target platform. Built from /opt/git/service-loader/nslm (prototype).
+org.example.spi:org.example.spi.weaver.java21:1.0.0

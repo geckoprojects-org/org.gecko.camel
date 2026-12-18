@@ -44,6 +44,16 @@ javac.target: 21
 		poll.time=-1; \
 		name="Adapters"
 
+# Bundles not published anywhere yet, kept in the workspace with Maven layout (cnf/local); bnd
+# fetches them into the local Maven repository like any other release.
+-plugin.9.Local: \
+	aQute.bnd.repository.maven.provider.MavenBndRepository; \
+		releaseUrl=file:${workspace}/cnf/local; \
+		index=${.}/local.mvn; \
+		readOnly=true; \
+		poll.time=-1; \
+		name="Local"
+
 # Project coordinates, imported from gradle.properties (single source).
 github-orga:    ${github_org}
 github-project: ${github_repository}

@@ -119,7 +119,4 @@ org.osgi:org.osgi.service.serviceloader:1.0.0
 org.apache.camel.karaf:camel-tooling-model:4.18.4
 org.apache.felix:org.apache.felix.resolver:2.0.4
 
-# --- Target platform: nslm, the ServiceLoader mediator without metadata (instead of SPI Fly), Java 21
-# weaver as framework extension. Not published: installed into the local Maven repository from
-# /opt/git/service-loader/nslm as 1.0.0 (prototype, local only) ---
-org.example.spi:org.example.spi.weaver.java21:1.0.0
+# --- nslm (the ServiceLoader mediator of the target platform): cnf/ext/local.mvn ---
