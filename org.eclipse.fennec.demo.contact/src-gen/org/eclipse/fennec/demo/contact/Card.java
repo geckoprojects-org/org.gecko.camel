@@ -34,6 +34,7 @@ import org.osgi.annotation.versioning.ProviderType;
  * The following features are supported:
  * </p>
  * <ul>
+ *   <li>{@link org.eclipse.fennec.demo.contact.Card#getId <em>Id</em>}</li>
  *   <li>{@link org.eclipse.fennec.demo.contact.Card#getFormattedName <em>Formatted Name</em>}</li>
  *   <li>{@link org.eclipse.fennec.demo.contact.Card#getGivenName <em>Given Name</em>}</li>
  *   <li>{@link org.eclipse.fennec.demo.contact.Card#getFamilyName <em>Family Name</em>}</li>
@@ -48,6 +49,31 @@ import org.osgi.annotation.versioning.ProviderType;
  */
 @ProviderType
 public interface Card extends EObject {
+	/**
+	 * Returns the value of the '<em><b>Id</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * Identity of the card; a repository assigns one (UUID) when it stores a card without.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Id</em>' attribute.
+	 * @see #setId(String)
+	 * @see org.eclipse.fennec.demo.contact.ContactPackage#getCard_Id()
+	 * @model id="true"
+	 * @generated
+	 */
+	String getId();
+
+	/**
+	 * Sets the value of the '{@link org.eclipse.fennec.demo.contact.Card#getId <em>Id</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @param value the new value of the '<em>Id</em>' attribute.
+	 * @see #getId()
+	 * @generated
+	 */
+	void setId(String value);
+
 	/**
 	 * Returns the value of the '<em><b>Formatted Name</b></em>' attribute.
 	 * <!-- begin-user-doc -->

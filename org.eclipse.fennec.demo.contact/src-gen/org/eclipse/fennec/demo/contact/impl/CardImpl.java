@@ -43,6 +43,7 @@ import org.eclipse.fennec.demo.contact.Phone;
  * The following features are implemented:
  * </p>
  * <ul>
+ *   <li>{@link org.eclipse.fennec.demo.contact.impl.CardImpl#getId <em>Id</em>}</li>
  *   <li>{@link org.eclipse.fennec.demo.contact.impl.CardImpl#getFormattedName <em>Formatted Name</em>}</li>
  *   <li>{@link org.eclipse.fennec.demo.contact.impl.CardImpl#getGivenName <em>Given Name</em>}</li>
  *   <li>{@link org.eclipse.fennec.demo.contact.impl.CardImpl#getFamilyName <em>Family Name</em>}</li>
@@ -54,6 +55,26 @@ import org.eclipse.fennec.demo.contact.Phone;
  * @generated
  */
 public class CardImpl extends MinimalEObjectImpl.Container implements Card {
+	/**
+	 * The default value of the '{@link #getId() <em>Id</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getId()
+	 * @generated
+	 * @ordered
+	 */
+	protected static final String ID_EDEFAULT = null;
+
+	/**
+	 * The cached value of the '{@link #getId() <em>Id</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getId()
+	 * @generated
+	 * @ordered
+	 */
+	protected String id = ID_EDEFAULT;
+
 	/**
 	 * The default value of the '{@link #getFormattedName() <em>Formatted Name</em>}' attribute.
 	 * <!-- begin-user-doc -->
@@ -171,6 +192,29 @@ public class CardImpl extends MinimalEObjectImpl.Container implements Card {
 	@Override
 	protected EClass eStaticClass() {
 		return ContactPackage.Literals.CARD;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public String getId() {
+		return id;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void setId(String newId) {
+		String oldId = id;
+		id = newId;
+		if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.SET, ContactPackage.CARD__ID, oldId, id));
 	}
 
 	/**
@@ -315,6 +359,8 @@ public class CardImpl extends MinimalEObjectImpl.Container implements Card {
 	@Override
 	public Object eGet(int featureID, boolean resolve, boolean coreType) {
 		switch (featureID) {
+			case ContactPackage.CARD__ID:
+				return getId();
 			case ContactPackage.CARD__FORMATTED_NAME:
 				return getFormattedName();
 			case ContactPackage.CARD__GIVEN_NAME:
@@ -340,6 +386,9 @@ public class CardImpl extends MinimalEObjectImpl.Container implements Card {
 	@Override
 	public void eSet(int featureID, Object newValue) {
 		switch (featureID) {
+			case ContactPackage.CARD__ID:
+				setId((String)newValue);
+				return;
 			case ContactPackage.CARD__FORMATTED_NAME:
 				setFormattedName((String)newValue);
 				return;
@@ -372,6 +421,9 @@ public class CardImpl extends MinimalEObjectImpl.Container implements Card {
 	@Override
 	public void eUnset(int featureID) {
 		switch (featureID) {
+			case ContactPackage.CARD__ID:
+				setId(ID_EDEFAULT);
+				return;
 			case ContactPackage.CARD__FORMATTED_NAME:
 				setFormattedName(FORMATTED_NAME_EDEFAULT);
 				return;
@@ -402,6 +454,8 @@ public class CardImpl extends MinimalEObjectImpl.Container implements Card {
 	@Override
 	public boolean eIsSet(int featureID) {
 		switch (featureID) {
+			case ContactPackage.CARD__ID:
+				return ID_EDEFAULT == null ? id != null : !ID_EDEFAULT.equals(id);
 			case ContactPackage.CARD__FORMATTED_NAME:
 				return FORMATTED_NAME_EDEFAULT == null ? formattedName != null : !FORMATTED_NAME_EDEFAULT.equals(formattedName);
 			case ContactPackage.CARD__GIVEN_NAME:
@@ -428,7 +482,9 @@ public class CardImpl extends MinimalEObjectImpl.Container implements Card {
 		if (eIsProxy()) return super.toString();
 
 		StringBuilder result = new StringBuilder(super.toString());
-		result.append(" (formattedName: ");
+		result.append(" (id: ");
+		result.append(id);
+		result.append(", formattedName: ");
 		result.append(formattedName);
 		result.append(", givenName: ");
 		result.append(givenName);

@@ -1,0 +1,41 @@
+Bundle-Name: Fennec Camel Persistence
+Bundle-Description: EMF objects in a Fennec Persistence repository from Camel flows: the component emf-repo (producer: save, delete, get, all, count, find with a named query) on the Repository service (persistence.repository.id) of Eclipse Fennec Persistence. Registered as ComponentResolver service (component=emf-repo); the descriptors under META-INF describe it for the catalog.
+
+-library: enableEMF
+
+-buildpath: \
+	org.osgi.framework;version=latest,\
+	org.osgi.util.tracker;version=latest,\
+	org.osgi.service.component.annotations;version=latest,\
+	camel-api;version=latest,\
+	camel-support;version=latest,\
+	camel-util;version=latest,\
+	org.eclipse.fennec.persistence.repository;version=latest,\
+	org.eclipse.fennec.persistence.query;version=latest,\
+	org.eclipse.fennec.query.model;version=latest,\
+	org.eclipse.fennec.command.model;version=latest
+
+# plain JUnit: a repository stand-in, a Camel context without OSGi
+-testpath: \
+	org.eclipse.fennec.persistence.capabilities;version=latest,\
+	org.eclipse.fennec.demo.contact;version=snapshot,\
+	camel-core-engine;version=latest,\
+	camel-base-engine;version=latest,\
+	camel-base;version=latest,\
+	camel-core-model;version=latest,\
+	camel-core-processor;version=latest,\
+	camel-core-reifier;version=latest,\
+	camel-core-languages;version=latest,\
+	camel-management-api;version=latest,\
+	camel-util-json;version=latest,\
+	camel-xml-jaxp;version=latest,\
+	camel-direct;version=latest,\
+	jakarta.xml.bind-api;version=latest,\
+	slf4j.api;version=latest,\
+	slf4j.simple;version=latest
+
+Private-Package: org.eclipse.fennec.camel.persistence
+
+# the catalog descriptors (no META-INF/services/org/apache/camel/component/emf-repo: the resolver is a
+# DS service, camel-core-osgi must not register its own)
+-includeresource: resources

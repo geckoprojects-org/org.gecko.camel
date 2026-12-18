@@ -25,6 +25,9 @@
     <genClasses>
       <ecoreClass href="contact.ecore#//Card"/>
       <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="contact.ecore#//Card/id"/>
+      </genFeatures>
+      <genFeatures createChild="false">
         <ecoreFeature xsi:type="ecore:EAttribute" href="contact.ecore#//Card/formattedName"/>
       </genFeatures>
       <genFeatures createChild="false">

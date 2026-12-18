@@ -368,6 +368,70 @@ class CatalogResolverTest {
 		return flow;
 	}
 
+	/**
+	 * The example flow of the persistence component: random addressbook persons become contact cards
+	 * (QVT-O) and are stored in the repository cards (Fennec Persistence, JPA on H2); a second route
+	 * counts the stored cards. The repository itself is configured by the runtime, not by the flow.
+	 */
+	static Flow personStore() throws IOException {
+		FlowFactory f = FlowFactory.eINSTANCE;
+		Flow flow = f.createFlow();
+		flow.setId("person-store");
+		flow.setVersion("1.0.0");
+		flow.setName("Persons stored as cards");
+		flow.setDescription("Random persons transformed into contact cards and stored in a repository");
+		Path examples = Path.of(System.getProperty("examples.dir"));
+		flow.getProperties().add(parameter("person2card", Files.readString(examples.resolve("Person2Card.qvto"))));
+
+		Route store = f.createRoute();
+		store.setId("store");
+		Endpoint timer = endpoint("timer", "person");
+		timer.getParameters().add(parameter("period", "1000"));
+		store.setFrom(timer);
+		store.getSteps().add(to("demo", "person"));
+		store.getSteps().add(to("qvto", "Person2Card", "source", "property:person2card",
+				FunctionalRequirement.MODEL_PROPERTY, ADDRESSBOOK + "," + CONTACT));
+		store.getSteps().add(to("emf-repo", "cards", "operation", "save", FunctionalRequirement.MODEL_PROPERTY, CONTACT));
+		// the id the repository assigned, read with the language ocl
+		SetHeader id = f.createSetHeader();
+		id.setName("CardId");
+		id.setExpression(expression("ocl", "self.id"));
+		store.getSteps().add(id);
+		Log stored = f.createLog();
+		stored.setMessage("stored card ${header.CardId}");
+		store.getSteps().add(stored);
+		flow.getRoutes().add(store);
+
+		Route count = f.createRoute();
+		count.setId("count");
+		Endpoint every = endpoint("timer", "count");
+		every.getParameters().add(parameter("period", "5000"));
+		count.setFrom(every);
+		count.getSteps().add(to("emf-repo", "cards", "operation", "count", "eClass", "Card",
+				FunctionalRequirement.MODEL_PROPERTY, CONTACT));
+		Log total = f.createLog();
+		total.setMessage("cards in the repository: ${body}");
+		count.getSteps().add(total);
+		flow.getRoutes().add(count);
+		return flow;
+	}
+
+	@Test
+	void personStore_resolvesTheRepositoryWithItsBackend() throws Exception {
+		Flow flow = personStore();
+		Resolution r = resolve(flow, "linux-x86_64");
+		assertTrue(r.isResolved(), r.failure());
+		assertEquals(Reason.FUNCTIONAL, reason(r, "org.eclipse.fennec.camel.persistence"));
+		for (String backend : List.of("org.eclipse.fennec.persistence.repository.jpa", "org.eclipse.fennec.persistence.eclipselink",
+				"org.eclipse.daanse.jdbc.datasource.h2", "com.h2database", "org.objectweb.asm")) {
+			// a companion of the component, or required by another bundle first: in the feature either way
+			assertTrue(bsns(r).contains(backend), backend + " not in the feature");
+		}
+		String json = FeatureWriter.feature(r, catalogDigest, FlowXmi.toXmi(flow));
+		Files.writeString(flowsDir.resolve("person-store.json"), json, StandardCharsets.UTF_8);
+		Files.writeString(flowsDir.resolve("person-store.txt"), FeatureWriter.report(r), StandardCharsets.UTF_8);
+	}
+
 	private static To to(String scheme, String path, String... parameters) {
 		To to = FlowFactory.eINSTANCE.createTo();
 		to.setEndpoint(endpoint(scheme, path));
