@@ -38,8 +38,12 @@ import aQute.bnd.osgi.resource.ResourceBuilder;
  */
 public class ManifestTwin {
 
-	/** Namespaces bnd adds that do not come from the manifest. */
-	private static final Set<String> NOT_FROM_MANIFEST = Set.of("osgi.content", "bnd.hashes");
+	/**
+	 * Namespaces bnd adds that do not come from the manifest. bnd.multirelease links a multi-release
+	 * jar to synthetic resources per Java release; the twin keeps the main manifest, which is what the
+	 * framework reads.
+	 */
+	private static final Set<String> NOT_FROM_MANIFEST = Set.of("osgi.content", "bnd.hashes", "bnd.multirelease");
 
 	private final CatalogFactory factory = CatalogFactory.eINSTANCE;
 

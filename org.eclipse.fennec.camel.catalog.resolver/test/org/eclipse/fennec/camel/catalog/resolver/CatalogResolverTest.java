@@ -1,0 +1,282 @@
+/**
+ * Copyright (c) 2012 - 2026 Data In Motion and others.
+ * All rights reserved.
+ *
+ * This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License 2.0
+ * which is available at https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ *
+ * Contributors:
+ *     Mark Hoffmann - initial API and implementation
+ */
+package org.eclipse.fennec.camel.catalog.resolver;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import org.eclipse.emf.common.util.URI;
+import org.eclipse.emf.ecore.resource.ResourceSet;
+import org.eclipse.emf.ecore.resource.impl.ResourceSetImpl;
+import org.eclipse.emf.ecore.xmi.impl.XMIResourceFactoryImpl;
+import org.eclipse.fennec.camel.catalog.Artifact;
+import org.eclipse.fennec.camel.catalog.Catalog;
+import org.eclipse.fennec.camel.catalog.CatalogPackage;
+import org.eclipse.fennec.camel.catalog.ComponentTwin;
+import org.eclipse.fennec.camel.catalog.TargetPlatform;
+import org.eclipse.fennec.camel.catalog.resolver.CatalogResolver.Reason;
+import org.eclipse.fennec.camel.catalog.resolver.CatalogResolver.Request;
+import org.eclipse.fennec.camel.catalog.resolver.CatalogResolver.Resolution;
+import org.eclipse.fennec.camel.catalog.resolver.CatalogResolver.Resolved;
+import org.eclipse.fennec.camel.catalog.scanner.Inventory;
+import org.eclipse.fennec.camel.flow.Endpoint;
+import org.eclipse.fennec.camel.flow.Expression;
+import org.eclipse.fennec.camel.flow.Flow;
+import org.eclipse.fennec.camel.flow.FlowFactory;
+import org.eclipse.fennec.camel.flow.Log;
+import org.eclipse.fennec.camel.flow.Route;
+import org.eclipse.fennec.camel.flow.SetBody;
+import org.eclipse.fennec.camel.flow.To;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
+
+/**
+ * Resolves flows against the release catalog (built by the scanner from the release gate).
+ */
+class CatalogResolverTest {
+
+	/** Component bundles of the catalog that the prototype flows do not use. */
+	private static final Set<String> UNUSED = Set.of("camel-ftp", "camel-minio", "camel-jackson");
+
+	private static Catalog catalog;
+	private static Inventory inventory;
+	private static Path flowsDir;
+	private final CatalogResolver resolver = new FelixCatalogResolver();
+
+	@BeforeAll
+	static void loadCatalog() throws Exception {
+		Path dir = Path.of(System.getProperty("catalog.dir"));
+		ResourceSet rs = new ResourceSetImpl();
+		rs.getPackageRegistry().put(CatalogPackage.eNS_URI, CatalogPackage.eINSTANCE);
+		rs.getResourceFactoryRegistry().getExtensionToFactoryMap().put("catalog", new XMIResourceFactoryImpl());
+		catalog = (Catalog) rs.getResource(URI.createFileURI(dir.resolve("camel-4.18.4.catalog").toString()), true)
+				.getContents().get(0);
+		inventory = Inventory.read(dir.resolve("inventory.tsv"));
+		flowsDir = Path.of(System.getProperty("flows.dir"));
+		Files.createDirectories(flowsDir);
+	}
+
+	private static TargetPlatform platform(String name) {
+		return catalog.getPlatforms().stream().filter(p -> p.getName().equals(name)).findFirst().orElseThrow();
+	}
+
+	/** timer -> setBody(simple) -> kafka */
+	private static Flow kafkaFlow() {
+		FlowFactory f = FlowFactory.eINSTANCE;
+		Flow flow = f.createFlow();
+		flow.setId("timer-to-kafka");
+		Route route = f.createRoute();
+		route.setId("produce");
+		route.setFrom(endpoint("timer", "tick"));
+		SetBody body = f.createSetBody();
+		body.setExpression(expression("simple", "tick ${date:now}"));
+		route.getSteps().add(body);
+		To to = f.createTo();
+		to.setEndpoint(endpoint("kafka", "ticks"));
+		route.getSteps().add(to);
+		flow.getRoutes().add(route);
+		return flow;
+	}
+
+	/** timer -> kafka and paho-mqtt5 -> log */
+	private static Flow kafkaAndMqttFlow() {
+		FlowFactory f = FlowFactory.eINSTANCE;
+		Flow flow = kafkaFlow();
+		flow.setId("kafka-and-mqtt");
+		Route route = f.createRoute();
+		route.setId("listen");
+		route.setFrom(endpoint("paho-mqtt5", "sensors/#"));
+		Log log = f.createLog();
+		log.setMessage("${body}");
+		route.getSteps().add(log);
+		To to = f.createTo();
+		to.setEndpoint(endpoint("log", "sensors"));
+		route.getSteps().add(to);
+		flow.getRoutes().add(route);
+		return flow;
+	}
+
+	private static Endpoint endpoint(String scheme, String path) {
+		Endpoint e = FlowFactory.eINSTANCE.createEndpoint();
+		e.setScheme(scheme);
+		e.setPath(path);
+		return e;
+	}
+
+	private static Expression expression(String language, String text) {
+		Expression e = FlowFactory.eINSTANCE.createExpression();
+		e.setLanguage(language);
+		e.setText(text);
+		return e;
+	}
+
+	private Resolution resolve(Flow flow, String platform) {
+		return resolver.resolve(new Request(catalog, platform(platform), flow.getId(), FunctionalRequirement.of(flow)));
+	}
+
+	private static Set<String> bsns(Resolution r) {
+		return r.artifacts().stream().map(a -> a.artifact().getBsn()).collect(Collectors.toCollection(TreeSet::new));
+	}
+
+	private static Reason reason(Resolution r, String bsn) {
+		return r.artifacts().stream().filter(a -> bsn.equals(a.artifact().getBsn())).map(Resolved::reason).findFirst()
+				.orElse(null);
+	}
+
+	private static void write(Resolution r, String name) throws Exception {
+		String report = FeatureWriter.report(r);
+		System.out.println(report);
+		Files.writeString(flowsDir.resolve(name + ".txt"), report, StandardCharsets.UTF_8);
+		if (r.isResolved()) {
+			Files.writeString(flowsDir.resolve(name + ".json"),
+					FeatureWriter.feature(r, "org.geckoprojects.camel.flow:" + r.request().name() + ":1.0.0"), StandardCharsets.UTF_8);
+		}
+	}
+
+	/**
+	 * Negative check: what the flow does not use is not in the result.
+	 */
+	private static void assertUnusedAbsent(Resolution r) {
+		Set<String> bsns = bsns(r);
+		for (String unused : UNUSED) {
+			assertFalse(bsns.contains(unused), unused + " must not be resolved for " + r.request().name());
+		}
+		Set<String> twins = r.artifacts().stream()
+				.flatMap(a -> catalog.getComponents().stream().filter(t -> t.getArtifact() == a.artifact()))
+				.map(ComponentTwin::getName).collect(Collectors.toSet());
+		for (String scheme : List.of("ftp", "ftps", "sftp", "minio", "jackson")) {
+			assertFalse(twins.contains(scheme), scheme + " must not be in the feature of " + r.request().name());
+		}
+	}
+
+	@Test
+	void flowRequirements() {
+		assertEquals(List.of("camel.component/timer", "camel.language/simple", "camel.component/kafka"),
+				FunctionalRequirement.of(kafkaFlow()).stream().map(q -> q.namespace() + "/" + q.name()).toList());
+	}
+
+	@Test
+	void kafkaFlow_resolvesWithCompressionLibraries() throws Exception {
+		Resolution r = resolve(kafkaFlow(), "linux-x86_64");
+		write(r, "timer-to-kafka.linux-x86_64");
+		assertTrue(r.isResolved(), r.failure());
+		assertEquals(Reason.FUNCTIONAL, reason(r, "camel-kafka"));
+		assertEquals(Reason.FUNCTIONAL, reason(r, "camel-timer"));
+		assertEquals(Reason.PLATFORM, reason(r, "camel-core-languages"), "simple is in the base");
+		for (String bsn : List.of("org.apache.kafka.clients", "com.github.luben.zstd-jni", "org.xerial.snappy.snappy-java")) {
+			assertTrue(bsns(r).contains(bsn), bsn + " missing");
+		}
+		assertUnusedAbsent(r);
+	}
+
+	@Test
+	void kafkaFlow_resolvesForThePi() throws Exception {
+		Resolution r = resolve(kafkaFlow(), "linux-aarch64");
+		write(r, "timer-to-kafka.linux-aarch64");
+		assertTrue(r.isResolved(), r.failure());
+		assertTrue(bsns(r).contains("com.github.luben.zstd-jni"), "zstd-jni has native code for aarch64");
+	}
+
+	@Test
+	void kafkaAndMqttFlow_againstTheWholeCatalog() throws Exception {
+		Resolution r = resolve(kafkaAndMqttFlow(), "linux-x86_64");
+		write(r, "kafka-and-mqtt.linux-x86_64");
+		assertTrue(r.isResolved(), r.failure());
+		assertEquals(Reason.FUNCTIONAL, reason(r, "camel-paho-mqtt5"));
+		assertEquals(Reason.FUNCTIONAL, reason(r, "camel-log"));
+		assertTrue(bsns(r).contains("org.eclipse.paho.mqttv5.client"));
+		assertUnusedAbsent(r);
+	}
+
+	@Test
+	void optionalDependencies_costs() throws Exception {
+		Request request = new Request(catalog, platform("linux-x86_64"), "timer-to-kafka", FunctionalRequirement.of(kafkaFlow()));
+		Resolution with = resolver.resolve(request);
+		Resolution without = resolver.resolve(request.withoutOptional());
+		write(without, "timer-to-kafka.linux-x86_64.without-optional");
+		assertTrue(with.isResolved(), with.failure());
+		assertTrue(without.isResolved(), without.failure());
+		System.out.printf("timer-to-kafka: with optional %d bundles %.1f MB, without %d bundles %.1f MB%n",
+				with.artifacts().size(), FeatureWriter.totalSize(with, false) / 1048576.0, without.artifacts().size(),
+				FeatureWriter.totalSize(without, false) / 1048576.0);
+		assertTrue(bsns(with).containsAll(bsns(without)));
+	}
+
+	@Test
+	void unknownComponent_isNotResolved() {
+		Flow flow = kafkaFlow();
+		flow.setId("unknown");
+		((To) flow.getRoutes().get(0).getSteps().get(1)).getEndpoint().setScheme("does-not-exist");
+		Resolution r = resolve(flow, "linux-x86_64");
+		assertFalse(r.isResolved());
+		assertTrue(r.failure().contains("does-not-exist"), r.failure());
+	}
+
+	static Stream<String> adapters() throws Exception {
+		Path dir = Path.of(System.getProperty("catalog.dir"));
+		return Inventory.read(dir.resolve("inventory.tsv")).adapters().keySet().stream();
+	}
+
+	/**
+	 * The release gate and the runtime agree: a flow that uses only the components of one adapter,
+	 * resolved by this resolver against the adapter's artifacts, gives exactly the -runbundles bnd
+	 * resolved for adapter.bndrun.
+	 */
+	@ParameterizedTest
+	@MethodSource("adapters")
+	void sameAsReleaseGate(String adapter) throws Exception {
+		Map<String, List<Inventory.Entry>> adapters = inventory.adapters();
+		Set<String> gate = adapters.get(adapter).stream().map(e -> e.coordinates().toString())
+				.collect(Collectors.toCollection(TreeSet::new));
+		Set<Artifact> roots = adapters.get(adapter).stream().filter(Inventory.Entry::root)
+				.map(e -> artifact(e.coordinates().toString())).collect(Collectors.toSet());
+		List<FunctionalRequirement> requirements = catalog.getComponents().stream()
+				.filter(t -> roots.contains(t.getArtifact()))
+				.map(t -> switch (t.getKind()) {
+				case LANGUAGE -> FunctionalRequirement.language(t.getName(), "adapter " + adapter);
+				case DATAFORMAT -> FunctionalRequirement.dataFormat(t.getName(), "adapter " + adapter);
+				default -> FunctionalRequirement.component(t.getName(), "adapter " + adapter);
+				}).toList();
+		assertFalse(requirements.isEmpty(), "adapter " + adapter + " has no component twin");
+		Resolution r = resolver.resolve(new Request(catalog, platform("linux-x86_64"), "adapter-" + adapter, requirements)
+				.restrictedTo(a -> gate.contains(coordinates(a))));
+		write(r, "adapter-" + adapter);
+		assertTrue(r.isResolved(), r.failure());
+		Set<String> resolved = r.artifacts().stream().map(a -> coordinates(a.artifact()))
+				.collect(Collectors.toCollection(TreeSet::new));
+		assertEquals(gate, resolved, "resolver and release gate differ for adapter " + adapter);
+	}
+
+	private static Artifact artifact(String coordinates) {
+		return catalog.getArtifacts().stream().filter(a -> coordinates(a).equals(coordinates)).findFirst().orElseThrow();
+	}
+
+	private static String coordinates(Artifact a) {
+		return a.getGroupId() + ":" + a.getArtifactId() + ":" + a.getVersion()
+				+ (a.getClassifier() == null ? "" : ":" + a.getClassifier());
+	}
+}
