@@ -25,6 +25,7 @@ import org.eclipse.fennec.camel.catalog.ComponentTwin;
 import org.eclipse.fennec.camel.catalog.Directive;
 import org.eclipse.fennec.camel.catalog.Namespaced;
 import org.eclipse.fennec.camel.catalog.TargetPlatform;
+import org.eclipse.fennec.camel.flow.requirement.FunctionalRequirement;
 import org.osgi.framework.Version;
 import org.osgi.framework.namespace.IdentityNamespace;
 import org.osgi.resource.Capability;

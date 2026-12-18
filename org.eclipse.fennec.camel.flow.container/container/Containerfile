@@ -1,0 +1,9 @@
+# The flow runner: one image for every flow. It is handed the feature of a flow and the repository
+# of the release catalog, not built for a flow. Feature Launcher of eclipse-osgi-technology (all.lite)
+# with the Felix framework; a glibc JRE because zstd-jni and snappy-java bring glibc natives.
+FROM docker.io/library/eclipse-temurin:21-jre
+RUN groupadd --system osgi && useradd --system --gid osgi --home-dir /app osgi
+WORKDIR /app
+COPY launcher.jar framework.jar entrypoint.sh /app/
+USER osgi
+ENTRYPOINT ["/app/entrypoint.sh"]

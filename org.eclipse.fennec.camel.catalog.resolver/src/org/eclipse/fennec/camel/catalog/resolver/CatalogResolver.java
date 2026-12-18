@@ -20,6 +20,7 @@ import org.eclipse.fennec.camel.catalog.Artifact;
 import org.eclipse.fennec.camel.catalog.Catalog;
 import org.eclipse.fennec.camel.catalog.TargetPlatform;
 import org.eclipse.fennec.camel.flow.Flow;
+import org.eclipse.fennec.camel.flow.requirement.FunctionalRequirement;
 
 /**
  * Resolves the functional requirements of a flow against a catalog for one target platform. A small

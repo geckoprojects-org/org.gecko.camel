@@ -44,6 +44,9 @@ import org.eclipse.fennec.camel.catalog.resolver.CatalogResolver.Resolved;
  */
 public final class FeatureWriter {
 
+	/** The factory PID of the flow executor of the platform. */
+	public static final String EXECUTOR_PID = "org.eclipse.fennec.camel.flow.executor";
+
 	/** The group id of flow features. */
 	public static final String FLOW_GROUP_ID = "org.geckoprojects.camel.flow";
 
@@ -74,6 +77,17 @@ public final class FeatureWriter {
 	 * @param catalogDigest SHA-256 of the catalog file resolved against, or null
 	 */
 	public static String feature(Resolution resolution, String catalogDigest) {
+		return feature(resolution, catalogDigest, null);
+	}
+
+	/**
+	 * The resolution as feature JSON that carries its flow: the flow (XMI) becomes the factory
+	 * configuration {@value #EXECUTOR_PID}~flow-id, which the executor of the platform runs.
+	 *
+	 * @param catalogDigest SHA-256 of the catalog file resolved against, or null
+	 * @param flowXmi the flow as XMI text, or null for a feature without configuration
+	 */
+	public static String feature(Resolution resolution, String catalogDigest, String flowXmi) {
 		Catalog catalog = resolution.request().catalog();
 		if (!resolution.isResolved()) {
 			throw new IllegalArgumentException("Not resolved: " + resolution.failure());
@@ -97,6 +111,13 @@ public final class FeatureWriter {
 			sb.append("\t\t}").append(i + 1 < bundles.size() ? "," : "").append("\n");
 		}
 		sb.append("\t],\n");
+		if (flowXmi != null) {
+			sb.append("\t\"configurations\": {\n");
+			sb.append("\t\t").append(string(EXECUTOR_PID + "~" + resolution.request().name())).append(": {\n");
+			sb.append("\t\t\t\"flow\": ").append(string(flowXmi)).append("\n");
+			sb.append("\t\t}\n");
+			sb.append("\t},\n");
+		}
 		sb.append("\t\"extensions\": {\n");
 		sb.append("\t\t\"launch-framework\": {\n");
 		sb.append("\t\t\t\"kind\": \"mandatory\",\n");

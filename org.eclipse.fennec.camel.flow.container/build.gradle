@@ -1,0 +1,149 @@
+// The flow runner image and the container demo.
+//
+//   ./gradlew :org.eclipse.fennec.camel.flow.container:runnerImage    builds localhost/fennec-camel/flow-runner
+//   ./gradlew :org.eclipse.fennec.camel.flow.container:containerDemo  resolves the kafka round trip flow
+//       against the release catalog (resolver test), starts Redpanda, runs the flow's feature in the
+//       runner and checks that the flow produces and consumes; reports startup time and memory.
+//
+// The Feature Launcher (all.lite) comes from a local checkout of eclipse-osgi-technology:
+// -PfeatureLauncher=<path to all.lite jar>. Without Podman the demo is skipped with a message.
+
+import java.nio.file.Files
+import java.util.concurrent.TimeUnit
+
+import groovy.json.JsonSlurper
+
+def runnerImageName = "localhost/fennec-camel/flow-runner:latest"
+def demoContainer = "fennec-flow-demo"
+def launcherJar = providers.gradleProperty("featureLauncher")
+	.orElse("/opt/git/osgi-feature-launcher/feature-launcher/launch/all.lite/target/all.lite-1.0.0-SNAPSHOT.jar")
+def repositoryDir = rootProject.layout.projectDirectory.dir("org.eclipse.fennec.camel.catalog.scanner/generated/repository")
+def featureFile = rootProject.layout.projectDirectory.file("org.eclipse.fennec.camel.catalog.resolver/generated/flows/kafka-roundtrip.json")
+def contextDir = layout.buildDirectory.dir("container")
+
+def run = { List<String> command, long timeoutSeconds ->
+	def process = new ProcessBuilder(command).redirectErrorStream(true).start()
+	def output = new StringBuilder()
+	def reader = Thread.start { process.inputStream.eachLine { output.append(it).append('\n') } }
+	if (!process.waitFor(timeoutSeconds, TimeUnit.SECONDS)) {
+		process.destroyForcibly()
+		return [-1, output.toString() + "(timeout after ${timeoutSeconds} s)"]
+	}
+	reader.join(1000)
+	return [process.exitValue(), output.toString()]
+}
+
+def podmanAvailable = {
+	try {
+		return run(["podman", "--version"], 10)[0] == 0
+	} catch (IOException e) {
+		return false
+	}
+}
+
+def runnerImage = tasks.register("runnerImage") {
+	group = "container"
+	description = "Builds the flow runner image ${runnerImageName} (Feature Launcher + Felix)"
+	onlyIf {
+		if (!podmanAvailable()) {
+			logger.warn("Flow runner: Podman not found, image not built")
+			return false
+		}
+		return true
+	}
+	doLast {
+		def context = contextDir.get().asFile
+		project.delete(context)
+		context.mkdirs()
+		def launcher = file(launcherJar.get())
+		if (!launcher.isFile()) {
+			throw new GradleException("Feature Launcher not found: ${launcher} (build all.lite, or -PfeatureLauncher=...)")
+		}
+		def framework = repositoryDir.file("org/apache/felix/org.apache.felix.framework/7.0.5/org.apache.felix.framework-7.0.5.jar").asFile
+		if (!framework.isFile()) {
+			throw new GradleException("Framework not in the catalog repository: ${framework} (run the scanner's scan)")
+		}
+		Files.copy(launcher.toPath(), new File(context, "launcher.jar").toPath())
+		Files.copy(framework.toPath(), new File(context, "framework.jar").toPath())
+		["Containerfile", "entrypoint.sh"].each {
+			Files.copy(file("container/${it}").toPath(), new File(context, it).toPath())
+		}
+		new File(context, "entrypoint.sh").setExecutable(true, false)
+		def built = run(["podman", "build", "-q", "-t", runnerImageName, "-f", "${context}/Containerfile".toString(), context.path], 600)
+		if (built[0] != 0) {
+			throw new GradleException("Image build failed:\n" + built[1])
+		}
+		logger.lifecycle("Flow runner image ${runnerImageName} built")
+	}
+}
+// the framework jar is taken from the catalog repository
+runnerImage.configure { dependsOn ":org.eclipse.fennec.camel.catalog.scanner:scan" }
+
+tasks.register("containerDemo") {
+	group = "container"
+	description = "Runs the kafka round trip flow in the flow runner against Redpanda"
+	dependsOn runnerImage, ":org.eclipse.fennec.camel.catalog.resolver:test", ":org.eclipse.fennec.camel.adapter.kafka:redpandaStart"
+	finalizedBy ":org.eclipse.fennec.camel.adapter.kafka:redpandaStop"
+	outputs.upToDateWhen { false }
+	onlyIf {
+		if (!podmanAvailable()) {
+			logger.warn("Flow demo: Podman not found, skipped")
+			return false
+		}
+		return true
+	}
+	doLast {
+		def reportDir = layout.buildDirectory.dir("demo").get().asFile
+		reportDir.mkdirs()
+		run(["podman", "rm", "-f", "-i", demoContainer], 60)
+		long start = System.nanoTime()
+		// host network: the flow reaches Redpanda on localhost:29092 as the property of the flow says
+		def started = run(["podman", "run", "-d", "--name", demoContainer, "--network", "host",
+			"-v", "${featureFile.asFile}:/feature/feature.json:ro".toString(),
+			"-v", "${repositoryDir.asFile}:/repository:ro".toString(),
+			runnerImageName], 60)
+		if (started[0] != 0) {
+			throw new GradleException("Flow runner did not start:\n" + started[1])
+		}
+		Long flowStarted = null
+		Long firstConsumed = null
+		String logs = ""
+		try {
+			long deadline = start + TimeUnit.SECONDS.toNanos(120)
+			while (System.nanoTime() < deadline) {
+				logs = run(["podman", "logs", demoContainer], 30)[1]
+				if (flowStarted == null && logs.contains("Flow kafka-roundtrip 1.0.0 started")) {
+					flowStarted = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start)
+				}
+				if (firstConsumed == null && logs.contains("consumed tick")) {
+					firstConsumed = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start)
+				}
+				if (logs.count("consumed tick") >= 5 || logs.contains("not started") || logs.contains("failed to start")) {
+					break
+				}
+				if (run(["podman", "container", "inspect", "-f", "{{.State.Running}}", demoContainer], 30)[1].trim() != "true") {
+					break
+				}
+				Thread.sleep(200)
+			}
+			def memory = run(["podman", "stats", "--no-stream", "--format", "{{.MemUsage}}", demoContainer], 30)[1].trim()
+			def bundles = (new JsonSlurper().parse(featureFile.asFile)).bundles.size()
+			def consumed = logs.count("consumed tick")
+			def report = """Flow kafka-roundtrip 1.0.0 in ${runnerImageName}
+  bundles of the feature:        ${bundles}
+  container start -> flow started: ${flowStarted == null ? "not started" : flowStarted + " ms"}
+  container start -> first consumed: ${firstConsumed == null ? "none" : firstConsumed + " ms"}
+  consumed messages:             ${consumed}
+  memory (podman stats):         ${memory}
+"""
+			new File(reportDir, "demo-report.txt").text = report
+			new File(reportDir, "container.log").text = logs
+			logger.lifecycle(report)
+			if (consumed < 5) {
+				throw new GradleException("The flow did not produce and consume 5 messages within 120 s; log: ${new File(reportDir, 'container.log')}")
+			}
+		} finally {
+			run(["podman", "rm", "-f", "-i", demoContainer], 60)
+		}
+	}
+}

@@ -11,7 +11,7 @@
  * Contributors:
  *     Mark Hoffmann - initial API and implementation
  */
-package org.eclipse.fennec.camel.catalog.resolver;
+package org.eclipse.fennec.camel.flow.requirement;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

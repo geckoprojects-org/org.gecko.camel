@@ -47,9 +47,12 @@ import org.eclipse.fennec.camel.flow.Expression;
 import org.eclipse.fennec.camel.flow.Flow;
 import org.eclipse.fennec.camel.flow.FlowFactory;
 import org.eclipse.fennec.camel.flow.Log;
+import org.eclipse.fennec.camel.flow.Property;
 import org.eclipse.fennec.camel.flow.Route;
 import org.eclipse.fennec.camel.flow.SetBody;
 import org.eclipse.fennec.camel.flow.To;
+import org.eclipse.fennec.camel.flow.io.FlowXmi;
+import org.eclipse.fennec.camel.flow.requirement.FunctionalRequirement;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -174,6 +177,72 @@ class CatalogResolverTest {
 		for (String scheme : List.of("ftp", "ftps", "sftp", "minio", "jackson")) {
 			assertFalse(twins.contains(scheme), scheme + " must not be in the feature of " + r.request().name());
 		}
+	}
+
+	/**
+	 * The demo flow of the container: produces a tick per second to Redpanda (zstd) and consumes it back
+	 * into the log. The log step is Camel core (no camel-log component).
+	 */
+	static Flow kafkaRoundTrip() {
+		FlowFactory f = FlowFactory.eINSTANCE;
+		Flow flow = f.createFlow();
+		flow.setId("kafka-roundtrip");
+		flow.setVersion("1.0.0");
+		flow.setName("Kafka round trip");
+		Property brokers = f.createProperty();
+		brokers.setName("kafka.brokers");
+		brokers.setValue("localhost:29092");
+		flow.getProperties().add(brokers);
+
+		Route produce = f.createRoute();
+		produce.setId("produce");
+		Endpoint timer = endpoint("timer", "tick");
+		timer.getParameters().add(parameter("period", "1000"));
+		// the timer sets CamelTimerCounter only with its metadata
+		timer.getParameters().add(parameter("includeMetadata", "true"));
+		produce.setFrom(timer);
+		SetBody body = f.createSetBody();
+		body.setExpression(expression("simple", "tick ${exchangeProperty.CamelTimerCounter}"));
+		produce.getSteps().add(body);
+		To to = f.createTo();
+		to.setEndpoint(endpoint("kafka", "fennec-demo"));
+		to.getEndpoint().getParameters().add(parameter("brokers", "{{kafka.brokers}}"));
+		to.getEndpoint().getParameters().add(parameter("compressionCodec", "zstd"));
+		produce.getSteps().add(to);
+		flow.getRoutes().add(produce);
+
+		Route consume = f.createRoute();
+		consume.setId("consume");
+		Endpoint from = endpoint("kafka", "fennec-demo");
+		from.getParameters().add(parameter("brokers", "{{kafka.brokers}}"));
+		from.getParameters().add(parameter("groupId", "fennec-demo"));
+		from.getParameters().add(parameter("autoOffsetReset", "earliest"));
+		consume.setFrom(from);
+		Log log = f.createLog();
+		log.setMessage("consumed ${body}");
+		consume.getSteps().add(log);
+		flow.getRoutes().add(consume);
+		return flow;
+	}
+
+	private static Property parameter(String name, String value) {
+		Property p = FlowFactory.eINSTANCE.createProperty();
+		p.setName(name);
+		p.setValue(value);
+		return p;
+	}
+
+	@Test
+	void kafkaRoundTrip_featureCarriesTheFlow() throws Exception {
+		Flow flow = kafkaRoundTrip();
+		Resolution r = resolve(flow, "linux-x86_64");
+		assertTrue(r.isResolved(), r.failure());
+		assertFalse(bsns(r).contains("camel-log"), "the log step is Camel core");
+		assertEquals(Reason.PLATFORM, reason(r, "org.eclipse.fennec.camel.flow.executor"));
+		String json = FeatureWriter.feature(r, catalogDigest, FlowXmi.toXmi(flow));
+		assertTrue(json.contains("\"org.eclipse.fennec.camel.flow.executor~kafka-roundtrip\""), json);
+		Files.writeString(flowsDir.resolve("kafka-roundtrip.json"), json, StandardCharsets.UTF_8);
+		Files.writeString(flowsDir.resolve("kafka-roundtrip.txt"), FeatureWriter.report(r), StandardCharsets.UTF_8);
 	}
 
 	@Test
