@@ -5,6 +5,10 @@ tasks.named("test") {
 	inputs.dir(catalogDir)
 	systemProperty "catalog.dir", catalogDir.asFile.path
 	systemProperty "flows.dir", layout.buildDirectory.dir("flows").get().asFile.path
+	// the sources of the example flow person-vcard (transformation, rules, template)
+	def examplesDir = rootProject.layout.projectDirectory.dir("org.eclipse.fennec.demo.contact/examples")
+	inputs.dir(examplesDir)
+	systemProperty "examples.dir", examplesDir.asFile.path
 	testLogging {
 		showStandardStreams = true
 	}

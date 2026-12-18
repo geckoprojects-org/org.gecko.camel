@@ -1,0 +1,88 @@
+{
+  "component": {
+    "kind": "component",
+    "name": "qvto",
+    "title": "QVT Operational",
+    "description": "Runs a QVT Operational transformation (Eclipse Fennec M2X) on the body EObjects; the body becomes the output model.",
+    "deprecated": false,
+    "firstVersion": "1.0.0",
+    "label": "transformation",
+    "javaType": "org.eclipse.fennec.camel.qvto.QvtoComponent",
+    "supportLevel": "Preview",
+    "groupId": "org.geckoprojects.camel",
+    "artifactId": "org.eclipse.fennec.camel.qvto",
+    "version": "1.0.0",
+    "scheme": "qvto",
+    "extendsScheme": "",
+    "syntax": "qvto:transformation",
+    "async": false,
+    "api": false,
+    "consumerOnly": false,
+    "producerOnly": true,
+    "lenientProperties": false,
+    "browsable": false,
+    "remote": false
+  },
+  "componentProperties": {},
+  "headers": {
+    "CamelQvtoDiagnostics": {
+      "index": 0,
+      "kind": "header",
+      "displayName": "",
+      "group": "producer",
+      "label": "",
+      "required": false,
+      "javaType": "java.util.List<String>",
+      "deprecated": false,
+      "deprecationNote": "",
+      "autowired": false,
+      "secret": false,
+      "description": "Messages of the transformation (log output, warnings).",
+      "constantName": "org.eclipse.fennec.camel.qvto.QvtoEndpoint#DIAGNOSTICS"
+    }
+  },
+  "properties": {
+    "transformation": {
+      "index": 0,
+      "kind": "path",
+      "displayName": "Transformation",
+      "group": "producer",
+      "label": "",
+      "required": true,
+      "type": "string",
+      "javaType": "java.lang.String",
+      "deprecated": false,
+      "autowired": false,
+      "secret": false,
+      "description": "Name of the transformation; default property holding its source"
+    },
+    "source": {
+      "index": 1,
+      "kind": "parameter",
+      "displayName": "Source",
+      "group": "producer",
+      "label": "",
+      "required": false,
+      "type": "string",
+      "javaType": "java.lang.String",
+      "deprecated": false,
+      "autowired": false,
+      "secret": false,
+      "description": "The transformation source: property:<name> (a flow property) or a resource URI (classpath:, file:, http:). Default: the property named like the endpoint."
+    },
+    "nsURI": {
+      "index": 2,
+      "kind": "parameter",
+      "displayName": "Ns URI",
+      "group": "producer",
+      "label": "",
+      "required": false,
+      "type": "string",
+      "javaType": "java.lang.String",
+      "deprecated": false,
+      "autowired": false,
+      "secret": false,
+      "description": "The namespace URIs of the models the endpoint works on, comma-separated: the flow requires them."
+    }
+  }
+}

@@ -23,7 +23,9 @@ def repositoryDir = rootProject.layout.projectDirectory.dir("org.eclipse.fennec.
 def demoFlows = [
 	"kafka-roundtrip" : "consumed tick",
 	// an addressbook person back from Kafka (EMF binary) as generated Person: its toString
-	"person-roundtrip": "received org.eclipse.fennec.demo.addressbook.impl.PersonImpl"
+	"person-roundtrip": "received org.eclipse.fennec.demo.addressbook.impl.PersonImpl",
+	// random persons over Kafka, transformed (QVT-O), checked (OCL) and written as vCard (M2T)
+	"person-vcard"    : "BEGIN:VCARD"
 ]
 def demoFlow = providers.gradleProperty("demoFlow").getOrElse("kafka-roundtrip")
 def featureFile = rootProject.layout.projectDirectory.file("org.eclipse.fennec.camel.catalog.resolver/generated/flows/${demoFlow}.json")
@@ -89,7 +91,7 @@ runnerImage.configure { dependsOn ":org.eclipse.fennec.camel.catalog.scanner:sca
 
 tasks.register("containerDemo") {
 	group = "container"
-	description = "Runs a demo flow (-PdemoFlow=kafka-roundtrip|person-roundtrip) in the flow runner against Redpanda"
+	description = "Runs a demo flow (-PdemoFlow=kafka-roundtrip|person-roundtrip|person-vcard) in the flow runner against Redpanda"
 	dependsOn runnerImage, ":org.eclipse.fennec.camel.catalog.resolver:test", ":org.eclipse.fennec.camel.adapter.kafka:redpandaStart"
 	finalizedBy ":org.eclipse.fennec.camel.adapter.kafka:redpandaStop"
 	outputs.upToDateWhen { false }

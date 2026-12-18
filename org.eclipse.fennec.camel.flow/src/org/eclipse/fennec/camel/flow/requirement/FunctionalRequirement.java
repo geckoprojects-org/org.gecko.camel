@@ -14,6 +14,7 @@
 package org.eclipse.fennec.camel.flow.requirement;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -36,7 +37,8 @@ import org.eclipse.fennec.camel.flow.When;
 /**
  * A functional requirement of a flow: a component (by scheme), a language or a data format (by
  * name), or an EMF model (by namespace URI, from the property {@value #MODEL_PROPERTY} of a data
- * format reference). The steps of Camel core (filter, choice, log, setBody ...) bring none: the base
+ * format reference or of an endpoint: comma-separated there, for components that work on several
+ * models, e.g. a transformation). The steps of Camel core (filter, choice, log, setBody ...) bring none: the base
  * of the target platform has them.
  *
  * @param namespace camel.component, camel.language, camel.dataformat or the generated package
@@ -51,7 +53,7 @@ public record FunctionalRequirement(String namespace, String name, String usage)
 	public static final String DATAFORMAT = "camel.dataformat";
 	/** The capability every generated EMF model bundle provides, with the attribute uri. */
 	public static final String MODEL = "org.eclipse.emf.ecore.generated_package";
-	/** The property of a data format reference that names the model it carries. */
+	/** The property of a data format reference or an endpoint that names the model(s) it works on. */
 	public static final String MODEL_PROPERTY = "nsURI";
 
 	public static FunctionalRequirement component(String scheme, String usage) {
@@ -124,6 +126,9 @@ public record FunctionalRequirement(String namespace, String name, String usage)
 	private static void endpoint(Endpoint endpoint, String at, Map<String, FunctionalRequirement> result) {
 		if (endpoint != null && endpoint.getScheme() != null) {
 			add(component(endpoint.getScheme(), at), result);
+			endpoint.getParameters().stream().filter(p -> MODEL_PROPERTY.equals(p.getName()) && p.getValue() != null)
+					.flatMap(p -> Arrays.stream(p.getValue().split(","))).map(String::trim).filter(uri -> !uri.isEmpty())
+					.forEach(uri -> add(model(uri, at), result));
 		}
 	}
 

@@ -1,0 +1,31 @@
+Bundle-Name: Fennec Camel Demo
+Bundle-Description: Demo component demo for the example flows: demo:person sets the body to a random addressbook person (names, e-mail address, mobile number, birth date), optionally a share of them with a broken e-mail address for the constraint checks. Registered as ComponentResolver service (component=demo); the descriptors under META-INF describe it for the catalog.
+
+-library: enableEMF
+
+-buildpath: \
+	org.osgi.service.component.annotations;version=latest,\
+	camel-api;version=latest,\
+	camel-support;version=latest,\
+	camel-util;version=latest,\
+	org.eclipse.fennec.demo.model;version=snapshot
+
+-testpath: \
+	camel-core-engine;version=latest,\
+	camel-base-engine;version=latest,\
+	camel-base;version=latest,\
+	camel-core-model;version=latest,\
+	camel-core-processor;version=latest,\
+	camel-core-reifier;version=latest,\
+	camel-core-languages;version=latest,\
+	camel-management-api;version=latest,\
+	camel-util-json;version=latest,\
+	camel-xml-jaxp;version=latest,\
+	camel-direct;version=latest,\
+	jakarta.xml.bind-api;version=latest,\
+	slf4j.api;version=latest,\
+	slf4j.simple;version=latest
+
+Private-Package: org.eclipse.fennec.camel.demo
+
+-includeresource: resources

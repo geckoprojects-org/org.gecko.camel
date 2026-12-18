@@ -1,0 +1,26 @@
+# The model tooling flows use: Eclipse Fennec M2X (OCL, QVT-O, M2T engines; no Eclipse OCL/QVTo at
+# runtime) and what it brings along. Snapshot versions while M2X has no release.
+#
+# OCL
+org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.ocl.api:0.1.1-SNAPSHOT
+org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.ocl.model:0.1.1-SNAPSHOT
+org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.ocl.parser:0.1.1-SNAPSHOT
+org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.ocl.engine:0.1.1-SNAPSHOT
+# compiled units (QVT-O, M2T)
+org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.unit:0.1.1-SNAPSHOT
+org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.unit.osgi:0.1.1-SNAPSHOT
+# QVT-O (QvtoEngine extends the QVT-D RelationImplementationProvider)
+org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.qvt.model:0.1.1-SNAPSHOT
+org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.qvtd.api:0.1.1-SNAPSHOT
+org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.qvtd.model:0.1.1-SNAPSHOT
+org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.qvto.api:0.1.1-SNAPSHOT
+org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.qvto.model:0.1.1-SNAPSHOT
+org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.qvto.parser:0.1.1-SNAPSHOT
+org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.qvto.engine:0.1.1-SNAPSHOT
+# M2T
+org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.m2t.api:0.1.1-SNAPSHOT
+org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.m2t.model:0.1.1-SNAPSHOT
+org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.m2t.parser:0.1.1-SNAPSHOT
+org.eclipse.fennec.m2x:org.eclipse.fennec.m2x.m2t.engine:0.1.1-SNAPSHOT
+# parsers
+org.antlr:antlr4-runtime:4.13.2

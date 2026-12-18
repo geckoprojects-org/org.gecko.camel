@@ -1,0 +1,18 @@
+Bundle-Name: Fennec Demo Contact Model
+Bundle-Description: Demo model: a contact card (given and family name, e-mail addresses, phone numbers), the target of the person transformation in the example flows (addressbook person -> card -> vCard).
+src: src-gen,src
+
+-library: enableEMF
+
+# Generated from the ecore alone (GenModel annotations in model/contact.ecore)
+-generate:\
+	model/contact.ecore;\
+		generate=fennecEMF;\
+		ecore=model/contact.ecore;\
+		lineEndings=lf;\
+		output=src-gen
+
+-includeresource.model: model=model
+
+# the sources of the example flows (person -> card -> vCard): transformation, rules, template
+-includeresource.examples: examples=examples

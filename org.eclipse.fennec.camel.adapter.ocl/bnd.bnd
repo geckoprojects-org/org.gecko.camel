@@ -1,0 +1,26 @@
+Bundle-Name: Fennec Camel Adapter ocl
+Bundle-Description: Release gate of the ocl adapter: adapter.bndrun is its definition (base + adapter requirements, resolved -runbundles checked in), the OSGi test in this bundle proves it works. Camel language and component ocl (org.eclipse.fennec.camel.ocl): OCL expressions over the body and validation against Complete OCL documents, with the Eclipse Fennec M2X OCL engine.
+
+Test-Cases: ${classes;HIERARCHY_INDIRECTLY_ANNOTATED;org.junit.platform.commons.annotation.Testable;CONCRETE}
+
+-library: enableOSGi-Test, enableEMF
+
+-buildpath: \
+	org.osgi.framework;version=latest,\
+	camel-api;version=latest,\
+	camel-core-osgi;version=latest,\
+	camel-core-engine;version=latest,\
+	camel-base-engine;version=latest,\
+	camel-base;version=latest,\
+	camel-core-model;version=latest,\
+	camel-support;version=latest,\
+	org.eclipse.fennec.demo.contact;version=snapshot
+
+Private-Package: org.eclipse.fennec.camel.adapter.ocl
+
+# test bundle of the release gate: nothing to publish
+-releaserepo:
+
+# the workspace bundles of the -runbundles (and of test.bndrun): built before the bndruns are resolved (a clean
+# checkout has no jars yet)
+-dependson: org.eclipse.fennec.camel.flow, org.eclipse.fennec.camel.flow.executor, org.eclipse.fennec.camel.ocl, org.eclipse.fennec.demo.contact
