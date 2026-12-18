@@ -1,0 +1,34 @@
+{
+  "language": {
+    "kind": "language",
+    "name": "ocl",
+    "title": "OCL",
+    "description": "OCL expressions and predicates over the body EObject (self), with the Eclipse Fennec M2X OCL engine.",
+    "deprecated": false,
+    "firstVersion": "1.0.0",
+    "label": "language",
+    "javaType": "org.eclipse.fennec.camel.ocl.OclLanguage",
+    "supportLevel": "Preview",
+    "groupId": "org.geckoprojects.camel",
+    "artifactId": "org.eclipse.fennec.camel.ocl",
+    "version": "1.0.0",
+    "modelName": "language",
+    "modelJavaType": "org.apache.camel.model.language.LanguageExpression"
+  },
+  "properties": {
+    "expression": {
+      "index": 0,
+      "kind": "value",
+      "displayName": "Expression",
+      "group": "common",
+      "label": "",
+      "required": true,
+      "type": "string",
+      "javaType": "java.lang.String",
+      "deprecated": false,
+      "autowired": false,
+      "secret": false,
+      "description": "The expression value in your chosen language syntax"
+    }
+  }
+}

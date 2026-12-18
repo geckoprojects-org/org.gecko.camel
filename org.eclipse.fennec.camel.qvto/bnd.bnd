@@ -1,0 +1,50 @@
+Bundle-Name: Fennec Camel QVT-O
+Bundle-Description: QVT Operational in Camel flows with the Eclipse Fennec M2X QVT-O engine: the component qvto (producer: runs a transformation on the body EObjects, the body becomes the output model). Registered as ComponentResolver service (component=qvto); the descriptors under META-INF describe it for the catalog.
+
+-library: enableEMF
+
+-buildpath: \
+	org.osgi.service.component.annotations;version=latest,\
+	org.osgi.service.component;version=latest,\
+	camel-api;version=latest,\
+	camel-support;version=latest,\
+	camel-util;version=latest,\
+	org.eclipse.fennec.m2x.ocl.api;version=latest,\
+	org.eclipse.fennec.m2x.ocl.model;version=latest,\
+	org.eclipse.fennec.m2x.qvtd.api;version=latest,\
+	org.eclipse.fennec.m2x.qvto.api;version=latest,\
+	org.eclipse.fennec.m2x.qvto.model;version=latest
+
+# plain JUnit: the engine from its factory, a Camel context without OSGi
+-testpath: \
+	org.eclipse.fennec.m2x.ocl.engine;version=latest,\
+	org.eclipse.fennec.m2x.ocl.parser;version=latest,\
+	org.eclipse.fennec.m2x.unit;version=latest,\
+	org.eclipse.fennec.m2x.qvt.model;version=latest,\
+	org.eclipse.fennec.m2x.qvtd.model;version=latest,\
+	org.eclipse.fennec.m2x.qvto.parser;version=latest,\
+	org.eclipse.fennec.m2x.qvto.engine;version=latest,\
+	org.eclipse.fennec.emf.osgi.component.minimal;version=latest,\
+	org.antlr.antlr4-runtime;version=latest,\
+	org.eclipse.fennec.demo.model;version=snapshot,\
+	org.eclipse.fennec.demo.contact;version=snapshot,\
+	camel-core-engine;version=latest,\
+	camel-base-engine;version=latest,\
+	camel-base;version=latest,\
+	camel-core-model;version=latest,\
+	camel-core-processor;version=latest,\
+	camel-core-reifier;version=latest,\
+	camel-core-languages;version=latest,\
+	camel-management-api;version=latest,\
+	camel-util-json;version=latest,\
+	camel-xml-jaxp;version=latest,\
+	camel-direct;version=latest,\
+	jakarta.xml.bind-api;version=latest,\
+	slf4j.api;version=latest,\
+	slf4j.simple;version=latest
+
+Private-Package: org.eclipse.fennec.camel.qvto
+
+# the catalog descriptors (no META-INF/services/org/apache/camel/component/qvto: the resolver is a DS
+# service, camel-core-osgi must not register its own)
+-includeresource: resources

@@ -1,0 +1,59 @@
+{
+  "component": {
+    "kind": "component",
+    "name": "demo",
+    "title": "Demo",
+    "description": "Demo data for the example flows: demo:person sets the body to a random addressbook person.",
+    "deprecated": false,
+    "firstVersion": "1.0.0",
+    "label": "testing",
+    "javaType": "org.eclipse.fennec.camel.demo.DemoComponent",
+    "supportLevel": "Preview",
+    "groupId": "org.geckoprojects.camel",
+    "artifactId": "org.eclipse.fennec.camel.demo",
+    "version": "1.0.0",
+    "scheme": "demo",
+    "extendsScheme": "",
+    "syntax": "demo:kind",
+    "async": false,
+    "api": false,
+    "consumerOnly": false,
+    "producerOnly": true,
+    "lenientProperties": false,
+    "browsable": false,
+    "remote": false
+  },
+  "componentProperties": {},
+  "headers": {},
+  "properties": {
+    "kind": {
+      "index": 0,
+      "kind": "path",
+      "displayName": "Kind",
+      "group": "producer",
+      "label": "",
+      "required": true,
+      "type": "string",
+      "javaType": "java.lang.String",
+      "deprecated": false,
+      "autowired": false,
+      "secret": false,
+      "description": "What to create: person"
+    },
+    "invalidPercent": {
+      "index": 1,
+      "kind": "parameter",
+      "displayName": "Invalid Percent",
+      "group": "producer",
+      "label": "",
+      "required": false,
+      "type": "integer",
+      "javaType": "int",
+      "deprecated": false,
+      "autowired": false,
+      "secret": false,
+      "description": "Share (0-100) of persons with a broken e-mail address.",
+      "defaultValue": 0
+    }
+  }
+}
