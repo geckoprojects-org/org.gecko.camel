@@ -17,6 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -43,6 +44,7 @@ import org.eclipse.fennec.camel.catalog.resolver.CatalogResolver.Resolution;
 import org.eclipse.fennec.camel.catalog.resolver.CatalogResolver.Resolved;
 import org.eclipse.fennec.camel.catalog.scanner.Inventory;
 import org.eclipse.fennec.camel.catalog.scanner.LocalRepository;
+import org.eclipse.fennec.camel.flow.Choice;
 import org.eclipse.fennec.camel.flow.DataFormatRef;
 import org.eclipse.fennec.camel.flow.Endpoint;
 import org.eclipse.fennec.camel.flow.Expression;
@@ -53,8 +55,10 @@ import org.eclipse.fennec.camel.flow.Marshal;
 import org.eclipse.fennec.camel.flow.Property;
 import org.eclipse.fennec.camel.flow.Route;
 import org.eclipse.fennec.camel.flow.SetBody;
+import org.eclipse.fennec.camel.flow.SetHeader;
 import org.eclipse.fennec.camel.flow.To;
 import org.eclipse.fennec.camel.flow.Unmarshal;
+import org.eclipse.fennec.camel.flow.When;
 import org.eclipse.fennec.camel.flow.io.FlowXmi;
 import org.eclipse.fennec.camel.flow.requirement.FunctionalRequirement;
 import org.junit.jupiter.api.BeforeAll;
@@ -285,6 +289,118 @@ class CatalogResolverTest {
 		consume.getSteps().add(log);
 		flow.getRoutes().add(consume);
 		return flow;
+	}
+
+	static final String CONTACT = "http://example.de/contact/1.0";
+
+	/**
+	 * The example flow of the M2X components: random addressbook persons (demo:person, a quarter with a
+	 * broken e-mail address) go over Kafka in EMF binary; the consumer transforms each into a contact
+	 * card (QVT-O), checks the card against the rules (Complete OCL) and makes a vCard of the valid
+	 * ones (M2T). Transformation, rules and template are properties of the flow, from examples/ of the
+	 * contact model.
+	 */
+	static Flow personVCard() throws IOException {
+		FlowFactory f = FlowFactory.eINSTANCE;
+		Flow flow = f.createFlow();
+		flow.setId("person-vcard");
+		flow.setVersion("1.0.0");
+		flow.setName("Persons to vCards");
+		flow.setDescription("Random persons over Kafka, transformed into contact cards, checked against rules, written as vCards");
+		Path examples = Path.of(System.getProperty("examples.dir"));
+		flow.getProperties().add(parameter("kafka.brokers", "localhost:29092"));
+		flow.getProperties().add(parameter("person2card", Files.readString(examples.resolve("Person2Card.qvto"))));
+		flow.getProperties().add(parameter("card-rules", Files.readString(examples.resolve("card.ocl"))));
+		flow.getProperties().add(parameter("vcard", Files.readString(examples.resolve("vcard.mtl"))));
+
+		Route produce = f.createRoute();
+		produce.setId("produce");
+		Endpoint timer = endpoint("timer", "person");
+		timer.getParameters().add(parameter("period", "1000"));
+		produce.setFrom(timer);
+		To person = f.createTo();
+		person.setEndpoint(endpoint("demo", "person"));
+		person.getEndpoint().getParameters().add(parameter("invalidPercent", "25"));
+		produce.getSteps().add(person);
+		Marshal toBinary = f.createMarshal();
+		toBinary.setDataFormat(emf("binary"));
+		produce.getSteps().add(toBinary);
+		To kafka = f.createTo();
+		kafka.setEndpoint(endpoint("kafka", "fennec-person-vcard"));
+		kafka.getEndpoint().getParameters().add(parameter("brokers", "{{kafka.brokers}}"));
+		kafka.getEndpoint().getParameters().add(parameter("valueSerializer", "org.apache.kafka.common.serialization.ByteArraySerializer"));
+		produce.getSteps().add(kafka);
+		flow.getRoutes().add(produce);
+
+		Route consume = f.createRoute();
+		consume.setId("consume");
+		Endpoint from = endpoint("kafka", "fennec-person-vcard");
+		from.getParameters().add(parameter("brokers", "{{kafka.brokers}}"));
+		from.getParameters().add(parameter("groupId", "fennec-person-vcard"));
+		from.getParameters().add(parameter("autoOffsetReset", "earliest"));
+		from.getParameters().add(parameter("valueDeserializer", "org.apache.kafka.common.serialization.ByteArrayDeserializer"));
+		consume.setFrom(from);
+		Unmarshal fromBinary = f.createUnmarshal();
+		fromBinary.setDataFormat(emf("binary"));
+		consume.getSteps().add(fromBinary);
+		consume.getSteps().add(to("qvto", "Person2Card", "source", "property:person2card",
+				FunctionalRequirement.MODEL_PROPERTY, ADDRESSBOOK + "," + CONTACT));
+		consume.getSteps().add(to("ocl", "card-rules", FunctionalRequirement.MODEL_PROPERTY, CONTACT));
+		// the language ocl: the name for the log (simple would need the bean language for body.formattedName)
+		SetHeader name = f.createSetHeader();
+		name.setName("CardName");
+		name.setExpression(expression("ocl", "self.formattedName"));
+		consume.getSteps().add(name);
+		Choice valid = f.createChoice();
+		When when = f.createWhen();
+		when.setPredicate(expression("simple", "${header.CamelOclValid}"));
+		when.getSteps().add(to("m2t", "vcard", FunctionalRequirement.MODEL_PROPERTY, CONTACT));
+		Log vcard = f.createLog();
+		vcard.setMessage("vCard\n${body}");
+		when.getSteps().add(vcard);
+		valid.getWhens().add(when);
+		Log rejected = f.createLog();
+		rejected.setMessage("rejected ${header.CardName}: ${header.CamelOclDiagnostics}");
+		rejected.setLevel("WARN");
+		valid.getOtherwise().add(rejected);
+		consume.getSteps().add(valid);
+		flow.getRoutes().add(consume);
+		return flow;
+	}
+
+	private static To to(String scheme, String path, String... parameters) {
+		To to = FlowFactory.eINSTANCE.createTo();
+		to.setEndpoint(endpoint(scheme, path));
+		for (int i = 0; i < parameters.length; i += 2) {
+			to.getEndpoint().getParameters().add(parameter(parameters[i], parameters[i + 1]));
+		}
+		return to;
+	}
+
+	@Test
+	void personVCard_resolvesTheM2xComponentsAndBothModels() throws Exception {
+		Flow flow = personVCard();
+		List<String> requirements = FunctionalRequirement.of(flow).stream().map(q -> q.namespace() + "/" + q.name()).toList();
+		for (String expected : List.of("camel.component/timer", "camel.component/demo", "camel.dataformat/emf",
+				"camel.component/kafka", "camel.component/qvto", "camel.component/ocl", "camel.component/m2t",
+				"camel.language/simple", "camel.language/ocl", FunctionalRequirement.MODEL + "/" + ADDRESSBOOK,
+				FunctionalRequirement.MODEL + "/" + CONTACT)) {
+			assertTrue(requirements.contains(expected), expected + " not in " + requirements);
+		}
+		Resolution r = resolve(flow, "linux-x86_64");
+		assertTrue(r.isResolved(), r.failure());
+		for (String bsn : List.of("org.eclipse.fennec.camel.demo", "org.eclipse.fennec.camel.qvto",
+				"org.eclipse.fennec.camel.ocl", "org.eclipse.fennec.camel.m2t", "org.eclipse.fennec.demo.model",
+				"org.eclipse.fennec.demo.contact")) {
+			assertEquals(Reason.FUNCTIONAL, reason(r, bsn), bsn);
+		}
+		for (String engine : List.of("org.eclipse.fennec.m2x.qvto.engine", "org.eclipse.fennec.m2x.ocl.engine",
+				"org.eclipse.fennec.m2x.m2t.engine")) {
+			assertTrue(bsns(r).contains(engine), engine + " not in the feature");
+		}
+		String json = FeatureWriter.feature(r, catalogDigest, FlowXmi.toXmi(flow));
+		Files.writeString(flowsDir.resolve("person-vcard.json"), json, StandardCharsets.UTF_8);
+		Files.writeString(flowsDir.resolve("person-vcard.txt"), FeatureWriter.report(r), StandardCharsets.UTF_8);
 	}
 
 	private static DataFormatRef emf(String format) {

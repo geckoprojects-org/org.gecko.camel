@@ -1,0 +1,2 @@
+// The release gate: see gradle/adapter-gate.gradle
+apply from: rootProject.file("gradle/adapter-gate.gradle")

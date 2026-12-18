@@ -31,7 +31,13 @@ Flow (XMI)  --resolver-->  feature.json (bundles + the flow as configuration)
 - **Models**: a flow carries EMF objects with the data format `emf` (XMI or EMF binary). The
   property `nsURI` of the data format reference names the model; the model bundle is then a
   requirement of the flow like a component (capability `org.eclipse.emf.ecore.generated_package`).
-  A model reaches the catalog through a release gate of its own, like an adapter.
+  A model reaches the catalog through a release gate of its own, like an adapter. Components that
+  work on models (qvto, ocl, m2t) name them with the endpoint parameter `nsURI` (comma-separated).
+- **Model components** (Eclipse Fennec M2X): `qvto:<name>` transforms the body with QVT Operational,
+  `ocl:<name>` validates it against a Complete OCL document (headers `CamelOclValid`,
+  `CamelOclDiagnostics`), the language `ocl` evaluates OCL with `self` = body, `m2t:<name>` makes
+  text from it with a MOFM2T template. Transformation, rules and template are properties of the
+  flow (`source=property:<name>`, default: the property named like the endpoint) or resource URIs.
 - **Flow lifecycle**: per flow configuration the executor waits for the requirements, runs the
   routes once all are present, stops them when one goes and runs them again when it is back. A
   changed configuration replaces only that flow. Each flow has a `FlowStatus` service (`flow.id`,
@@ -49,19 +55,23 @@ Flow (XMI)  --resolver-->  feature.json (bundles + the flow as configuration)
 | `org.eclipse.fennec.camel.flow.executor` | Runs a flow given as factory configuration in its own Camel context |
 | `org.eclipse.fennec.camel.flow.container` | Flow runner image and the container demos |
 | `org.eclipse.fennec.camel.emf` | Camel data format `emf`: EObjects to XMI or EMF binary and back (Fennec EMF OSGi) |
+| `org.eclipse.fennec.camel.ocl`, `.qvto`, `.m2t` | Camel components (and language `ocl`) on the M2X engines: validation, transformation, text generation |
+| `org.eclipse.fennec.camel.demo` | Demo component `demo:person`: random addressbook persons for the example flows |
 | `org.eclipse.fennec.camel.platform` | Target platform: framework, execution environment, base (`base.bndrun`) |
-| `org.eclipse.fennec.camel.adapter.*` | Release gates: timer, log, kafka, pahomqtt5, ftp, minio, jackson, emf; addressbook (a model) |
+| `org.eclipse.fennec.camel.adapter.*` | Release gates: timer, log, kafka, pahomqtt5, ftp, minio, jackson, emf, ocl, qvto, m2t, demo; addressbook and contact (models) |
 | `org.eclipse.fennec.camel.catalog` | Catalog model (digital twin of the components of a release) |
 | `org.eclipse.fennec.camel.catalog.scanner` | Builds the catalog and its repository from the release gate |
 | `org.eclipse.fennec.camel.catalog.resolver` | Resolves a flow against the catalog, writes feature and report |
 | `org.eclipse.fennec.camel.workspace.library` | bnd library `fennecCamel`: the platform base for other workspaces |
 | `org.apache.kafka.clients`, `org.eclipse.paho.mqttv5.client`, `io.minio`, `com.squareup.okhttp3`, `org.jetbrains.kotlin` | Wraps of third-party libraries the adapters use |
 | `org.eclipse.fennec.demo.model` | Demo model (addressbook) |
+| `org.eclipse.fennec.demo.contact` | Demo model (contact card), with the sources of the example flow person-vcard in `examples/` |
 | `org.eclipse.fennec.kafka` | Kafka serializers for EObjects (plain Kafka clients; flows use the data format `emf`) |
 | `org.gecko.minio`, `org.gecko.minio.config`, `org.eclipse.fennec.minio.*` | MinIO client for OSGi and its example |
 
 The dependencies: `cnf/ext/central.mvn` (platform, tooling), `cnf/ext/adapters.mvn` (what the
-adapters bring).
+adapters bring), `cnf/ext/models.mvn` (the M2X engines), `cnf/ext/local.mvn` (bundles published
+nowhere, in `cnf/local`).
 
 ## Quick Start
 
@@ -76,6 +86,9 @@ adapters bring).
                                                   # against Redpanda (Podman)
 ./gradlew :org.eclipse.fennec.camel.flow.container:containerDemo -PdemoFlow=person-roundtrip
                                                   # addressbook persons over Kafka (EMF binary)
+./gradlew :org.eclipse.fennec.camel.flow.container:containerDemo -PdemoFlow=person-vcard
+                                                  # random persons over Kafka -> contact card (QVT-O)
+                                                  # -> rules (OCL) -> vCard (M2T) in the log
 ```
 
 The kafka gate and the demo start Redpanda in Podman (`fennec-redpanda-gate`, localhost:29092);
