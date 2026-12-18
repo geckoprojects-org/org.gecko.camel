@@ -16,7 +16,7 @@ package org.eclipse.fennec.camel.catalog.scanner;
 import java.util.Objects;
 
 /**
- * Maven coordinates as Karaf writes them: {@code mvn:groupId/artifactId/version[/type[/classifier]]}.
+ * Maven coordinates of an artifact of the catalog.
  */
 public record MavenCoordinates(String groupId, String artifactId, String version, String type, String classifier) {
 
@@ -29,22 +29,14 @@ public record MavenCoordinates(String groupId, String artifactId, String version
 	}
 
 	/**
-	 * Parses {@code mvn:g/a/v[/type[/classifier]]}; the {@code mvn:} prefix is optional.
+	 * Parses {@code groupId:artifactId:version[:classifier]}.
 	 */
-	public static MavenCoordinates parseMvnUrl(String url) {
-		String s = url.startsWith("mvn:") ? url.substring(4) : url;
-		String[] p = s.split("/");
+	public static MavenCoordinates parse(String gav) {
+		String[] p = gav.split(":");
 		if (p.length < 3) {
-			throw new IllegalArgumentException("Not a Maven URL: " + url);
+			throw new IllegalArgumentException("Not groupId:artifactId:version[:classifier]: " + gav);
 		}
-		return new MavenCoordinates(p[0], p[1], p[2], p.length > 3 ? p[3] : null, p.length > 4 ? p[4] : null);
-	}
-
-	/**
-	 * The same coordinates with another classifier.
-	 */
-	public MavenCoordinates withClassifier(String newClassifier) {
-		return new MavenCoordinates(groupId, artifactId, version, type, newClassifier);
+		return new MavenCoordinates(p[0], p[1], p[2], null, p.length > 3 ? p[3] : null);
 	}
 
 	/**

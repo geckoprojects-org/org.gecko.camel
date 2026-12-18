@@ -1,23 +1,103 @@
-// Runs the scanner outside OSGi on the build path, e.g.
-// ./gradlew :org.eclipse.fennec.camel.catalog.scanner:scan
+import aQute.bnd.build.Container
+import aQute.bnd.build.Run
+
+// The catalog is built from the release gate, not from Karaf features: the checked-in -runbundles of
+// org.eclipse.fennec.camel.platform/base.bndrun and of every org.eclipse.fennec.camel.adapter.*/
+// adapter.bndrun. The inventory task lets bnd (the workspace the build already loaded) turn them into
+// files; the scan task builds the catalog from that inventory outside OSGi.
+//
+//   ./gradlew :org.eclipse.fennec.camel.catalog.scanner:scan
+
+def platformDir = rootProject.layout.projectDirectory.dir("org.eclipse.fennec.camel.platform")
+def adapterDirs = rootProject.layout.projectDirectory.asFile.listFiles()
+	.findAll { it.isDirectory() && it.name.startsWith("org.eclipse.fennec.camel.adapter.") && new File(it, "adapter.bndrun").isFile() }
+	.sort { it.name }
+def bndruns = [platformDir.file("base.bndrun").asFile] + adapterDirs.collect { new File(it, "adapter.bndrun") }
+
+// workspace bundles (wraps) the bndruns refer to with version=snapshot must be built first
+def snapshotProjects = bndruns.collectMany { f ->
+	(f.text =~ /(?m)^\s*([\w.\-]+);version=snapshot/).collect { it[1] }
+}.unique().findAll { rootProject.findProject(":" + it) != null }
+
+def inventoryFile = layout.buildDirectory.file("catalog/inventory.tsv")
+def repository = layout.buildDirectory.dir("repository")
+def catalogFile = layout.buildDirectory.file("catalog/camel-4.18.4.catalog")
+
+def inventory = tasks.register("inventory") {
+	group = "fennec"
+	description = "Lists the bundles of the target platform and of every adapter (role, bsn, version, file, GAV)"
+	dependsOn snapshotProjects.collect { ":${it}:jar" }
+	inputs.files(bndruns)
+	outputs.file(inventoryFile)
+	doLast {
+		def ws = rootProject.bndWorkspace
+		def m2 = new File(System.getProperty("user.home"), ".m2/repository").canonicalFile
+		def groupId = rootProject.findProperty("maven_group_id")
+		def gav = { Container c ->
+			File f = c.file.canonicalFile
+			if (f.path.startsWith(m2.path + File.separator)) {
+				def parts = m2.toPath().relativize(f.toPath()).collect { it.toString() }
+				def version = parts[-2]
+				def artifactId = parts[-3]
+				def group = parts[0..-4].join(".")
+				def base = artifactId + "-" + version
+				def rest = f.name.substring(base.length(), f.name.lastIndexOf('.'))
+				return group + ":" + artifactId + ":" + version + (rest.startsWith("-") ? ":" + rest.substring(1) : "")
+			}
+			// a bundle of this workspace (a wrap): ${maven_group_id}:<bsn>:<major.minor.micro>-SNAPSHOT
+			def v = c.version.tokenize(".")
+			return groupId + ":" + c.bundleSymbolicName + ":" + v.take(3).join(".") + "-SNAPSHOT"
+		}
+		def lines = []
+		// roots: the bundles a bndrun requires by identity in its main -runrequires (the adapter's
+		// component bundle and the optional dependencies shipped deliberately)
+		def add = { String role, Collection<Container> containers, Set<String> roots ->
+			containers.each { Container c ->
+				if (c.error) {
+					throw new GradleException("${role}: ${c.error}")
+				}
+				def root = roots.contains(c.bundleSymbolicName) ? "root" : ""
+				lines << [role, c.bundleSymbolicName, c.version, c.file.canonicalPath, gav(c), root].join("\t")
+			}
+		}
+		bndruns.each { File f ->
+			Run run = Run.createRun(ws, f)
+			try {
+				def roots = ((run.getProperty("-runrequires") ?: "") =~ /id=['"]?([\w.\-]+)/).collect { it[1] } as Set
+				if (f.parentFile.name == "org.eclipse.fennec.camel.platform") {
+					add("framework", run.runFw, [] as Set)
+					add("base", run.runbundles, [] as Set)
+				} else {
+					add("adapter:" + f.parentFile.name.substring("org.eclipse.fennec.camel.adapter.".length()), run.runbundles, roots)
+				}
+				if (!run.ok) {
+					throw new GradleException("${f}: ${run.errors}")
+				}
+			} finally {
+				run.close()
+			}
+		}
+		def out = inventoryFile.get().asFile
+		out.parentFile.mkdirs()
+		out.text = lines.join("\n") + "\n"
+		logger.lifecycle("Inventory: ${lines.size()} entries from ${bndruns.size()} bndruns -> ${out}")
+	}
+}
+
 tasks.register("scan", JavaExec) {
 	group = "fennec"
-	description = "Scans the Camel features of the prototype into a catalog XMI"
-	dependsOn "jar"
+	description = "Builds the release catalog (XMI) and its repository from the platform and the adapters"
+	dependsOn "jar", inventory
 	classpath = sourceSets.main.output + sourceSets.main.compileClasspath
 	mainClass = "org.eclipse.fennec.camel.catalog.scanner.CatalogScanner"
-	def ws = rootProject.layout.projectDirectory
-	args = providers.gradleProperty("scanArgs").map { it.split(" ").toList() }.getOrElse([
-		"--features", ws.file("org.eclipse.fennec.camel.catalog.scanner/features/apache-camel-4.18.4-features.xml").asFile.path,
-		"--repo", layout.buildDirectory.dir("repository").get().asFile.path,
-		"--name", "camel-4.18.4-prototype",
-		"--base", "camel-core",
-		"--feature", "camel-kafka",
-		"--feature", "camel-paho-mqtt5",
-		"--feature", "camel-ftp",
-		"--feature", "camel-minio",
-		"--feature", "camel-jackson",
-		"--exclude", "spifly",
-		"--out", layout.buildDirectory.file("catalog/camel-4.18.4-prototype.catalog").get().asFile.path
-	])
+	args = [
+		"--inventory", inventoryFile.get().asFile.path,
+		"--repo", repository.get().asFile.path,
+		"--name", "camel-4.18.4",
+		"--camel-version", "4.18.4",
+		"--ee", "JavaSE-21",
+		"--platform", "linux-x86_64:osname=Linux,processor=x86-64",
+		"--platform", "linux-aarch64:osname=Linux,processor=aarch64",
+		"--out", catalogFile.get().asFile.path
+	]
 }

@@ -1,0 +1,22 @@
+Bundle-Name: Fennec Camel Adapter paho-mqtt5
+Bundle-Description: Release gate of the paho-mqtt5 adapter: adapter.bndrun is its definition (base + adapter requirements, resolved -runbundles checked in), the OSGi test in this bundle proves it works. Camel paho-mqtt5 component; the paho client wrapped by org.eclipse.paho.mqttv5.client.
+
+Test-Cases: ${classes;HIERARCHY_INDIRECTLY_ANNOTATED;org.junit.platform.commons.annotation.Testable;CONCRETE}
+
+-library: enableOSGi-Test
+
+-buildpath: \
+	org.osgi.framework;version=latest,\
+	camel-api;version=latest,\
+	camel-core-osgi;version=latest,\
+	camel-core-engine;version=latest,\
+	camel-base-engine;version=latest,\
+	camel-base;version=latest,\
+	camel-core-model;version=latest,\
+	camel-support;version=latest,\
+	org.eclipse.paho.mqttv5.client;version=snapshot
+
+Private-Package: org.eclipse.fennec.camel.adapter.pahomqtt5
+
+# test bundle of the release gate: nothing to publish
+-releaserepo:

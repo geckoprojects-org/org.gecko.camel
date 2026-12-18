@@ -1,0 +1,53 @@
+# The target platform of the Camel catalog: what every flow gets. Adapters include this file and add
+# their own requirements in -runrequires.adapter; tests add -runrequires.test.
+#
+# Camel core without its component bundles: timer, log, bean, file ... are adapters in the catalog
+# and are resolved only when a flow uses them. The languages of camel-core-languages (simple,
+# constant, header ...) are part of the base. Camel finds its components through the camel-core-osgi
+# extender (org.apache.camel.karaf.core.Activator), not through ServiceLoader. Third-party libraries
+# that use java.util.ServiceLoader (slf4j, kafka-clients, paho) are mediated by nslm, a framework
+# extension that needs no mediator metadata; SPI Fly is not used.
+
+-runfw: org.apache.felix.framework;version='[7.0.5,7.0.5]'
+-runee: JavaSE-21
+
+-runrequires.base: \
+	bnd.identity;id=camel-core-osgi,\
+	bnd.identity;id=camel-core-engine,\
+	bnd.identity;id=camel-core-languages,\
+	bnd.identity;id=org.apache.felix.scr,\
+	bnd.identity;id=org.apache.felix.configadmin,\
+	bnd.identity;id=slf4j.simple,\
+	bnd.identity;id=org.example.spi.weaver.java21
+
+-runblacklist.base: \
+	bnd.identity;id=org.apache.aries.spifly.dynamic.framework.extension,\
+	bnd.identity;id=org.apache.aries.spifly.dynamic.bundle
+
+-runproperties.base: \
+	org.slf4j.simpleLogger.defaultLogLevel=info
+-runbundles: \
+	camel-api;version='[4.18.4,4.18.5)',\
+	camel-base;version='[4.18.4,4.18.5)',\
+	camel-base-engine;version='[4.18.4,4.18.5)',\
+	camel-core-engine;version='[4.18.4,4.18.5)',\
+	camel-core-languages;version='[4.18.4,4.18.5)',\
+	camel-core-model;version='[4.18.4,4.18.5)',\
+	camel-core-osgi;version='[4.18.4,4.18.5)',\
+	camel-core-processor;version='[4.18.4,4.18.5)',\
+	camel-core-reifier;version='[4.18.4,4.18.5)',\
+	camel-management-api;version='[4.18.4,4.18.5)',\
+	camel-support;version='[4.18.4,4.18.5)',\
+	camel-util;version='[4.18.4,4.18.5)',\
+	camel-util-json;version='[4.18.4,4.18.5)',\
+	camel-xml-jaxp;version='[4.18.4,4.18.5)',\
+	jakarta.activation-api;version='[2.1.3,2.1.4)',\
+	jakarta.xml.bind-api;version='[4.0.2,4.0.3)',\
+	org.apache.felix.configadmin;version='[1.9.26,1.9.27)',\
+	org.apache.felix.scr;version='[2.2.12,2.2.13)',\
+	org.example.spi.weaver.java21;version='[1.0.0,1.0.1)',\
+	org.osgi.service.component;version='[1.5.1,1.5.2)',\
+	org.osgi.util.function;version='[1.2.0,1.2.1)',\
+	org.osgi.util.promise;version='[1.3.0,1.3.1)',\
+	slf4j.api;version='[2.0.17,2.0.18)',\
+	slf4j.simple;version='[2.0.17,2.0.18)'

@@ -1,0 +1,21 @@
+Bundle-Name: Fennec Camel Adapter minio
+Bundle-Description: Release gate of the minio adapter: adapter.bndrun is its definition (base + adapter requirements, resolved -runbundles checked in), the OSGi test in this bundle proves it works. Camel minio component; minio, OkHttp and Kotlin wrapped (io.minio, com.squareup.okhttp3, org.jetbrains.kotlin). Not used by the prototype flows: negative test.
+
+Test-Cases: ${classes;HIERARCHY_INDIRECTLY_ANNOTATED;org.junit.platform.commons.annotation.Testable;CONCRETE}
+
+-library: enableOSGi-Test
+
+-buildpath: \
+	org.osgi.framework;version=latest,\
+	camel-api;version=latest,\
+	camel-core-osgi;version=latest,\
+	camel-core-engine;version=latest,\
+	camel-base-engine;version=latest,\
+	camel-base;version=latest,\
+	camel-core-model;version=latest,\
+	camel-support;version=latest
+
+Private-Package: org.eclipse.fennec.camel.adapter.minio
+
+# test bundle of the release gate: nothing to publish
+-releaserepo:

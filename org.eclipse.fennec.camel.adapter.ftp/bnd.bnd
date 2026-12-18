@@ -1,0 +1,21 @@
+Bundle-Name: Fennec Camel Adapter ftp
+Bundle-Description: Release gate of the ftp adapter: adapter.bndrun is its definition (base + adapter requirements, resolved -runbundles checked in), the OSGi test in this bundle proves it works. Camel ftp, ftps and sftp components (jsch, commons-net). Not used by the prototype flows: negative test.
+
+Test-Cases: ${classes;HIERARCHY_INDIRECTLY_ANNOTATED;org.junit.platform.commons.annotation.Testable;CONCRETE}
+
+-library: enableOSGi-Test
+
+-buildpath: \
+	org.osgi.framework;version=latest,\
+	camel-api;version=latest,\
+	camel-core-osgi;version=latest,\
+	camel-core-engine;version=latest,\
+	camel-base-engine;version=latest,\
+	camel-base;version=latest,\
+	camel-core-model;version=latest,\
+	camel-support;version=latest
+
+Private-Package: org.eclipse.fennec.camel.adapter.ftp
+
+# test bundle of the release gate: nothing to publish
+-releaserepo:

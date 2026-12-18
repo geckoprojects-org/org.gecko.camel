@@ -13,7 +13,6 @@
  */
 package org.eclipse.fennec.camel.catalog.scanner;
 
-import java.io.InputStream;
 import java.io.PrintStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -39,53 +38,67 @@ import org.eclipse.fennec.camel.catalog.Catalog;
 import org.eclipse.fennec.camel.catalog.CatalogFactory;
 import org.eclipse.fennec.camel.catalog.ComponentKind;
 import org.eclipse.fennec.camel.catalog.ComponentTwin;
-import org.eclipse.fennec.camel.catalog.Entry;
 import org.eclipse.fennec.camel.catalog.Repository;
 import org.eclipse.fennec.camel.catalog.TargetPlatform;
 import org.eclipse.fennec.camel.catalog.WrapInstruction;
-import org.eclipse.fennec.camel.catalog.scanner.KarafFeatures.BundleRef;
+import org.eclipse.fennec.camel.catalog.scanner.Inventory.Entry;
 import org.osgi.framework.namespace.BundleNamespace;
 import org.osgi.framework.namespace.HostNamespace;
 
 import aQute.bnd.build.model.EE;
+import aQute.bnd.osgi.OSInformation;
+import aQute.bnd.osgi.Processor;
 import aQute.bnd.osgi.resource.ResourceBuilder;
 
 /**
- * Builds a catalog: expands Karaf features into their bundles, fetches them into a local repository,
- * wraps plain jars with bnd, maps every manifest onto capabilities and requirements, reads the Camel
- * metadata into component twins and describes the target platform (framework, execution environment
- * and the base feature that every flow gets anyway).
+ * Builds the release catalog from the release gate: the resolved bndruns of the target platform and
+ * of every adapter (see the inventory task of this project). Every bundle goes into the catalog
+ * repository with Maven layout; its manifest becomes capabilities and requirements, its Camel metadata
+ * component twins. The companions of a component bundle are the bundles of its adapter that the base
+ * does not have: the closure that resolve.adapter proved.
  */
 public class CatalogScanner {
 
 	public static final String GENERATOR = "org.eclipse.fennec.camel.catalog.scanner";
-	private static final String WRAPPED_CLASSIFIER = "wrapped";
+
+	/**
+	 * A target platform: name and its native environment (osname, processor).
+	 */
+	public record PlatformSpec(String name, String osname, String processor) {
+
+		/**
+		 * Parses {@code name:osname=Linux,processor=aarch64}.
+		 */
+		public static PlatformSpec parse(String spec) {
+			int colon = spec.indexOf(':');
+			String name = spec.substring(0, colon);
+			Map<String, String> attrs = new HashMap<>();
+			for (String kv : spec.substring(colon + 1).split(",")) {
+				String[] p = kv.split("=", 2);
+				attrs.put(p[0].trim(), p[1].trim());
+			}
+			return new PlatformSpec(name, attrs.get("osname"), attrs.get("processor"));
+		}
+	}
 
 	/**
 	 * What to scan.
 	 *
 	 * @param name catalog name
-	 * @param camelVersion Camel version of the features file
-	 * @param features the Karaf features file
-	 * @param baseFeatures features of the target platform's base (their component bundles stay
-	 *            components and are resolved on demand only)
-	 * @param componentFeatures features whose bundles become catalog entries
-	 * @param excludedFeatures features left out with everything only they bring in (e.g. spifly)
-	 * @param extraBundles further bundles, as Maven URLs
-	 * @param framework the OSGi framework, as Maven URL
+	 * @param camelVersion Camel version of the catalog
+	 * @param inventory the bundles of the release gate
 	 * @param executionEnvironment e.g. JavaSE-21
-	 * @param repository the local repository with Maven layout
+	 * @param platforms the target platforms
+	 * @param repository the catalog repository with Maven layout
 	 * @param output the catalog XMI file
 	 */
-	public record Config(String name, String camelVersion, Path features, List<String> baseFeatures,
-			List<String> componentFeatures, Set<String> excludedFeatures, List<String> extraBundles,
-			String framework, String executionEnvironment, LocalRepository repository, Path output) {
+	public record Config(String name, String camelVersion, Inventory inventory, String executionEnvironment,
+			List<PlatformSpec> platforms, LocalRepository repository, Path output) {
 	}
 
 	private final CatalogFactory factory = CatalogFactory.eINSTANCE;
 	private final ManifestTwin manifestTwin = new ManifestTwin();
 	private final CamelMetadata camelMetadata = new CamelMetadata();
-	private final Wrapper wrapper = new Wrapper();
 	private final PrintStream log;
 
 	public CatalogScanner(PrintStream log) {
@@ -93,89 +106,48 @@ public class CatalogScanner {
 	}
 
 	public Catalog scan(Config config) throws Exception {
-		KarafFeatures features;
-		try (InputStream in = Files.newInputStream(config.features())) {
-			features = KarafFeatures.parse(in);
-		}
+		Inventory inventory = config.inventory();
 		Catalog catalog = factory.createCatalog();
 		catalog.setName(config.name());
 		catalog.setCamelVersion(config.camelVersion());
 		catalog.setGeneratedAt(new Date());
 		catalog.setGenerator(GENERATOR);
 		Repository repo = factory.createRepository();
-		repo.setId("local");
+		repo.setId("catalog");
 		repo.setUrl(config.repository().root().toUri().toString());
 		catalog.getRepositories().add(repo);
 
-		Set<String> missing = new LinkedHashSet<>();
-		List<BundleRef> base = features.expand(config.baseFeatures(), config.excludedFeatures(), missing);
-		List<BundleRef> all = new ArrayList<>(base);
-		Set<String> seen = new LinkedHashSet<>();
-		base.forEach(b -> seen.add(b.coordinates().toString()));
-		for (BundleRef b : features.expand(config.componentFeatures(), config.excludedFeatures(), missing)) {
-			if (seen.add(b.coordinates().toString())) {
-				all.add(b);
-			}
-		}
-		for (String url : config.extraBundles()) {
-			BundleRef b = KarafFeatures.parseBundle(url);
-			if (seen.add(b.coordinates().toString())) {
-				all.add(b);
-			}
-		}
-		if (!missing.isEmpty()) {
-			log.println("Features not defined in " + config.features().getFileName() + " (left out): " + missing);
-		}
-
-		Set<String> baseKeys = new LinkedHashSet<>();
-		base.forEach(b -> baseKeys.add(b.coordinates().toString()));
+		Set<String> platformKeys = new LinkedHashSet<>(inventory.coordinates(Inventory.FRAMEWORK));
+		platformKeys.addAll(inventory.coordinates(Inventory.BASE));
 		Map<String, Artifact> artifacts = new LinkedHashMap<>();
-		Map<Artifact, List<ComponentTwin>> twinsByArtifact = new HashMap<>();
-		for (BundleRef ref : all) {
-			Artifact a = artifact(ref, repo, config.repository());
-			artifacts.put(ref.coordinates().toString(), a);
+		Map<Artifact, List<ComponentTwin>> twins = new HashMap<>();
+		for (Entry e : inventory.artifacts().values()) {
+			Artifact a = artifact(e, repo, config.repository(), platformKeys.contains(e.coordinates().toString()));
+			artifacts.put(e.coordinates().toString(), a);
 			catalog.getArtifacts().add(a);
-			List<ComponentTwin> twins = camelMetadata.read(config.repository().root().resolve(a.getLocation()), a);
-			twinsByArtifact.put(a, twins);
-			catalog.getComponents().addAll(twins);
+			List<ComponentTwin> t = camelMetadata.read(config.repository().path(e.coordinates()), a);
+			twins.put(a, t);
+			catalog.getComponents().addAll(t);
 		}
 
-		addCompanions(features, config, baseKeys, artifacts, twinsByArtifact);
-
-		TargetPlatform platform = platform(config, repo, catalog);
-		for (String key : baseKeys) {
-			Artifact a = artifacts.get(key);
-			// component bundles of the base stay catalog components: resolved only when a flow needs them
-			boolean component = twinsByArtifact.get(a).stream().anyMatch(t -> t.getKind() == ComponentKind.COMPONENT);
-			if (!component) {
-				platform.getBaseFeature().add(a);
-				if (a.getOrigin() == ArtifactOrigin.BUNDLE) {
-					a.setOrigin(ArtifactOrigin.PLATFORM);
-				}
-			}
-		}
-		catalog.getPlatforms().add(platform);
-		return catalog;
-	}
-
-	/**
-	 * Records the Karaf feature membership: the artifacts of a component feature (without the base)
-	 * become companions of the artifacts in it that carry twins. Wrapped jars import everything
-	 * optionally, so only the feature says that kafka-clients needs zstd, snappy and lz4.
-	 */
-	private void addCompanions(KarafFeatures features, Config config, Set<String> baseKeys,
-			Map<String, Artifact> artifacts, Map<Artifact, List<ComponentTwin>> twinsByArtifact) {
-		for (String feature : config.componentFeatures()) {
-			List<Artifact> members = features.expand(feature, config.excludedFeatures(), new LinkedHashSet<>())
-					.stream()
-					.map(b -> b.coordinates().toString())
-					.filter(k -> !baseKeys.contains(k))
+		// companions: what resolve.adapter proved the component bundle needs beyond the base
+		for (Map.Entry<String, List<Entry>> adapter : inventory.adapters().entrySet()) {
+			List<Artifact> members = adapter.getValue().stream()
+					.map(e -> e.coordinates().toString())
+					.filter(k -> !platformKeys.contains(k))
 					.map(artifacts::get)
 					.toList();
-			for (Artifact owner : members) {
-				if (twinsByArtifact.getOrDefault(owner, List.of()).isEmpty()) {
-					continue;
-				}
+			// owners: the bundles the adapter requires by identity that carry Camel components; a
+			// component bundle pulled in as a dependency (camel-file for ftp) is no owner
+			List<Artifact> owners = adapter.getValue().stream()
+					.filter(Entry::root)
+					.map(e -> artifacts.get(e.coordinates().toString()))
+					.filter(a -> !twins.get(a).isEmpty())
+					.toList();
+			if (owners.isEmpty()) {
+				log.println("WARNING: adapter " + adapter.getKey() + " brings no Camel component beyond the base");
+			}
+			for (Artifact owner : owners) {
 				for (Artifact companion : members) {
 					if (companion != owner && !owner.getCompanions().contains(companion)) {
 						owner.getCompanions().add(companion);
@@ -183,56 +155,63 @@ public class CatalogScanner {
 				}
 			}
 		}
+
+		Entry framework = inventory.role(Inventory.FRAMEWORK).get(0);
+		for (PlatformSpec spec : config.platforms()) {
+			TargetPlatform platform = platform(spec, config, artifacts.get(framework.coordinates().toString()),
+					config.repository().path(framework.coordinates()));
+			for (String key : inventory.coordinates(Inventory.BASE)) {
+				platform.getBaseFeature().add(artifacts.get(key));
+			}
+			catalog.getPlatforms().add(platform);
+		}
+		return catalog;
 	}
 
-	private Artifact artifact(BundleRef ref, Repository repo, LocalRepository local) throws Exception {
-		MavenCoordinates source = ref.coordinates();
-		Path sourceFile = local.fetch(source);
+	private Artifact artifact(Entry e, Repository repo, LocalRepository local, boolean platform) throws Exception {
+		MavenCoordinates c = e.coordinates();
+		Path file = local.install(e.file(), c);
 		Artifact a = factory.createArtifact();
+		a.setGroupId(c.groupId());
+		a.setArtifactId(c.artifactId());
+		a.setVersion(c.version());
+		a.setClassifier(c.classifier());
+		a.setType(c.type());
+		a.setLocation(c.repositoryPath());
 		a.setRepository(repo);
 		a.setDigestAlgorithm("SHA-256");
-		MavenCoordinates coordinates = source;
-		Path file = sourceFile;
-		if (ref.isWrap()) {
-			coordinates = source.withClassifier(WRAPPED_CLASSIFIER);
-			file = local.path(coordinates);
-			wrapper.wrap(sourceFile, file, ref.wrapInstructions());
-			WrapInstruction wrap = factory.createWrapInstruction();
-			wrap.setSource(source.toString());
-			wrap.setOriginalDigest(LocalRepository.sha256(sourceFile));
-			Wrapper.bndInstructions(ref.wrapInstructions()).forEach((k, v) -> {
-				Entry e = factory.createEntry();
-				e.setKey(k);
-				e.setValue(v);
-				wrap.getInstructions().add(e);
-			});
-			a.setWrap(wrap);
+		a.setDigest(LocalRepository.sha256(file));
+		if (platform) {
+			a.setOrigin(ArtifactOrigin.PLATFORM);
+		} else if (isWorkspaceBundle(e)) {
+			// a wrap built in this workspace: the bnd project of the same name holds the instructions
 			a.setOrigin(ArtifactOrigin.WRAPPED);
+			WrapInstruction wrap = factory.createWrapInstruction();
+			wrap.setSource("bnd project " + e.bsn());
+			a.setWrap(wrap);
 		} else {
 			a.setOrigin(ArtifactOrigin.BUNDLE);
 		}
-		a.setGroupId(coordinates.groupId());
-		a.setArtifactId(coordinates.artifactId());
-		a.setVersion(coordinates.version());
-		a.setClassifier(coordinates.classifier());
-		a.setType(coordinates.type());
-		a.setLocation(coordinates.repositoryPath());
-		a.setDigest(LocalRepository.sha256(file));
 		if (!manifestTwin.fill(a, file)) {
-			log.println("WARNING: " + coordinates + " is no bundle");
+			log.println("WARNING: " + c + " is no bundle");
 		}
 		return a;
 	}
 
+	private static boolean isWorkspaceBundle(Entry e) {
+		return !e.file().toString().contains("/.m2/repository/");
+	}
+
 	/**
-	 * The target platform: the framework's capabilities (with the {@code system.bundle} alias) and the
-	 * packages and {@code osgi.ee} of the execution environment, as bnd computes them for -runee.
+	 * A target platform: the framework's capabilities (with the {@code system.bundle} alias), the
+	 * packages and {@code osgi.ee} of the execution environment, as bnd computes them for -runee, and
+	 * the {@code osgi.native} capability of the target, with bnd's processor aliases.
 	 */
-	private TargetPlatform platform(Config config, Repository repo, Catalog catalog) throws Exception {
+	private TargetPlatform platform(PlatformSpec spec, Config config, Artifact framework, Path frameworkFile)
+			throws Exception {
 		TargetPlatform platform = factory.createTargetPlatform();
-		MavenCoordinates fw = MavenCoordinates.parseMvnUrl(config.framework());
-		platform.setName(fw.artifactId() + "-" + fw.version() + "_" + config.executionEnvironment());
-		platform.setFramework(fw.toString());
+		platform.setName(spec.name());
+		platform.setFramework(framework.getGroupId() + ":" + framework.getArtifactId() + ":" + framework.getVersion());
 		platform.setExecutionEnvironment(config.executionEnvironment());
 
 		EE ee = EE.parse(config.executionEnvironment());
@@ -241,8 +220,7 @@ public class CatalogScanner {
 		}
 		manifestTwin.copyCapabilities(ee.getResource(), platform.getSystemCapabilities());
 
-		Path fwFile = config.repository().fetch(fw);
-		var fwResource = ResourceBuilder.parse(fwFile.toFile(), fwFile.toUri());
+		var fwResource = ResourceBuilder.parse(frameworkFile.toFile(), frameworkFile.toUri());
 		List<Capability> fwCaps = new ArrayList<>();
 		manifestTwin.copyCapabilities(fwResource, fwCaps);
 		for (Capability c : fwCaps) {
@@ -253,18 +231,14 @@ public class CatalogScanner {
 		}
 		platform.getSystemCapabilities().addAll(fwCaps);
 
-		Artifact fwArtifact = factory.createArtifact();
-		fwArtifact.setGroupId(fw.groupId());
-		fwArtifact.setArtifactId(fw.artifactId());
-		fwArtifact.setVersion(fw.version());
-		fwArtifact.setType(fw.type());
-		fwArtifact.setLocation(fw.repositoryPath());
-		fwArtifact.setRepository(repo);
-		fwArtifact.setDigestAlgorithm("SHA-256");
-		fwArtifact.setDigest(LocalRepository.sha256(fwFile));
-		fwArtifact.setOrigin(ArtifactOrigin.PLATFORM);
-		manifestTwin.fill(fwArtifact, fwResource);
-		catalog.getArtifacts().add(fwArtifact);
+		try (Processor reporter = new Processor()) {
+			var nativeCap = OSInformation.getNativeCapability(reporter, "native_capability",
+					"osname=" + spec.osname(), "osversion=0.0.0", "processor=" + spec.processor());
+			Capability c = factory.createCapability();
+			c.setNamespace(nativeCap.getNamespace());
+			nativeCap.getAttributes().forEach((k, v) -> c.getAttributes().add(manifestTwin.attribute(k, v)));
+			platform.getSystemCapabilities().add(c);
+		}
 		return platform;
 	}
 
@@ -294,9 +268,8 @@ public class CatalogScanner {
 	}
 
 	/**
-	 * Arguments: {@code --features <file> --repo <dir> [--remote <url>] [--name <name>]
-	 * [--camel-version <v>] [--base <feature>]... [--feature <feature>]... [--exclude <feature>]...
-	 * [--bundle <mvn-url>]... [--framework <mvn-url>] [--ee <ee>] --out <file>}
+	 * Arguments: {@code --inventory <file> --repo <dir> --out <file> [--name <name>]
+	 * [--camel-version <v>] [--ee <ee>] [--platform <name:osname=..,processor=..>]...}
 	 */
 	public static void main(String[] args) throws Exception {
 		Map<String, List<String>> opts = new HashMap<>();
@@ -306,15 +279,11 @@ public class CatalogScanner {
 		Config config = new Config(
 				one(opts, "--name", "camel"),
 				one(opts, "--camel-version", "4.18.4"),
-				Path.of(one(opts, "--features", null)),
-				opts.getOrDefault("--base", List.of("camel-core")),
-				opts.getOrDefault("--feature", List.of()),
-				new LinkedHashSet<>(opts.getOrDefault("--exclude", List.of("spifly"))),
-				opts.getOrDefault("--bundle", List.of()),
-				one(opts, "--framework", "mvn:org.apache.felix/org.apache.felix.framework/7.0.5"),
+				Inventory.read(Path.of(one(opts, "--inventory", null))),
 				one(opts, "--ee", "JavaSE-21"),
-				new LocalRepository(Path.of(one(opts, "--repo", null)),
-						one(opts, "--remote", LocalRepository.MAVEN_CENTRAL)),
+				opts.getOrDefault("--platform", List.of("linux-x86_64:osname=Linux,processor=x86-64")).stream()
+						.map(PlatformSpec::parse).toList(),
+				new LocalRepository(Path.of(one(opts, "--repo", null))),
 				Path.of(one(opts, "--out", null)));
 		long start = System.currentTimeMillis();
 		Catalog catalog = new CatalogScanner(System.out).scan(config);
@@ -323,10 +292,16 @@ public class CatalogScanner {
 		catalog.getArtifacts().forEach(a -> origins.merge(a.getOrigin(), 1, Integer::sum));
 		Map<ComponentKind, Integer> kinds = new LinkedHashMap<>();
 		catalog.getComponents().forEach(c -> kinds.merge(c.getKind(), 1, Integer::sum));
-		System.out.printf("Catalog %s: %d artifacts %s, %d twins %s, base feature %d artifacts, %d ms -> %s%n",
+		System.out.printf("Catalog %s: %d artifacts %s, %d twins %s, %d platforms, base feature %d artifacts, %d ms -> %s%n",
 				catalog.getName(), catalog.getArtifacts().size(), origins, catalog.getComponents().size(), kinds,
-				catalog.getPlatforms().get(0).getBaseFeature().size(), System.currentTimeMillis() - start,
-				config.output());
+				catalog.getPlatforms().size(), catalog.getPlatforms().get(0).getBaseFeature().size(),
+				System.currentTimeMillis() - start, config.output());
+		for (Artifact a : catalog.getArtifacts()) {
+			if (!a.getCompanions().isEmpty()) {
+				System.out.printf("  %s -> %s%n", a.getBsn(),
+						a.getCompanions().stream().map(Artifact::getBsn).toList());
+			}
+		}
 	}
 
 	private static String one(Map<String, List<String>> opts, String key, String defaultValue) {

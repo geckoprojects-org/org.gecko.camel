@@ -417,7 +417,7 @@ public interface Artifact extends EObject {
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * <!-- begin-model-doc -->
-	 * Bundles the Karaf feature of this artifact lists with it (without the base feature). Wrapped jars import everything optionally, so their real dependencies (e.g. the compression libraries of kafka-clients) are not visible as mandatory requirements; the resolver treats companions as mandatory requirements of this artifact. Set on artifacts that carry component twins.
+	 * Bundles the adapter of this component bundle brings beyond the base: the resolved -runbundles of its adapter.bndrun minus those of the target platform (the closure resolve.adapter proved, optional dependencies shipped deliberately included). The resolver treats them as mandatory requirements of this artifact. Set on the component bundles an adapter requires by identity.
 	 * <!-- end-model-doc -->
 	 * @return the value of the '<em>Companions</em>' reference list.
 	 * @see org.eclipse.fennec.camel.catalog.CatalogPackage#getArtifact_Companions()

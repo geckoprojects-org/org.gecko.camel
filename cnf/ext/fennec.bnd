@@ -35,6 +35,15 @@ javac.target: 21
 		poll.time=-1; \
 		name="Central"
 
+# The Camel adapters of the release catalog, curated per adapter (see the file).
+-plugin.6.Adapters: \
+	aQute.bnd.repository.maven.provider.MavenBndRepository; \
+		releaseUrl=https://repo.maven.apache.org/maven2/; \
+		index=${.}/adapters.mvn; \
+		readOnly=true; \
+		poll.time=-1; \
+		name="Adapters"
+
 # Project coordinates, imported from gradle.properties (single source).
 github-orga:    ${github_org}
 github-project: ${github_repository}
