@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -42,15 +43,18 @@ import org.eclipse.fennec.camel.catalog.resolver.CatalogResolver.Resolution;
 import org.eclipse.fennec.camel.catalog.resolver.CatalogResolver.Resolved;
 import org.eclipse.fennec.camel.catalog.scanner.Inventory;
 import org.eclipse.fennec.camel.catalog.scanner.LocalRepository;
+import org.eclipse.fennec.camel.flow.DataFormatRef;
 import org.eclipse.fennec.camel.flow.Endpoint;
 import org.eclipse.fennec.camel.flow.Expression;
 import org.eclipse.fennec.camel.flow.Flow;
 import org.eclipse.fennec.camel.flow.FlowFactory;
 import org.eclipse.fennec.camel.flow.Log;
+import org.eclipse.fennec.camel.flow.Marshal;
 import org.eclipse.fennec.camel.flow.Property;
 import org.eclipse.fennec.camel.flow.Route;
 import org.eclipse.fennec.camel.flow.SetBody;
 import org.eclipse.fennec.camel.flow.To;
+import org.eclipse.fennec.camel.flow.Unmarshal;
 import org.eclipse.fennec.camel.flow.io.FlowXmi;
 import org.eclipse.fennec.camel.flow.requirement.FunctionalRequirement;
 import org.junit.jupiter.api.BeforeAll;
@@ -225,6 +229,100 @@ class CatalogResolverTest {
 		return flow;
 	}
 
+	static final String ADDRESSBOOK = "http://example.de/person/1.0";
+
+	/**
+	 * Persons of the addressbook model over Kafka in EMF binary: the producer reads a person from XMI
+	 * text (its last name carries the timer counter), the consumer gets the generated Person back.
+	 */
+	static Flow personRoundTrip() {
+		FlowFactory f = FlowFactory.eINSTANCE;
+		Flow flow = f.createFlow();
+		flow.setId("person-roundtrip");
+		flow.setVersion("1.0.0");
+		flow.setName("Addressbook persons over Kafka");
+		Property brokers = f.createProperty();
+		brokers.setName("kafka.brokers");
+		brokers.setValue("localhost:29092");
+		flow.getProperties().add(brokers);
+
+		Route produce = f.createRoute();
+		produce.setId("produce");
+		Endpoint timer = endpoint("timer", "person");
+		timer.getParameters().add(parameter("period", "1000"));
+		timer.getParameters().add(parameter("includeMetadata", "true"));
+		produce.setFrom(timer);
+		SetBody body = f.createSetBody();
+		body.setExpression(expression("simple", "<ab:Person xmi:version=\"2.0\" xmlns:xmi=\"http://www.omg.org/XMI\""
+				+ " xmlns:ab=\"" + ADDRESSBOOK + "\" firstName=\"Emil\" lastName=\"Tester ${exchangeProperty.CamelTimerCounter}\"/>"));
+		produce.getSteps().add(body);
+		Unmarshal fromXmi = f.createUnmarshal();
+		fromXmi.setDataFormat(emf("xmi"));
+		produce.getSteps().add(fromXmi);
+		Marshal toBinary = f.createMarshal();
+		toBinary.setDataFormat(emf("binary"));
+		produce.getSteps().add(toBinary);
+		To to = f.createTo();
+		to.setEndpoint(endpoint("kafka", "fennec-persons"));
+		to.getEndpoint().getParameters().add(parameter("brokers", "{{kafka.brokers}}"));
+		to.getEndpoint().getParameters().add(parameter("valueSerializer", "org.apache.kafka.common.serialization.ByteArraySerializer"));
+		produce.getSteps().add(to);
+		flow.getRoutes().add(produce);
+
+		Route consume = f.createRoute();
+		consume.setId("consume");
+		Endpoint from = endpoint("kafka", "fennec-persons");
+		from.getParameters().add(parameter("brokers", "{{kafka.brokers}}"));
+		from.getParameters().add(parameter("groupId", "fennec-persons"));
+		from.getParameters().add(parameter("autoOffsetReset", "earliest"));
+		from.getParameters().add(parameter("valueDeserializer", "org.apache.kafka.common.serialization.ByteArrayDeserializer"));
+		consume.setFrom(from);
+		Unmarshal fromBinary = f.createUnmarshal();
+		fromBinary.setDataFormat(emf("binary"));
+		consume.getSteps().add(fromBinary);
+		Log log = f.createLog();
+		log.setMessage("received ${body}");
+		consume.getSteps().add(log);
+		flow.getRoutes().add(consume);
+		return flow;
+	}
+
+	private static DataFormatRef emf(String format) {
+		DataFormatRef ref = FlowFactory.eINSTANCE.createDataFormatRef();
+		ref.setName("emf");
+		ref.getProperties().add(parameter("format", format));
+		ref.getProperties().add(parameter(FunctionalRequirement.MODEL_PROPERTY, ADDRESSBOOK));
+		return ref;
+	}
+
+	@Test
+	void personRoundTrip_requiresDataFormatAndModel() throws Exception {
+		Flow flow = personRoundTrip();
+		assertEquals(List.of("camel.component/timer", "camel.language/simple", "camel.dataformat/emf",
+				FunctionalRequirement.MODEL + "/" + ADDRESSBOOK, "camel.component/kafka"),
+				FunctionalRequirement.of(flow).stream().map(q -> q.namespace() + "/" + q.name()).toList());
+		Resolution r = resolve(flow, "linux-x86_64");
+		assertTrue(r.isResolved(), r.failure());
+		assertEquals(Reason.FUNCTIONAL, reason(r, "org.eclipse.fennec.camel.emf"));
+		assertEquals(Reason.FUNCTIONAL, reason(r, "org.eclipse.fennec.demo.model"));
+		String json = FeatureWriter.feature(r, catalogDigest, FlowXmi.toXmi(flow));
+		assertTrue(json.contains("\"org.eclipse.fennec.camel.flow.executor~person-roundtrip\""), json);
+		Files.writeString(flowsDir.resolve("person-roundtrip.json"), json, StandardCharsets.UTF_8);
+		Files.writeString(flowsDir.resolve("person-roundtrip.txt"), FeatureWriter.report(r), StandardCharsets.UTF_8);
+	}
+
+	@Test
+	void modelWithoutProvider_isNotResolved() throws Exception {
+		Flow flow = personRoundTrip();
+		flow.getRoutes().get(1).getSteps().stream().filter(Unmarshal.class::isInstance).map(Unmarshal.class::cast)
+				.forEach(u -> u.getDataFormat().getProperties().stream()
+						.filter(p -> FunctionalRequirement.MODEL_PROPERTY.equals(p.getName()))
+						.forEach(p -> p.setValue("http://example.org/unknown")));
+		Resolution r = resolve(flow, "linux-x86_64");
+		assertFalse(r.isResolved());
+		assertTrue(r.failure().contains("http://example.org/unknown"), r.failure());
+	}
+
 	private static Property parameter(String name, String value) {
 		Property p = FlowFactory.eINSTANCE.createProperty();
 		p.setName(name);
@@ -336,14 +434,19 @@ class CatalogResolverTest {
 				.collect(Collectors.toCollection(TreeSet::new));
 		Set<Artifact> roots = adapters.get(adapter).stream().filter(Inventory.Entry::root)
 				.map(e -> artifact(e.coordinates().toString())).collect(Collectors.toSet());
-		List<FunctionalRequirement> requirements = catalog.getComponents().stream()
+		List<FunctionalRequirement> requirements = new ArrayList<>(catalog.getComponents().stream()
 				.filter(t -> roots.contains(t.getArtifact()))
 				.map(t -> switch (t.getKind()) {
 				case LANGUAGE -> FunctionalRequirement.language(t.getName(), "adapter " + adapter);
 				case DATAFORMAT -> FunctionalRequirement.dataFormat(t.getName(), "adapter " + adapter);
 				default -> FunctionalRequirement.component(t.getName(), "adapter " + adapter);
-				}).toList();
-		assertFalse(requirements.isEmpty(), "adapter " + adapter + " has no component twin");
+				}).toList());
+		// a model adapter: a flow requires the model by its namespace URI
+		roots.stream().flatMap(a -> a.getCapabilities().stream())
+				.filter(c -> FunctionalRequirement.MODEL.equals(c.getNamespace()))
+				.flatMap(c -> c.getAttributes().stream()).filter(at -> "uri".equals(at.getName()))
+				.forEach(at -> requirements.add(FunctionalRequirement.model(at.getValue(), "adapter " + adapter)));
+		assertFalse(requirements.isEmpty(), "adapter " + adapter + " has neither a component twin nor a model");
 		Resolution r = resolver.resolve(new Request(catalog, platform("linux-x86_64"), "adapter-" + adapter, "1.0.0", requirements)
 				.restrictedTo(a -> gate.contains(coordinates(a))));
 		write(r, "adapter-" + adapter);

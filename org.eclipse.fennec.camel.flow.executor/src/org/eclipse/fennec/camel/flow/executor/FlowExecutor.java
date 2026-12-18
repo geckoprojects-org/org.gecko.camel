@@ -16,7 +16,6 @@ package org.eclipse.fennec.camel.flow.executor;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 import org.apache.camel.CamelContext;
@@ -46,7 +45,8 @@ import org.slf4j.LoggerFactory;
 /**
  * Runs one flow per factory configuration. The flow arrives as XMI text (property {@code flow}), e.g.
  * from the configurations of the flow's feature. The executor waits until every component, language
- * and data format the flow uses is registered by camel-core-osgi (a resolver service per bundle),
+ * and data format the flow uses is registered (camel-core-osgi registers a resolver service per
+ * bundle), and every model it names is known to the EMF resource set factory,
  * then starts the routes in an OsgiDefaultCamelContext of its own. Waiting happens on a thread of the
  * flow, not in the activation.
  */
@@ -57,6 +57,9 @@ public class FlowExecutor {
 	public static final String PID = "org.eclipse.fennec.camel.flow.executor";
 
 	private static final Logger LOG = LoggerFactory.getLogger(FlowExecutor.class);
+
+	/** By name: the executor does not use the EMF OSGi API itself. */
+	private static final String RESOURCE_SET_FACTORY = "org.eclipse.fennec.emf.osgi.ResourceSetFactory";
 
 	@ObjectClassDefinition(name = "Fennec Camel flow", description = "A flow run by the executor")
 	public @interface Config {
@@ -144,12 +147,18 @@ public class FlowExecutor {
 	}
 
 	private Filter filter(FunctionalRequirement r) throws InvalidSyntaxException {
-		Map<String, Class<?>> types = Map.of(FunctionalRequirement.COMPONENT, ComponentResolver.class,
-				FunctionalRequirement.LANGUAGE, LanguageResolver.class, FunctionalRequirement.DATAFORMAT,
-				DataFormatResolver.class);
-		Map<String, String> keys = Map.of(FunctionalRequirement.COMPONENT, "component", FunctionalRequirement.LANGUAGE,
-				"language", FunctionalRequirement.DATAFORMAT, "dataformat");
-		return FrameworkUtil.createFilter("(&(" + Constants.OBJECTCLASS + "=" + types.get(r.namespace()).getName() + ")("
-				+ keys.get(r.namespace()) + "=" + r.name() + "))");
+		String filter = switch (r.namespace()) {
+		case FunctionalRequirement.COMPONENT -> service(ComponentResolver.class.getName(), "component", r.name());
+		case FunctionalRequirement.LANGUAGE -> service(LanguageResolver.class.getName(), "language", r.name());
+		case FunctionalRequirement.DATAFORMAT -> service(DataFormatResolver.class.getName(), "dataformat", r.name());
+		// a model: the resource set factory of Fennec EMF OSGi knows it (the emf data format uses it)
+		case FunctionalRequirement.MODEL -> service(RESOURCE_SET_FACTORY, "emf.nsURI", r.name());
+		default -> throw new IllegalArgumentException("Unknown requirement " + r);
+		};
+		return FrameworkUtil.createFilter(filter);
+	}
+
+	private static String service(String type, String key, String value) {
+		return "(&(" + Constants.OBJECTCLASS + "=" + type + ")(" + key + "=" + value + "))";
 	}
 }

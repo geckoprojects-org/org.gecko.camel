@@ -13,7 +13,9 @@
  */
 package org.eclipse.fennec.camel.flow.executor;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Locale;
 import java.util.Properties;
 import java.util.stream.Collectors;
@@ -25,7 +27,10 @@ import org.apache.camel.model.ChoiceDefinition;
 import org.apache.camel.model.FilterDefinition;
 import org.apache.camel.model.ProcessorDefinition;
 import org.apache.camel.model.RouteDefinition;
+import org.apache.camel.spi.DataFormat;
+import org.apache.camel.support.PropertyBindingSupport;
 import org.eclipse.fennec.camel.flow.Choice;
+import org.eclipse.fennec.camel.flow.DataFormatRef;
 import org.eclipse.fennec.camel.flow.Endpoint;
 import org.eclipse.fennec.camel.flow.Expression;
 import org.eclipse.fennec.camel.flow.Filter;
@@ -46,8 +51,8 @@ import org.eclipse.fennec.camel.flow.When;
  * OsgiDefaultCamelContext, tests to a DefaultCamelContext.
  * <p>
  * The properties of the flow are placeholders ({{name}}) in URIs and expressions. A data format is
- * referenced by name with its default settings (the properties of a DataFormatRef are not applied
- * yet).
+ * referenced by name; the properties of the reference are set on a data format of its own (property
+ * placeholders resolved), so two steps can use the same data format differently.
  */
 public class FlowRoutes extends RouteBuilder {
 
@@ -116,13 +121,27 @@ public class FlowRoutes extends RouteBuilder {
 		}
 	}
 
-	private static void steps(ProcessorDefinition<?> target, List<Step> steps) {
+	private DataFormat dataFormat(CamelContext context, DataFormatRef ref) {
+		DataFormat dataFormat = context.createDataFormat(ref.getName());
+		if (dataFormat == null) {
+			throw new IllegalArgumentException("No data format " + ref.getName());
+		}
+		Map<String, Object> properties = new LinkedHashMap<>();
+		for (Property p : ref.getProperties()) {
+			properties.put(p.getName(), p.getValue() == null ? null : context.resolvePropertyPlaceholders(p.getValue()));
+		}
+		PropertyBindingSupport.build().withCamelContext(context).withTarget(dataFormat).withProperties(properties)
+				.withMandatory(true).withRemoveParameters(false).bind();
+		return dataFormat;
+	}
+
+	private void steps(ProcessorDefinition<?> target, List<Step> steps) {
 		for (Step step : steps) {
 			step(target, step);
 		}
 	}
 
-	private static void step(ProcessorDefinition<?> target, Step step) {
+	private void step(ProcessorDefinition<?> target, Step step) {
 		if (step instanceof To to) {
 			target.to(uri(to.getEndpoint()));
 		} else if (step instanceof SetBody setBody) {
@@ -152,9 +171,19 @@ public class FlowRoutes extends RouteBuilder {
 			}
 			definition.end();
 		} else if (step instanceof Marshal marshal) {
-			target.marshal(marshal.getDataFormat().getName());
+			DataFormatRef ref = marshal.getDataFormat();
+			if (ref.getProperties().isEmpty()) {
+				target.marshal(ref.getName());
+			} else {
+				target.marshal(dataFormat(getContext(), ref));
+			}
 		} else if (step instanceof Unmarshal unmarshal) {
-			target.unmarshal(unmarshal.getDataFormat().getName());
+			DataFormatRef ref = unmarshal.getDataFormat();
+			if (ref.getProperties().isEmpty()) {
+				target.unmarshal(ref.getName());
+			} else {
+				target.unmarshal(dataFormat(getContext(), ref));
+			}
 		} else {
 			throw new IllegalArgumentException("Step not supported: " + step.eClass().getName());
 		}

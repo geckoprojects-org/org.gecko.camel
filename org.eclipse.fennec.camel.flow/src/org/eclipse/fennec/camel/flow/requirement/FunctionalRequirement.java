@@ -35,10 +35,12 @@ import org.eclipse.fennec.camel.flow.When;
 
 /**
  * A functional requirement of a flow: a component (by scheme), a language or a data format (by
- * name). The steps of Camel core (filter, choice, log, setBody ...) bring none: the base of the target
- * platform has them.
+ * name), or an EMF model (by namespace URI, from the property {@value #MODEL_PROPERTY} of a data
+ * format reference). The steps of Camel core (filter, choice, log, setBody ...) bring none: the base
+ * of the target platform has them.
  *
- * @param namespace camel.component, camel.language or camel.dataformat
+ * @param namespace camel.component, camel.language, camel.dataformat or the generated package
+ *            namespace of EMF models
  * @param name the scheme or name
  * @param usage where the flow uses it, e.g. route r1, from
  */
@@ -47,6 +49,10 @@ public record FunctionalRequirement(String namespace, String name, String usage)
 	public static final String COMPONENT = "camel.component";
 	public static final String LANGUAGE = "camel.language";
 	public static final String DATAFORMAT = "camel.dataformat";
+	/** The capability every generated EMF model bundle provides, with the attribute uri. */
+	public static final String MODEL = "org.eclipse.emf.ecore.generated_package";
+	/** The property of a data format reference that names the model it carries. */
+	public static final String MODEL_PROPERTY = "nsURI";
 
 	public static FunctionalRequirement component(String scheme, String usage) {
 		return new FunctionalRequirement(COMPONENT, scheme, usage);
@@ -60,11 +66,20 @@ public record FunctionalRequirement(String namespace, String name, String usage)
 		return new FunctionalRequirement(DATAFORMAT, name, usage);
 	}
 
+	public static FunctionalRequirement model(String nsURI, String usage) {
+		return new FunctionalRequirement(MODEL, nsURI, usage);
+	}
+
 	/**
 	 * The filter on the functional capability of a component twin.
 	 */
 	public String filter() {
-		return "(" + (COMPONENT.equals(namespace) ? "scheme" : "name") + "=" + name + ")";
+		String attribute = switch (namespace) {
+		case COMPONENT -> "scheme";
+		case MODEL -> "uri";
+		default -> "name";
+		};
+		return "(" + attribute + "=" + name + ")";
 	}
 
 	/**
@@ -121,6 +136,8 @@ public record FunctionalRequirement(String namespace, String name, String usage)
 	private static void dataFormat(DataFormatRef ref, String at, Map<String, FunctionalRequirement> result) {
 		if (ref != null && ref.getName() != null) {
 			add(dataFormat(ref.getName(), at), result);
+			ref.getProperties().stream().filter(p -> MODEL_PROPERTY.equals(p.getName()) && p.getValue() != null)
+					.forEach(p -> add(model(p.getValue(), at), result));
 		}
 	}
 

@@ -26,17 +26,20 @@ import org.apache.camel.ProducerTemplate;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.impl.DefaultCamelContext;
 import org.eclipse.fennec.camel.flow.Choice;
+import org.eclipse.fennec.camel.flow.DataFormatRef;
 import org.eclipse.fennec.camel.flow.Endpoint;
 import org.eclipse.fennec.camel.flow.Expression;
 import org.eclipse.fennec.camel.flow.Filter;
 import org.eclipse.fennec.camel.flow.Flow;
 import org.eclipse.fennec.camel.flow.FlowFactory;
 import org.eclipse.fennec.camel.flow.Log;
+import org.eclipse.fennec.camel.flow.Marshal;
 import org.eclipse.fennec.camel.flow.Property;
 import org.eclipse.fennec.camel.flow.Route;
 import org.eclipse.fennec.camel.flow.SetBody;
 import org.eclipse.fennec.camel.flow.SetHeader;
 import org.eclipse.fennec.camel.flow.To;
+import org.eclipse.fennec.camel.flow.Unmarshal;
 import org.eclipse.fennec.camel.flow.When;
 import org.eclipse.fennec.camel.flow.io.FlowXmi;
 import org.junit.jupiter.api.Test;
@@ -183,5 +186,54 @@ class FlowRoutesTest {
 			}
 		}
 		assertEquals(List.of("sorted fruit apple", "sorted other leek"), received);
+	}
+
+	private static DataFormatRef dataFormat(String name, Property... properties) {
+		DataFormatRef ref = F.createDataFormatRef();
+		ref.setName(name);
+		ref.getProperties().addAll(List.of(properties));
+		return ref;
+	}
+
+	/**
+	 * The properties of a data format reference reach the data format, with placeholders resolved,
+	 * and every step gets a data format of its own.
+	 */
+	@Test
+	void dataFormatPropertiesPerStep() throws Exception {
+		Flow flow = F.createFlow();
+		flow.setId("affix");
+		flow.setVersion("1.0.0");
+		flow.getProperties().add(property("outer", "b-"));
+		Route route = F.createRoute();
+		route.setId("wrap");
+		route.setFrom(endpoint("direct", "in"));
+		Marshal inner = F.createMarshal();
+		inner.setDataFormat(dataFormat("affix", property("prefix", "a-")));
+		Marshal outer = F.createMarshal();
+		outer.setDataFormat(dataFormat("affix", property("prefix", "{{outer}}")));
+		Unmarshal strip = F.createUnmarshal();
+		strip.setDataFormat(dataFormat("affix", property("prefix", "b-")));
+		To out = F.createTo();
+		out.setEndpoint(endpoint("direct", "out"));
+		route.getSteps().addAll(List.of(inner, outer, strip, out));
+		flow.getRoutes().add(route);
+
+		List<String> received = new CopyOnWriteArrayList<>();
+		try (CamelContext context = new DefaultCamelContext()) {
+			FlowRoutes.configure(context, flow);
+			context.addRoutes(new FlowRoutes(FlowXmi.fromXmi(FlowXmi.toXmi(flow))));
+			context.addRoutes(new RouteBuilder() {
+				@Override
+				public void configure() {
+					from("direct:out").process(e -> received.add(e.getMessage().getBody(String.class)));
+				}
+			});
+			context.start();
+			try (ProducerTemplate producer = context.createProducerTemplate()) {
+				producer.sendBody("direct:in", "x");
+			}
+		}
+		assertEquals(List.of("a-x"), received);
 	}
 }

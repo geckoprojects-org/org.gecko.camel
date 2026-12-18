@@ -18,7 +18,15 @@ def demoContainer = "fennec-flow-demo"
 def launcherJar = providers.gradleProperty("featureLauncher")
 	.orElse("/opt/git/osgi-feature-launcher/feature-launcher/launch/all.lite/target/all.lite-1.0.0-SNAPSHOT.jar")
 def repositoryDir = rootProject.layout.projectDirectory.dir("org.eclipse.fennec.camel.catalog.scanner/generated/repository")
-def featureFile = rootProject.layout.projectDirectory.file("org.eclipse.fennec.camel.catalog.resolver/generated/flows/kafka-roundtrip.json")
+// the flows of the demo (features from the resolver test): the log line that proves a message went
+// through the flow. Choose with -PdemoFlow=<id>, default kafka-roundtrip.
+def demoFlows = [
+	"kafka-roundtrip" : "consumed tick",
+	// an addressbook person back from Kafka (EMF binary) as generated Person: its toString
+	"person-roundtrip": "received org.eclipse.fennec.demo.addressbook.impl.PersonImpl"
+]
+def demoFlow = providers.gradleProperty("demoFlow").getOrElse("kafka-roundtrip")
+def featureFile = rootProject.layout.projectDirectory.file("org.eclipse.fennec.camel.catalog.resolver/generated/flows/${demoFlow}.json")
 def contextDir = layout.buildDirectory.dir("container")
 
 def run = { List<String> command, long timeoutSeconds ->
@@ -81,7 +89,7 @@ runnerImage.configure { dependsOn ":org.eclipse.fennec.camel.catalog.scanner:sca
 
 tasks.register("containerDemo") {
 	group = "container"
-	description = "Runs the kafka round trip flow in the flow runner against Redpanda"
+	description = "Runs a demo flow (-PdemoFlow=kafka-roundtrip|person-roundtrip) in the flow runner against Redpanda"
 	dependsOn runnerImage, ":org.eclipse.fennec.camel.catalog.resolver:test", ":org.eclipse.fennec.camel.adapter.kafka:redpandaStart"
 	finalizedBy ":org.eclipse.fennec.camel.adapter.kafka:redpandaStop"
 	outputs.upToDateWhen { false }
@@ -93,7 +101,11 @@ tasks.register("containerDemo") {
 		return true
 	}
 	doLast {
-		def reportDir = layout.buildDirectory.dir("demo").get().asFile
+		def marker = demoFlows[demoFlow]
+		if (marker == null) {
+			throw new GradleException("Unknown demo flow ${demoFlow}, known: ${demoFlows.keySet()}")
+		}
+		def reportDir = layout.buildDirectory.dir("demo/${demoFlow}").get().asFile
 		reportDir.mkdirs()
 		run(["podman", "rm", "-f", "-i", demoContainer], 60)
 		long start = System.nanoTime()
@@ -112,13 +124,13 @@ tasks.register("containerDemo") {
 			long deadline = start + TimeUnit.SECONDS.toNanos(120)
 			while (System.nanoTime() < deadline) {
 				logs = run(["podman", "logs", demoContainer], 30)[1]
-				if (flowStarted == null && logs.contains("Flow kafka-roundtrip 1.0.0 started")) {
+				if (flowStarted == null && logs.contains("Flow ${demoFlow} 1.0.0 started")) {
 					flowStarted = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start)
 				}
-				if (firstConsumed == null && logs.contains("consumed tick")) {
+				if (firstConsumed == null && logs.contains(marker)) {
 					firstConsumed = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start)
 				}
-				if (logs.count("consumed tick") >= 5 || logs.contains("not started") || logs.contains("failed to start")) {
+				if (logs.count(marker) >= 5 || logs.contains("not started") || logs.contains("failed to start")) {
 					break
 				}
 				if (run(["podman", "container", "inspect", "-f", "{{.State.Running}}", demoContainer], 30)[1].trim() != "true") {
@@ -128,8 +140,8 @@ tasks.register("containerDemo") {
 			}
 			def memory = run(["podman", "stats", "--no-stream", "--format", "{{.MemUsage}}", demoContainer], 30)[1].trim()
 			def bundles = (new JsonSlurper().parse(featureFile.asFile)).bundles.size()
-			def consumed = logs.count("consumed tick")
-			def report = """Flow kafka-roundtrip 1.0.0 in ${runnerImageName}
+			def consumed = logs.count(marker)
+			def report = """Flow ${demoFlow} 1.0.0 in ${runnerImageName}
   bundles of the feature:        ${bundles}
   container start -> flow started: ${flowStarted == null ? "not started" : flowStarted + " ms"}
   container start -> first consumed: ${firstConsumed == null ? "none" : firstConsumed + " ms"}
