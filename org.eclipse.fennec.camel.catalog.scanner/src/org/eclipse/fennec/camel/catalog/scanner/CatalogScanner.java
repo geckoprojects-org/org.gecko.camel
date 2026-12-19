@@ -13,9 +13,11 @@
  */
 package org.eclipse.fennec.camel.catalog.scanner;
 
+import java.io.File;
 import java.io.PrintStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -93,9 +95,16 @@ public class CatalogScanner {
 	 * @param repository the catalog repository with Maven layout
 	 * @param output the catalog XMI file
 	 * @param templates the runtime templates of the adapters ({@code <adapter project>/templates/*.json})
+	 * @param generatedAt when the catalog was built, only when given (e.g. the release build's timestamp);
+	 *            null keeps the catalog reproducible: the same release gives the same bytes and digest
 	 */
 	public record Config(String name, String version, String camelVersion, Inventory inventory, String executionEnvironment,
-			List<PlatformSpec> platforms, LocalRepository repository, Path output, List<Path> templates) {
+			List<PlatformSpec> platforms, LocalRepository repository, Path output, List<Path> templates, Date generatedAt) {
+
+		public Config(String name, String version, String camelVersion, Inventory inventory, String executionEnvironment,
+				List<PlatformSpec> platforms, LocalRepository repository, Path output, List<Path> templates) {
+			this(name, version, camelVersion, inventory, executionEnvironment, platforms, repository, output, templates, null);
+		}
 	}
 
 	private final CatalogFactory factory = CatalogFactory.eINSTANCE;
@@ -113,11 +122,13 @@ public class CatalogScanner {
 		catalog.setName(config.name());
 		catalog.setVersion(config.version());
 		catalog.setCamelVersion(config.camelVersion());
-		catalog.setGeneratedAt(new Date());
+		if (config.generatedAt() != null) {
+			catalog.setGeneratedAt(config.generatedAt());
+		}
 		catalog.setGenerator(GENERATOR);
 		Repository repo = factory.createRepository();
 		repo.setId("catalog");
-		repo.setUrl(config.repository().root().toUri().toString());
+		repo.setUrl(repositoryUrl(config.output(), config.repository().root()));
 		catalog.getRepositories().add(repo);
 
 		Set<String> platformKeys = new LinkedHashSet<>(inventory.coordinates(Inventory.FRAMEWORK));
@@ -283,9 +294,20 @@ public class CatalogScanner {
 	}
 
 	/**
+	 * The URL of the repository relative to the catalog file (e.g. {@code ../repository/}): no path of
+	 * the build machine in the catalog. Consumers resolve it against the catalog's location, or bind the
+	 * repository by its id and find the artifacts by coordinates and digest.
+	 */
+	static String repositoryUrl(Path catalogFile, Path repositoryRoot) {
+		Path relative = catalogFile.toAbsolutePath().getParent().relativize(repositoryRoot.toAbsolutePath());
+		String url = relative.toString().replace(File.separatorChar, '/');
+		return url.isEmpty() ? "./" : url.endsWith("/") ? url : url + "/";
+	}
+
+	/**
 	 * Arguments: {@code --inventory <file> --repo <dir> --out <file> --catalog-version <v> [--name <name>]
 	 * [--camel-version <v>] [--ee <ee>] [--platform <name:osname=..,processor=..>]... [--template <file>]...
-	 * [--executor-feature <file>]}
+	 * [--executor-feature <file>] [--generated-at <ISO-8601 instant>]}
 	 */
 	public static void main(String[] args) throws Exception {
 		Map<String, List<String>> opts = new HashMap<>();
@@ -302,7 +324,8 @@ public class CatalogScanner {
 						.map(PlatformSpec::parse).toList(),
 				new LocalRepository(Path.of(one(opts, "--repo", null))),
 				Path.of(one(opts, "--out", null)),
-				opts.getOrDefault("--template", List.of()).stream().map(Path::of).toList());
+				opts.getOrDefault("--template", List.of()).stream().map(Path::of).toList(),
+				opts.containsKey("--generated-at") ? Date.from(Instant.parse(one(opts, "--generated-at", null))) : null);
 		long start = System.currentTimeMillis();
 		Catalog catalog = new CatalogScanner(System.out).scan(config);
 		save(catalog, config.output());
