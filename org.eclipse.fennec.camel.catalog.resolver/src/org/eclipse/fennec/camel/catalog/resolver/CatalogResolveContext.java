@@ -75,7 +75,7 @@ public class CatalogResolveContext extends ResolveContext {
 			byArtifact.put(a, r);
 			(inBase ? base : artifacts).add(r);
 		}
-		flow = CatalogResource.flow(request.name(), request.requirements());
+		flow = CatalogResource.flow(request.name(), request.resolvable());
 
 		index(system);
 		base.forEach(this::index);

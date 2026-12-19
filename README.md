@@ -47,6 +47,11 @@ Flow (XMI)  --resolver-->  feature.json (bundles + the flow as configuration)
   requirement of the flow like a component (capability `org.eclipse.emf.ecore.generated_package`).
   A model reaches the catalog through a release gate of its own, like an adapter. Components that
   work on models (qvto, ocl, m2t) name them with the endpoint parameter `nsURI` (comma-separated).
+  When the runtime provides the models (e.g. dynamic EPackages from the Model Atlas),
+  `Request.withRuntimeModels()` leaves them out of the resolve: the feature holds no model bundle,
+  the report lists the models as `EXTERNAL`, and the executor waits until a `ResourceSetFactory`
+  carries their nsURI. The emf data format then yields DynamicEObjects (`adapter.emf`,
+  `DynamicModelTest`).
 - **Model components** (Eclipse Fennec M2X): `qvto:<name>` transforms the body with QVT Operational,
   `ocl:<name>` validates it against a Complete OCL document (headers `CamelOclValid`,
   `CamelOclDiagnostics`), the language `ocl` evaluates OCL with `self` = body, `m2t:<name>` makes

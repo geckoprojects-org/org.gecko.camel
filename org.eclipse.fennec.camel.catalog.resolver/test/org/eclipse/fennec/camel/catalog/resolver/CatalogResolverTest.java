@@ -812,6 +812,40 @@ class CatalogResolverTest {
 		assertTrue(r.failure().contains("http://example.org/unknown"), r.failure());
 	}
 
+	@Test
+	void runtimeModels_areExternalNotResolved() throws Exception {
+		Flow flow = personRoundTrip();
+		Resolution r = resolver.resolve(Request.of(catalog, platform("linux-x86_64"), flow).withRuntimeModels());
+		assertTrue(r.isResolved(), r.failure());
+		assertFalse(bsns(r).contains("org.eclipse.fennec.demo.model"), "the model bundle came from the catalog");
+		assertEquals(Reason.FUNCTIONAL, reason(r, "org.eclipse.fennec.camel.emf"));
+		assertEquals(List.of(FunctionalRequirement.MODEL + "/" + ADDRESSBOOK),
+				r.external().stream().map(q -> q.namespace() + "/" + q.name()).toList());
+		String report = FeatureWriter.report(r);
+		assertTrue(report.contains("(models provided by the runtime)"), report);
+		assertTrue(report.contains("EXTERNAL     " + FunctionalRequirement.MODEL + " " + ADDRESSBOOK), report);
+		String json = FeatureWriter.feature(r, catalogDigest, FlowXmi.toFeatureXmi(flow));
+		assertFalse(json.contains("org.eclipse.fennec.demo.model"), json);
+		assertTrue(json.contains("\"org.eclipse.fennec.camel.flow.executor~person-roundtrip\""), json);
+		Files.writeString(flowsDir.resolve("person-roundtrip-runtime-models.txt"), report, StandardCharsets.UTF_8);
+	}
+
+	@Test
+	void runtimeModels_unknownToTheCatalog() throws Exception {
+		Flow flow = personRoundTrip();
+		flow.getRoutes().get(1).getSteps().stream().filter(Unmarshal.class::isInstance).map(Unmarshal.class::cast)
+				.forEach(u -> u.getDataFormat().getProperties().stream()
+						.filter(p -> FunctionalRequirement.MODEL_PROPERTY.equals(p.getName()))
+						.forEach(p -> p.setValue("http://example.org/atlas/order/1.0")));
+		Request request = Request.of(catalog, platform("linux-x86_64"), flow);
+		assertTrue(request.external().isEmpty(), "external without runtime models");
+		Resolution r = resolver.resolve(request.withRuntimeModels().withoutOptional());
+		assertTrue(r.isResolved(), r.failure());
+		assertTrue(r.request().runtimeModels() && !r.request().resolveOptional(), "a with* lost a switch");
+		assertEquals(List.of(ADDRESSBOOK, "http://example.org/atlas/order/1.0"),
+				r.external().stream().map(FunctionalRequirement::name).toList());
+	}
+
 	private static Property parameter(String name, String value) {
 		Property p = FlowFactory.eINSTANCE.createProperty();
 		p.setName(name);
