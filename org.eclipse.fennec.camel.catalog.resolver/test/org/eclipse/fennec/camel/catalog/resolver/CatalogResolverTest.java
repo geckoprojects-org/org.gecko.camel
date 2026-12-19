@@ -15,6 +15,7 @@ package org.eclipse.fennec.camel.catalog.resolver;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -22,6 +23,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -170,6 +172,19 @@ class CatalogResolverTest {
 	private static Reason reason(Resolution r, String bsn) {
 		return r.artifacts().stream().filter(a -> bsn.equals(a.artifact().getBsn())).map(Resolved::reason).findFirst()
 				.orElse(null);
+	}
+
+	private static Resolved resolved(Resolution r, String bsn) {
+		return r.artifacts().stream().filter(a -> bsn.equals(a.artifact().getBsn())).findFirst()
+				.orElseThrow(() -> new AssertionError(bsn + " not resolved"));
+	}
+
+	private static String because(Resolution r, String bsn) {
+		return String.join("\n", resolved(r, bsn).because());
+	}
+
+	private static Artifact artifact(Resolution r, String bsn) {
+		return resolved(r, bsn).artifact();
 	}
 
 	private static void write(Resolution r, String name) throws Exception {
@@ -533,6 +548,71 @@ class CatalogResolverTest {
 		String json = FeatureWriter.feature(r, catalogDigest, FlowXmi.toFeatureXmi(flow));
 		Files.writeString(flowsDir.resolve("person-messaging.json"), json, StandardCharsets.UTF_8);
 		Files.writeString(flowsDir.resolve("person-messaging.txt"), FeatureWriter.report(r), StandardCharsets.UTF_8);
+	}
+
+	/** One executor runs person-store and person-messaging: one resolve, one feature on top of the base. */
+	@Test
+	void executor_resolvesAllItsFlowsAsOneFeature() throws Exception {
+		List<Flow> flows = List.of(personStore(), personMessaging());
+		Request request = Request.of(catalog, platform("linux-x86_64"), "demo-executor", "3", flows);
+		Resolution r = resolver.resolve(request);
+		assertTrue(r.isResolved(), r.failure());
+		for (Flow flow : flows) {
+			Resolution alone = resolve(flow, "linux-x86_64");
+			assertTrue(bsns(r).containsAll(bsns(alone)), "the union covers " + flow.getId());
+		}
+		assertEquals(Reason.FUNCTIONAL, reason(r, "org.eclipse.fennec.camel.persistence"));
+		assertTrue(because(r, "org.eclipse.fennec.camel.persistence").contains("flow person-store, route store"),
+				"the reason names the flow");
+		assertTrue(because(r, "org.eclipse.fennec.camel.messaging").contains("flow person-messaging, route"),
+				"the reason names the flow");
+		assertTrue(because(r, "org.eclipse.fennec.camel.qvto").contains("flow person-store")
+				&& because(r, "org.eclipse.fennec.camel.qvto").contains("flow person-messaging"), "both flows use qvto");
+
+		RuntimeTemplates.Applied templates = RuntimeTemplates.of(catalog, flows);
+		assertTrue(templates.isApplied(), templates.failure());
+		assertEquals(RuntimeTemplates.of(catalog, personStore()).configurations(), templates.configurations());
+		Map<String, String> xmi = new LinkedHashMap<>();
+		for (Flow flow : flows) {
+			xmi.put(flow.getId(), FlowXmi.toFeatureXmi(flow));
+		}
+		String json = FeatureWriter.feature(r, FeatureWriter.Content.executor("org.iwoms.flow:demo-executor:3", catalogDigest,
+				xmi, templates));
+		assertTrue(json.contains("\"id\": \"org.iwoms.flow:demo-executor:3\""));
+		assertTrue(json.contains("\"complete\": false"), "on top of the base feature");
+		assertTrue(json.contains("\"" + FeatureWriter.EXECUTOR_PID + "~person-store\": {"));
+		assertTrue(json.contains("\"" + FeatureWriter.EXECUTOR_PID + "~person-messaging\": {"));
+		assertTrue(json.contains("\"fennec.repository.jpa~cards\""));
+		assertFalse(json.contains("launch-framework"), "the launcher started the framework with the base");
+		for (Resolved platform : r.artifacts().stream().filter(a -> a.reason() == Reason.PLATFORM).toList()) {
+			assertFalse(json.contains("\"" + FeatureWriter.id(platform.artifact()) + "\""), platform.artifact().getBsn());
+		}
+		assertTrue(json.contains("\"" + FeatureWriter.id(artifact(r, "org.eclipse.fennec.camel.messaging")) + "\""));
+		Files.writeString(flowsDir.resolve("demo-executor.json"), json, StandardCharsets.UTF_8);
+		Files.writeString(flowsDir.resolve("demo-executor.txt"), FeatureWriter.report(r, templates), StandardCharsets.UTF_8);
+	}
+
+	@Test
+	void executor_twoFlowsWithTheSameIdAreRefused() throws Exception {
+		assertThrows(IllegalArgumentException.class, () -> Request.of(catalog, platform("linux-x86_64"), "e", "1",
+				List.of(personMessaging(), personMessaging())));
+	}
+
+	@Test
+	void executor_aRepositoryConfiguredDifferentlyByTwoFlowsIsNamed() throws Exception {
+		Flow other = personStore();
+		other.setId("person-store-2");
+		for (Route route : other.getRoutes()) {
+			for (Object step : route.getSteps()) {
+				if (step instanceof To to && "emf-repo".equals(to.getEndpoint().getScheme())) {
+					to.getEndpoint().getParameters().stream().filter(p -> FunctionalRequirement.MODEL_PROPERTY.equals(p.getName()))
+							.forEach(p -> p.setValue(ADDRESSBOOK));
+				}
+			}
+		}
+		RuntimeTemplates.Applied templates = RuntimeTemplates.of(catalog, List.of(personStore(), other));
+		assertFalse(templates.isApplied());
+		assertTrue(templates.failure().startsWith("flow person-store-2, emf-repo:cards"), templates.failure());
 	}
 
 	private static To to(String scheme, String path, String... parameters) {
