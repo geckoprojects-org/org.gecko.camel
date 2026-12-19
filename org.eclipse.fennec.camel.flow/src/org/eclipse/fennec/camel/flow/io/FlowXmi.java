@@ -17,6 +17,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.Iterator;
 import java.util.Map;
 
 import org.eclipse.emf.common.util.URI;
@@ -27,13 +28,17 @@ import org.eclipse.emf.ecore.resource.impl.ResourceSetImpl;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.ecore.xmi.XMLResource;
 import org.eclipse.emf.ecore.xmi.impl.XMIResourceImpl;
+import org.eclipse.fennec.camel.flow.Expression;
 import org.eclipse.fennec.camel.flow.Flow;
 import org.eclipse.fennec.camel.flow.FlowPackage;
+import org.eclipse.fennec.camel.flow.Log;
 
 /**
  * Reads and writes a flow as XMI text, with plain EMF (no registry or OSGi service needed).
  */
 public final class FlowXmi {
+
+	private static final String SIMPLE = "simple";
 
 	private FlowXmi() {
 	}
@@ -47,6 +52,33 @@ public final class FlowXmi {
 		ByteArrayOutputStream out = new ByteArrayOutputStream();
 		resource.save(out, Map.of(XMLResource.OPTION_ENCODING, "UTF-8"));
 		return out.toString(StandardCharsets.UTF_8);
+	}
+
+	/**
+	 * The flow as XMI text for the configuration of a feature: the simple expressions and log messages
+	 * use Camel's alternative syntax {@code $simple{...}} instead of {@code ${...}}, so that the variable
+	 * substitution of the Feature Launcher / Feature Runtime cannot touch them (a launcher that does not
+	 * retain unknown placeholders, or a feature variable named like {@code header.id}). Other texts
+	 * (scripts in properties, endpoint parameters) are left as they are.
+	 */
+	public static String toFeatureXmi(Flow flow) throws IOException {
+		Flow copy = EcoreUtil.copy(flow);
+		for (Iterator<EObject> it = copy.eAllContents(); it.hasNext();) {
+			EObject o = it.next();
+			if (o instanceof Expression e && SIMPLE.equals(e.getLanguage()) && e.getText() != null) {
+				e.setText(simpleSyntax(e.getText()));
+			} else if (o instanceof Log log && log.getMessage() != null) {
+				log.setMessage(simpleSyntax(log.getMessage()));
+			}
+		}
+		return toXmi(copy);
+	}
+
+	/**
+	 * A simple expression with {@code $simple{} as the start token of its functions.
+	 */
+	public static String simpleSyntax(String text) {
+		return text.replace("${", "$simple{");
 	}
 
 	/**
