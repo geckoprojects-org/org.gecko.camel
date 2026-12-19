@@ -43,13 +43,22 @@ public interface CatalogResolver {
 	 * @param resolveOptional resolve optional requirements when the catalog has a provider (the rule);
 	 *            false: leave them to the platform, as bnd does
 	 * @param artifacts the artifacts of the catalog that may be used (e.g. only one adapter)
+	 * @param runtimeModels the models are provided by the runtime (e.g. dynamic EPackages from the Model
+	 *            Atlas): the model requirements of the flow are not resolved against the catalog, they
+	 *            are {@link #external()}
 	 */
 	record Request(Catalog catalog, TargetPlatform platform, String name, String version,
-			List<FunctionalRequirement> requirements, boolean resolveOptional, Predicate<Artifact> artifacts) {
+			List<FunctionalRequirement> requirements, boolean resolveOptional, Predicate<Artifact> artifacts,
+			boolean runtimeModels) {
 
 		public Request(Catalog catalog, TargetPlatform platform, String name, String version,
 				List<FunctionalRequirement> requirements) {
-			this(catalog, platform, name, version, requirements, true, a -> true);
+			this(catalog, platform, name, version, requirements, true, a -> true, false);
+		}
+
+		public Request(Catalog catalog, TargetPlatform platform, String name, String version,
+				List<FunctionalRequirement> requirements, boolean resolveOptional, Predicate<Artifact> artifacts) {
+			this(catalog, platform, name, version, requirements, resolveOptional, artifacts, false);
 		}
 
 		/**
@@ -84,11 +93,39 @@ public interface CatalogResolver {
 		}
 
 		public Request withoutOptional() {
-			return new Request(catalog, platform, name, version, requirements, false, artifacts);
+			return new Request(catalog, platform, name, version, requirements, false, artifacts, runtimeModels);
 		}
 
 		public Request restrictedTo(Predicate<Artifact> allowed) {
-			return new Request(catalog, platform, name, version, requirements, resolveOptional, allowed);
+			return new Request(catalog, platform, name, version, requirements, resolveOptional, allowed, runtimeModels);
+		}
+
+		/**
+		 * The same request, with the models provided by the runtime: no model bundle from the catalog,
+		 * the executor waits for the models (a ResourceSetFactory with their nsURI) at runtime.
+		 */
+		public Request withRuntimeModels() {
+			return new Request(catalog, platform, name, version, requirements, resolveOptional, artifacts, true);
+		}
+
+		/**
+		 * The requirements resolved against the catalog: all, or all but the models when they are
+		 * provided by the runtime.
+		 */
+		public List<FunctionalRequirement> resolvable() {
+			return requirements.stream().filter(r -> !isExternal(r)).toList();
+		}
+
+		/**
+		 * The requirements left to the runtime (reason EXTERNAL in the report): the models, when
+		 * {@link #runtimeModels()}; otherwise none.
+		 */
+		public List<FunctionalRequirement> external() {
+			return requirements.stream().filter(this::isExternal).toList();
+		}
+
+		private boolean isExternal(FunctionalRequirement r) {
+			return runtimeModels && FunctionalRequirement.MODEL.equals(r.namespace());
 		}
 	}
 
@@ -129,6 +166,13 @@ public interface CatalogResolver {
 
 		public boolean isResolved() {
 			return failure == null;
+		}
+
+		/**
+		 * The requirements of the flow that the runtime provides, not an artifact of the result.
+		 */
+		public List<FunctionalRequirement> external() {
+			return request.external();
 		}
 	}
 
