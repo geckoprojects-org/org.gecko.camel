@@ -36,9 +36,6 @@ import org.osgi.resource.Resource;
 import org.osgi.resource.Wiring;
 import org.osgi.service.resolver.HostedCapability;
 import org.osgi.service.resolver.ResolveContext;
-
-import aQute.bnd.osgi.resource.ResourceUtils;
-
 /**
  * The resolve context over a catalog and one target platform. Mandatory are the system resource, the
  * base feature and the flow. Candidates come from the system resource first, then the base, then the
@@ -58,6 +55,7 @@ public class CatalogResolveContext extends ResolveContext {
 	private final Map<Artifact, CatalogResource> byArtifact = new HashMap<>();
 	private final Map<String, List<Capability>> capabilities = new HashMap<>();
 	private final boolean resolveOptional;
+	private final CapabilityMatcher matcher = new CapabilityMatcher();
 
 	public CatalogResolveContext(Request request) {
 		this.resolveOptional = request.resolveOptional();
@@ -143,7 +141,7 @@ public class CatalogResolveContext extends ResolveContext {
 			if (optional && !resolveOptional && rank(c) > 1 && c.getResource() != requirement.getResource()) {
 				continue;
 			}
-			if (ResourceUtils.matches(requirement, c)) {
+			if (matcher.matches(requirement, c)) {
 				result.add(c);
 			}
 		}
