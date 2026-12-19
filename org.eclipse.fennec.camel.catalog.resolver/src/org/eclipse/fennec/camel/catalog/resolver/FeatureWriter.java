@@ -341,9 +341,24 @@ public final class FeatureWriter {
 	}
 
 	private static long size(Catalog catalog, Artifact a) throws IOException {
-		Path root = Path.of(URI.create(a.getRepository() != null ? a.getRepository().getUrl()
-				: catalog.getRepositories().get(0).getUrl()));
-		return Files.size(root.resolve(a.getLocation()));
+		String url = a.getRepository() != null ? a.getRepository().getUrl() : catalog.getRepositories().get(0).getUrl();
+		return Files.size(Path.of(repositoryUri(catalog, url)).resolve(a.getLocation()));
+	}
+
+	/**
+	 * The repository URL as an absolute URI: a relative one (what the scanner writes, e.g.
+	 * {@code ../repository/}) resolved against the location the catalog was loaded from.
+	 */
+	static URI repositoryUri(Catalog catalog, String url) {
+		URI uri = URI.create(url);
+		if (uri.isAbsolute()) {
+			return uri;
+		}
+		if (catalog.eResource() == null || catalog.eResource().getURI() == null) {
+			throw new IllegalStateException("The catalog " + catalog.getName() + " names its repository relatively ("
+					+ url + ") but was not loaded from a location to resolve it against");
+		}
+		return URI.create(catalog.eResource().getURI().toString()).resolve(uri);
 	}
 
 	private static List<Resolved> ordered(Resolution resolution) {

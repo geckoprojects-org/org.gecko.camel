@@ -118,7 +118,11 @@ tasks.register("scan", JavaExec) {
 		"--platform", "linux-aarch64:osname=Linux,processor=aarch64",
 		"--out", catalogFile.get().asFile.path,
 		"--executor-feature", executorFeatureFile.get().asFile.path
-	] + templates.collectMany { ["--template", it.path] }
+	] + templates.collectMany { ["--template", it.path] } +
+		// generatedAt only when given (-PcatalogTimestamp=2026-12-19T12:00:00Z): without it the catalog of
+		// a release is reproducible, same bytes, same digest (the one the features record)
+		(providers.gradleProperty("catalogTimestamp").isPresent()
+			? ["--generated-at", providers.gradleProperty("catalogTimestamp").get()] : [])
 	inputs.files(templates)
 }
 
