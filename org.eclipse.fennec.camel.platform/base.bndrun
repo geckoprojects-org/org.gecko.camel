@@ -10,6 +10,10 @@
 #
 # The flow executor is part of the base: a feature carries its flow as configuration of the
 # executor, which runs it as soon as the flow's components, languages and data formats are present.
+#
+# The ConfigAdmin interpolation plugin is part of the base: configurations a feature brings from the
+# runtime templates of the catalog read secrets as $[secret:name] from the secrets directory of the
+# runtime (the flow runner sets felix.cm.config.plugins and the directory as launch properties).
 
 -runfw: org.apache.felix.framework;version='[7.0.5,7.0.5]'
 -runee: JavaSE-21
@@ -20,6 +24,7 @@
 	bnd.identity;id=camel-core-languages,\
 	bnd.identity;id=org.apache.felix.scr,\
 	bnd.identity;id=org.apache.felix.configadmin,\
+	bnd.identity;id=org.apache.felix.configadmin.plugin.interpolation,\
 	bnd.identity;id=slf4j.simple,\
 	bnd.identity;id=org.example.spi.weaver.java21,\
 	bnd.identity;id=org.eclipse.fennec.camel.flow.executor
@@ -29,7 +34,8 @@
 	bnd.identity;id=org.apache.aries.spifly.dynamic.bundle
 
 -runproperties.base: \
-	org.slf4j.simpleLogger.defaultLogLevel=info
+	org.slf4j.simpleLogger.defaultLogLevel=info,\
+	felix.cm.config.plugins=org.apache.felix.configadmin.plugin.interpolation
 -runbundles: \
 	camel-api;version='[4.18.4,4.18.5)',\
 	camel-base;version='[4.18.4,4.18.5)',\
@@ -48,6 +54,7 @@
 	jakarta.activation-api;version='[2.1.3,2.1.4)',\
 	jakarta.xml.bind-api;version='[4.0.2,4.0.3)',\
 	org.apache.felix.configadmin;version='[1.9.26,1.9.27)',\
+	org.apache.felix.configadmin.plugin.interpolation;version='[1.2.8,1.2.9)',\
 	org.apache.felix.scr;version='[2.2.12,2.2.13)',\
 	org.eclipse.emf.common;version='[2.47.0,2.47.1)',\
 	org.eclipse.emf.ecore;version='[2.44.0,2.44.1)',\

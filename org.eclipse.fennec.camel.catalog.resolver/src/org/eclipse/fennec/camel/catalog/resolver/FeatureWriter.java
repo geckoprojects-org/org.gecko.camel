@@ -18,6 +18,7 @@ import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -25,6 +26,7 @@ import java.util.stream.Collectors;
 
 import org.eclipse.fennec.camel.catalog.Artifact;
 import org.eclipse.fennec.camel.catalog.Catalog;
+import org.eclipse.fennec.camel.catalog.TemplateVariable;
 import org.eclipse.fennec.camel.catalog.resolver.CatalogResolver.Reason;
 import org.eclipse.fennec.camel.catalog.resolver.CatalogResolver.Resolution;
 import org.eclipse.fennec.camel.catalog.resolver.CatalogResolver.Resolved;
@@ -88,6 +90,24 @@ public final class FeatureWriter {
 	 * @param flowXmi the flow as XMI text, or null for a feature without configuration
 	 */
 	public static String feature(Resolution resolution, String catalogDigest, String flowXmi) {
+		return feature(resolution, catalogDigest, flowXmi, null);
+	}
+
+	/**
+	 * The resolution as feature JSON that carries its flow and the configurations of the runtime
+	 * templates the flow needs (see {@link RuntimeTemplates}): their variables become variables of the
+	 * feature (without default: the launcher must set them), the secrets and the templates used are
+	 * listed in the extension {@code fennec-runtime}.
+	 *
+	 * @param catalogDigest SHA-256 of the catalog file resolved against, or null
+	 * @param flowXmi the flow as XMI text, or null
+	 * @param templates the applied templates of the flow, or null
+	 */
+	public static String feature(Resolution resolution, String catalogDigest, String flowXmi, RuntimeTemplates.Applied templates) {
+		if (templates != null && !templates.isApplied()) {
+			throw new IllegalArgumentException("Templates not applied: " + templates.failure());
+		}
+		boolean withTemplates = templates != null && !templates.isEmpty();
 		Catalog catalog = resolution.request().catalog();
 		if (!resolution.isResolved()) {
 			throw new IllegalArgumentException("Not resolved: " + resolution.failure());
@@ -100,6 +120,17 @@ public final class FeatureWriter {
 		sb.append("\t\"description\": ").append(string("Resolved from catalog " + resolution.request().catalog().getName()
 				+ " for target platform " + resolution.request().platform().getName())).append(",\n");
 		sb.append("\t\"complete\": true,\n");
+		if (withTemplates && !templates.variables().isEmpty()) {
+			sb.append("\t\"variables\": {\n");
+			List<TemplateVariable> variables = new ArrayList<>(templates.variables().values());
+			for (int i = 0; i < variables.size(); i++) {
+				TemplateVariable v = variables.get(i);
+				sb.append("\t\t").append(string(v.getName())).append(": ")
+						.append(v.getDefaultValue() == null ? "null" : string(v.getDefaultValue()))
+						.append(i + 1 < variables.size() ? "," : "").append("\n");
+			}
+			sb.append("\t},\n");
+		}
 		sb.append("\t\"bundles\": [\n");
 		List<Resolved> bundles = ordered(resolution);
 		for (int i = 0; i < bundles.size(); i++) {
@@ -111,11 +142,17 @@ public final class FeatureWriter {
 			sb.append("\t\t}").append(i + 1 < bundles.size() ? "," : "").append("\n");
 		}
 		sb.append("\t],\n");
+		List<String> configurations = new ArrayList<>();
 		if (flowXmi != null) {
+			configurations.add("\t\t" + string(EXECUTOR_PID + "~" + resolution.request().name()) + ": {\n"
+					+ "\t\t\t\"flow\": " + string(flowXmi) + "\n\t\t}");
+		}
+		if (withTemplates) {
+			templates.configurations().forEach((pid, properties) -> configurations.add("\t\t" + string(pid) + ": " + properties));
+		}
+		if (!configurations.isEmpty()) {
 			sb.append("\t\"configurations\": {\n");
-			sb.append("\t\t").append(string(EXECUTOR_PID + "~" + resolution.request().name())).append(": {\n");
-			sb.append("\t\t\t\"flow\": ").append(string(flowXmi)).append("\n");
-			sb.append("\t\t}\n");
+			sb.append(String.join(",\n", configurations)).append("\n");
 			sb.append("\t},\n");
 		}
 		sb.append("\t\"extensions\": {\n");
@@ -140,6 +177,21 @@ public final class FeatureWriter {
 		}
 		sb.append("\n\t\t\t}\n");
 		sb.append("\t\t},\n");
+		if (withTemplates) {
+			sb.append("\t\t\"fennec-runtime\": {\n");
+			sb.append("\t\t\t\"kind\": \"optional\",\n");
+			sb.append("\t\t\t\"type\": \"json\",\n");
+			sb.append("\t\t\t\"json\": {\n");
+			sb.append("\t\t\t\t\"templates\": [");
+			sb.append(String.join(", ", templates.uses().stream().map(u -> "{\"component\": " + string(u.component())
+					+ ", \"path\": " + string(u.path()) + ", \"backend\": " + string(u.template().getName())
+					+ ", \"adapter\": " + string(String.valueOf(u.template().getAdapter())) + "}").toList()));
+			sb.append("],\n");
+			sb.append("\t\t\t\t\"variables\": ").append(described(templates.variables().values())).append(",\n");
+			sb.append("\t\t\t\t\"secrets\": ").append(described(templates.secrets().values())).append("\n");
+			sb.append("\t\t\t}\n");
+			sb.append("\t\t},\n");
+		}
 		sb.append("\t\t\"fennec-merge\": {\n");
 		sb.append("\t\t\t\"kind\": \"optional\",\n");
 		sb.append("\t\t\t\"type\": \"text\",\n");
@@ -151,6 +203,11 @@ public final class FeatureWriter {
 		sb.append("\t}\n");
 		sb.append("}\n");
 		return sb.toString();
+	}
+
+	private static String described(Collection<TemplateVariable> variables) {
+		return "[" + String.join(", ", variables.stream().map(v -> "{\"name\": " + string(v.getName())
+				+ ", \"description\": " + string(String.valueOf(v.getDescription())) + "}").toList()) + "]";
 	}
 
 	/**
@@ -184,6 +241,26 @@ public final class FeatureWriter {
 				totalSize(resolution, false) / 1048576.0,
 				resolution.artifacts().stream().filter(r -> r.reason() != Reason.PLATFORM).count(),
 				totalSize(resolution, true) / 1048576.0));
+		return sb.toString();
+	}
+
+	/**
+	 * The readable report plus the runtime templates the flow needs, with their variables and secrets.
+	 */
+	public static String report(Resolution resolution, RuntimeTemplates.Applied templates) throws IOException {
+		StringBuilder sb = new StringBuilder(report(resolution));
+		if (templates != null && !templates.isApplied()) {
+			sb.append("TEMPLATES NOT APPLIED: ").append(templates.failure()).append('\n');
+		} else if (templates != null && !templates.isEmpty()) {
+			for (RuntimeTemplates.Use u : templates.uses()) {
+				sb.append(String.format("  template %s:%s on %s (adapter %s)%n", u.component(), u.path(), u.template().getName(),
+						u.template().getAdapter()));
+			}
+			sb.append("  configurations: ").append(String.join(", ", templates.configurations().keySet())).append('\n');
+			templates.variables().values().forEach(v -> sb.append(String.format("  variable %-14s %s%s%n", v.getName(),
+					v.getDescription(), v.getDefaultValue() == null ? " (required)" : " (default " + v.getDefaultValue() + ")")));
+			templates.secrets().values().forEach(v -> sb.append(String.format("  secret   %-14s %s%n", v.getName(), v.getDescription())));
+		}
 		return sb.toString();
 	}
 

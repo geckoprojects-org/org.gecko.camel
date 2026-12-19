@@ -41,7 +41,7 @@ public class CatalogEPackageConfigurator implements EPackageConfigurator {
 	 * service property.
 	 * @generated
 	 */
-	public static final String FINGERPRINT = "fp1:afb2f4572e1f12a221b336aca809045ef4e6cd21fbb9237727ffafc593013cbc";
+	public static final String FINGERPRINT = "fp1:1122e39e8216c7c49ebd2939e1bdc3eb58e10952cef0f33948c3bb1bd20e184b";
 
 	private CatalogPackage ePackage;
 

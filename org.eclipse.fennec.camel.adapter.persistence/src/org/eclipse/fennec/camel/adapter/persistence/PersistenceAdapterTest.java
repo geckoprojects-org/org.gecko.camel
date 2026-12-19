@@ -17,17 +17,24 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
+import java.io.InputStream;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Dictionary;
+import java.util.HashMap;
 import java.util.Hashtable;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.ProducerTemplate;
 import org.apache.camel.karaf.core.OsgiDefaultCamelContext;
+import org.apache.camel.util.json.JsonObject;
+import org.apache.camel.util.json.Jsoner;
 import org.eclipse.fennec.demo.contact.Card;
 import org.eclipse.fennec.demo.contact.ContactFactory;
 import org.eclipse.fennec.demo.contact.ContactPackage;
@@ -38,6 +45,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.FrameworkUtil;
+import org.osgi.framework.ServiceReference;
 import org.osgi.service.cm.Configuration;
 import org.osgi.service.cm.ConfigurationAdmin;
 import org.osgi.test.common.annotation.InjectBundleContext;
@@ -47,9 +55,11 @@ import org.osgi.test.junit5.service.ServiceExtension;
 import org.osgi.util.tracker.ServiceTracker;
 
 /**
- * Release gate of emf-repo: the repository chain of Eclipse Fennec Persistence configured as a
- * runtime would (H2 data source, mapping derived from the contact model, persistence unit, JPA
- * repository), and contact cards stored, counted and loaded back through Camel.
+ * Release gate of emf-repo: the repository chain of Eclipse Fennec Persistence configured from the
+ * runtime template of the adapter (templates/h2.json: H2 data source, mapping derived from the
+ * model of the endpoint, persistence unit, JPA repository), the password read by the ConfigAdmin
+ * interpolation plugin from the secrets directory, and contact cards stored, counted and loaded back
+ * through Camel.
  */
 @ExtendWith(BundleContextExtension.class)
 @ExtendWith(ServiceExtension.class)
@@ -57,6 +67,8 @@ class PersistenceAdapterTest {
 
 	static final String CT = ContactPackage.eNS_URI;
 	static final String ENDPOINT = "emf-repo:cards?eClass=Card&nsURI=" + CT;
+	static final String SECRETS_DIR = "org.apache.felix.configadmin.plugin.interpolation.secretsdir";
+	static final String PASSWORD = "gate-secret";
 
 	private CamelContext context;
 	private final List<Configuration> configurations = new ArrayList<>();
@@ -65,21 +77,11 @@ class PersistenceAdapterTest {
 	void configureRepository(@InjectBundleContext BundleContext bundleContext,
 			@InjectService ConfigurationAdmin configurationAdmin) throws Exception {
 		Path database = Files.createTempDirectory("emf-repo-gate").resolve("cards");
-		configure(configurationAdmin, "daanse.jdbc.datasource.h2.DataSource", "identifier", database.toString());
-		Dictionary<String, Object> mapping = new Hashtable<>();
-		mapping.put("fennec.jpa.eorm.model.target", "(emf.nsURI=" + CT + ")");
-		mapping.put("fennec.jpa.eorm.eClasses", new String[] { "Card", "Email", "Phone" });
-		mapping.put("fennec.jpa.eorm.mappingName", "cards");
-		configure(configurationAdmin, "fennec.jpa.EORMMappingService", mapping);
-		Dictionary<String, Object> unit = new Hashtable<>();
-		unit.put("fennec.jpa.persistenceUnitName", "cards");
-		unit.put("fennec.jpa.mapping.target", "(fennec.jpa.eorm.mapping=cards)");
-		unit.put("fennec.jpa.ext.eclipselink.ddl-generation", "create-or-extend-tables");
-		configure(configurationAdmin, "fennec.jpa.EMPersistenceUnit", unit);
-		Dictionary<String, Object> repository = new Hashtable<>();
-		repository.put("repositoryId", "cards");
-		repository.put("unit.target", "(osgi.unit.name=cards)");
-		configure(configurationAdmin, "fennec.repository.jpa", repository);
+		Path secrets = Path.of(bundleContext.getProperty(SECRETS_DIR));
+		Files.createDirectories(secrets);
+		Files.writeString(secrets.resolve("db.password"), PASSWORD);
+		apply(configurationAdmin, template(bundleContext), Map.of("path", "cards", "nsURI", CT),
+				Map.of("db.name", database.toString()));
 
 		ServiceTracker<Object, Object> tracker = new ServiceTracker<>(bundleContext,
 				FrameworkUtil.createFilter("(persistence.repository.id=cards)"), null);
@@ -93,17 +95,52 @@ class PersistenceAdapterTest {
 		context.start();
 	}
 
-	private void configure(ConfigurationAdmin configurationAdmin, String factoryPid, String key, String value) throws Exception {
-		Dictionary<String, Object> properties = new Hashtable<>();
-		properties.put(key, value);
-		configure(configurationAdmin, factoryPid, properties);
+	private static JsonObject template(BundleContext bundleContext) throws Exception {
+		URL url = bundleContext.getBundle().getEntry("templates/h2.json");
+		assertNotNull(url, "templates/h2.json is in the gate bundle");
+		try (InputStream in = url.openStream()) {
+			return (JsonObject) Jsoner.deserialize(new String(in.readAllBytes(), StandardCharsets.UTF_8));
+		}
 	}
 
-	private void configure(ConfigurationAdmin configurationAdmin, String factoryPid, Dictionary<String, Object> properties)
-			throws Exception {
-		Configuration configuration = configurationAdmin.getFactoryConfiguration(factoryPid, "gate", "?");
-		configuration.update(properties);
-		configurations.add(configuration);
+	/**
+	 * Applies a runtime template as the resolver and the launcher do: @{name} from the endpoint,
+	 * ${name} from the variables (defaults of the template otherwise); $[secret:name] is left to the
+	 * interpolation plugin of ConfigAdmin.
+	 */
+	private void apply(ConfigurationAdmin configurationAdmin, JsonObject template, Map<String, String> endpoint,
+			Map<String, String> values) throws Exception {
+		Map<String, String> variables = new HashMap<>();
+		JsonObject declared = (JsonObject) template.get("variables");
+		declared.forEach((name, v) -> {
+			Object def = ((JsonObject) v).get("default");
+			if (def != null) {
+				variables.put(name, def.toString());
+			}
+		});
+		variables.putAll(values);
+		JsonObject templateConfigurations = (JsonObject) template.get("configurations");
+		for (Map.Entry<String, Object> c : templateConfigurations.entrySet()) {
+			String pid = substitute(c.getKey(), endpoint, variables);
+			Dictionary<String, Object> properties = new Hashtable<>();
+			((JsonObject) c.getValue()).forEach((key, value) -> properties.put(key,
+					value instanceof String text ? substitute(text, endpoint, variables) : value));
+			String[] factory = pid.split("~", 2);
+			Configuration configuration = configurationAdmin.getFactoryConfiguration(factory[0], factory[1], "?");
+			configuration.update(properties);
+			configurations.add(configuration);
+		}
+	}
+
+	private static String substitute(String text, Map<String, String> endpoint, Map<String, String> variables) {
+		String result = text;
+		for (Map.Entry<String, String> e : endpoint.entrySet()) {
+			result = result.replace("@{" + e.getKey() + "}", e.getValue());
+		}
+		for (Map.Entry<String, String> e : variables.entrySet()) {
+			result = result.replace("${" + e.getKey() + "}", e.getValue());
+		}
+		return result;
 	}
 
 	@AfterEach
@@ -114,6 +151,17 @@ class PersistenceAdapterTest {
 		for (Configuration configuration : configurations) {
 			configuration.delete();
 		}
+	}
+
+	@Test
+	void theSecretComesFromTheSecretsDirectory(@InjectBundleContext BundleContext bundleContext,
+			@InjectService ConfigurationAdmin configurationAdmin) throws Exception {
+		Configuration dataSource = configurationAdmin.getFactoryConfiguration("daanse.jdbc.datasource.h2.DataSource", "cards", "?");
+		assertEquals("$[secret:db.password]", dataSource.getProperties().get(".password"), "the configuration keeps the reference");
+		ServiceReference<?> reference = bundleContext.getServiceReference("javax.sql.DataSource");
+		assertNotNull(reference, "the data source is registered");
+		assertEquals(PASSWORD, dataSource.getProcessedProperties(reference).get(".password"),
+				"the interpolation plugin reads the secret");
 	}
 
 	@Test

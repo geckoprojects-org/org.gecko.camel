@@ -1,20 +1,9 @@
 {
-	"// what": "Configuration of the runtime for the flow person-store, merged into the flow's feature by containerDemo: the repository cards of Fennec Persistence (H2 in the container, mapping derived from the contact model, persistence unit, JPA repository). The flow only names the repository; the runtime decides where it lives.",
-	"daanse.jdbc.datasource.h2.DataSource~cards": {
-		"identifier": "/tmp/fennec/cards"
+	"// what": "The runtime side of the flow person-store, as the portal provides it: the values of the variables of the feature (the H2 template of emf-repo in the catalog, applied by the resolver) and the secrets, mounted as files in /run/secrets.",
+	"variables": {
+		"db.name": "/tmp/fennec/cards"
 	},
-	"fennec.jpa.EORMMappingService~cards": {
-		"fennec.jpa.eorm.model.target": "(emf.nsURI=http://example.de/contact/1.0)",
-		"fennec.jpa.eorm.eClasses": ["Card", "Email", "Phone"],
-		"fennec.jpa.eorm.mappingName": "cards"
-	},
-	"fennec.jpa.EMPersistenceUnit~cards": {
-		"fennec.jpa.persistenceUnitName": "cards",
-		"fennec.jpa.mapping.target": "(fennec.jpa.eorm.mapping=cards)",
-		"fennec.jpa.ext.eclipselink.ddl-generation": "create-or-extend-tables"
-	},
-	"fennec.repository.jpa~cards": {
-		"repositoryId": "cards",
-		"unit.target": "(osgi.unit.name=cards)"
+	"secrets": {
+		"db.password": "demo-only"
 	}
 }

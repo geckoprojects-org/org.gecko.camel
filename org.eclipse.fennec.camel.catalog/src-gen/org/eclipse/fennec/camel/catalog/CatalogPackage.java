@@ -43,7 +43,7 @@ import org.osgi.annotation.versioning.ProviderType;
  * @generated
  */
 @ProviderType
-@EPackage(uri = CatalogPackage.eNS_URI, fingerprint = "fp1:afb2f4572e1f12a221b336aca809045ef4e6cd21fbb9237727ffafc593013cbc", genModel = "/model/camel-catalog.genmodel", genModelSourceLocations = {"model/camel-catalog.genmodel","org.eclipse.fennec.camel.catalog/model/camel-catalog.genmodel"}, ecore = "/model/camel-catalog.ecore", ecoreSourceLocations = "/model/camel-catalog.ecore")
+@EPackage(uri = CatalogPackage.eNS_URI, fingerprint = "fp1:1122e39e8216c7c49ebd2939e1bdc3eb58e10952cef0f33948c3bb1bd20e184b", genModel = "/model/camel-catalog.genmodel", genModelSourceLocations = {"model/camel-catalog.genmodel","org.eclipse.fennec.camel.catalog/model/camel-catalog.genmodel"}, ecore = "/model/camel-catalog.ecore", ecoreSourceLocations = "/model/camel-catalog.ecore")
 public interface CatalogPackage extends org.eclipse.emf.ecore.EPackage {
 	/**
 	 * The package name.
@@ -1016,13 +1016,22 @@ public interface CatalogPackage extends org.eclipse.emf.ecore.EPackage {
 	int COMPONENT_TWIN__HEADERS = 21;
 
 	/**
+	 * The feature id for the '<em><b>Templates</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int COMPONENT_TWIN__TEMPLATES = 22;
+
+	/**
 	 * The number of structural features of the '<em>Component Twin</em>' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int COMPONENT_TWIN_FEATURE_COUNT = 22;
+	int COMPONENT_TWIN_FEATURE_COUNT = 23;
 
 	/**
 	 * The number of operations of the '<em>Component Twin</em>' class.
@@ -1434,6 +1443,189 @@ public interface CatalogPackage extends org.eclipse.emf.ecore.EPackage {
 	int COMPONENT_HULL_OPERATION_COUNT = 0;
 
 	/**
+	 * The meta object id for the '{@link org.eclipse.fennec.camel.catalog.impl.RuntimeTemplateImpl <em>Runtime Template</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see org.eclipse.fennec.camel.catalog.impl.RuntimeTemplateImpl
+	 * @see org.eclipse.fennec.camel.catalog.impl.CatalogPackageImpl#getRuntimeTemplate()
+	 * @generated
+	 */
+	int RUNTIME_TEMPLATE = 15;
+
+	/**
+	 * The feature id for the '<em><b>Name</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int RUNTIME_TEMPLATE__NAME = 0;
+
+	/**
+	 * The feature id for the '<em><b>Description</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int RUNTIME_TEMPLATE__DESCRIPTION = 1;
+
+	/**
+	 * The feature id for the '<em><b>Adapter</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int RUNTIME_TEMPLATE__ADAPTER = 2;
+
+	/**
+	 * The feature id for the '<em><b>Variables</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int RUNTIME_TEMPLATE__VARIABLES = 3;
+
+	/**
+	 * The feature id for the '<em><b>Configurations</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int RUNTIME_TEMPLATE__CONFIGURATIONS = 4;
+
+	/**
+	 * The number of structural features of the '<em>Runtime Template</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int RUNTIME_TEMPLATE_FEATURE_COUNT = 5;
+
+	/**
+	 * The number of operations of the '<em>Runtime Template</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int RUNTIME_TEMPLATE_OPERATION_COUNT = 0;
+
+	/**
+	 * The meta object id for the '{@link org.eclipse.fennec.camel.catalog.impl.TemplateVariableImpl <em>Template Variable</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see org.eclipse.fennec.camel.catalog.impl.TemplateVariableImpl
+	 * @see org.eclipse.fennec.camel.catalog.impl.CatalogPackageImpl#getTemplateVariable()
+	 * @generated
+	 */
+	int TEMPLATE_VARIABLE = 16;
+
+	/**
+	 * The feature id for the '<em><b>Name</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int TEMPLATE_VARIABLE__NAME = 0;
+
+	/**
+	 * The feature id for the '<em><b>Description</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int TEMPLATE_VARIABLE__DESCRIPTION = 1;
+
+	/**
+	 * The feature id for the '<em><b>Secret</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int TEMPLATE_VARIABLE__SECRET = 2;
+
+	/**
+	 * The feature id for the '<em><b>Default Value</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int TEMPLATE_VARIABLE__DEFAULT_VALUE = 3;
+
+	/**
+	 * The number of structural features of the '<em>Template Variable</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int TEMPLATE_VARIABLE_FEATURE_COUNT = 4;
+
+	/**
+	 * The number of operations of the '<em>Template Variable</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int TEMPLATE_VARIABLE_OPERATION_COUNT = 0;
+
+	/**
+	 * The meta object id for the '{@link org.eclipse.fennec.camel.catalog.impl.TemplateConfigurationImpl <em>Template Configuration</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see org.eclipse.fennec.camel.catalog.impl.TemplateConfigurationImpl
+	 * @see org.eclipse.fennec.camel.catalog.impl.CatalogPackageImpl#getTemplateConfiguration()
+	 * @generated
+	 */
+	int TEMPLATE_CONFIGURATION = 17;
+
+	/**
+	 * The feature id for the '<em><b>Pid</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int TEMPLATE_CONFIGURATION__PID = 0;
+
+	/**
+	 * The feature id for the '<em><b>Properties</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int TEMPLATE_CONFIGURATION__PROPERTIES = 1;
+
+	/**
+	 * The number of structural features of the '<em>Template Configuration</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int TEMPLATE_CONFIGURATION_FEATURE_COUNT = 2;
+
+	/**
+	 * The number of operations of the '<em>Template Configuration</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int TEMPLATE_CONFIGURATION_OPERATION_COUNT = 0;
+
+	/**
 	 * The meta object id for the '{@link org.eclipse.fennec.camel.catalog.ArtifactOrigin <em>Artifact Origin</em>}' enum.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -1441,7 +1633,7 @@ public interface CatalogPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @see org.eclipse.fennec.camel.catalog.impl.CatalogPackageImpl#getArtifactOrigin()
 	 * @generated
 	 */
-	int ARTIFACT_ORIGIN = 15;
+	int ARTIFACT_ORIGIN = 18;
 
 	/**
 	 * The meta object id for the '{@link org.eclipse.fennec.camel.catalog.AttributeType <em>Attribute Type</em>}' enum.
@@ -1451,7 +1643,7 @@ public interface CatalogPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @see org.eclipse.fennec.camel.catalog.impl.CatalogPackageImpl#getAttributeType()
 	 * @generated
 	 */
-	int ATTRIBUTE_TYPE = 16;
+	int ATTRIBUTE_TYPE = 19;
 
 	/**
 	 * The meta object id for the '{@link org.eclipse.fennec.camel.catalog.ComponentKind <em>Component Kind</em>}' enum.
@@ -1461,7 +1653,7 @@ public interface CatalogPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @see org.eclipse.fennec.camel.catalog.impl.CatalogPackageImpl#getComponentKind()
 	 * @generated
 	 */
-	int COMPONENT_KIND = 17;
+	int COMPONENT_KIND = 20;
 
 	/**
 	 * The meta object id for the '{@link org.eclipse.fennec.camel.catalog.SupportLevel <em>Support Level</em>}' enum.
@@ -1471,7 +1663,7 @@ public interface CatalogPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @see org.eclipse.fennec.camel.catalog.impl.CatalogPackageImpl#getSupportLevel()
 	 * @generated
 	 */
-	int SUPPORT_LEVEL = 18;
+	int SUPPORT_LEVEL = 21;
 
 	/**
 	 * The meta object id for the '{@link org.eclipse.fennec.camel.catalog.OptionKind <em>Option Kind</em>}' enum.
@@ -1481,7 +1673,7 @@ public interface CatalogPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @see org.eclipse.fennec.camel.catalog.impl.CatalogPackageImpl#getOptionKind()
 	 * @generated
 	 */
-	int OPTION_KIND = 19;
+	int OPTION_KIND = 22;
 
 
 	/**
@@ -2321,6 +2513,17 @@ public interface CatalogPackage extends org.eclipse.emf.ecore.EPackage {
 	EReference getComponentTwin_Headers();
 
 	/**
+	 * Returns the meta object for the containment reference list '{@link org.eclipse.fennec.camel.catalog.ComponentTwin#getTemplates <em>Templates</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Templates</em>'.
+	 * @see org.eclipse.fennec.camel.catalog.ComponentTwin#getTemplates()
+	 * @see #getComponentTwin()
+	 * @generated
+	 */
+	EReference getComponentTwin_Templates();
+
+	/**
 	 * Returns the meta object for class '{@link org.eclipse.fennec.camel.catalog.Option <em>Option</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -2711,6 +2914,157 @@ public interface CatalogPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @generated
 	 */
 	EAttribute getComponentHull_Resolver();
+
+	/**
+	 * Returns the meta object for class '{@link org.eclipse.fennec.camel.catalog.RuntimeTemplate <em>Runtime Template</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Runtime Template</em>'.
+	 * @see org.eclipse.fennec.camel.catalog.RuntimeTemplate
+	 * @generated
+	 */
+	EClass getRuntimeTemplate();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.eclipse.fennec.camel.catalog.RuntimeTemplate#getName <em>Name</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Name</em>'.
+	 * @see org.eclipse.fennec.camel.catalog.RuntimeTemplate#getName()
+	 * @see #getRuntimeTemplate()
+	 * @generated
+	 */
+	EAttribute getRuntimeTemplate_Name();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.eclipse.fennec.camel.catalog.RuntimeTemplate#getDescription <em>Description</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Description</em>'.
+	 * @see org.eclipse.fennec.camel.catalog.RuntimeTemplate#getDescription()
+	 * @see #getRuntimeTemplate()
+	 * @generated
+	 */
+	EAttribute getRuntimeTemplate_Description();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.eclipse.fennec.camel.catalog.RuntimeTemplate#getAdapter <em>Adapter</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Adapter</em>'.
+	 * @see org.eclipse.fennec.camel.catalog.RuntimeTemplate#getAdapter()
+	 * @see #getRuntimeTemplate()
+	 * @generated
+	 */
+	EAttribute getRuntimeTemplate_Adapter();
+
+	/**
+	 * Returns the meta object for the containment reference list '{@link org.eclipse.fennec.camel.catalog.RuntimeTemplate#getVariables <em>Variables</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Variables</em>'.
+	 * @see org.eclipse.fennec.camel.catalog.RuntimeTemplate#getVariables()
+	 * @see #getRuntimeTemplate()
+	 * @generated
+	 */
+	EReference getRuntimeTemplate_Variables();
+
+	/**
+	 * Returns the meta object for the containment reference list '{@link org.eclipse.fennec.camel.catalog.RuntimeTemplate#getConfigurations <em>Configurations</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Configurations</em>'.
+	 * @see org.eclipse.fennec.camel.catalog.RuntimeTemplate#getConfigurations()
+	 * @see #getRuntimeTemplate()
+	 * @generated
+	 */
+	EReference getRuntimeTemplate_Configurations();
+
+	/**
+	 * Returns the meta object for class '{@link org.eclipse.fennec.camel.catalog.TemplateVariable <em>Template Variable</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Template Variable</em>'.
+	 * @see org.eclipse.fennec.camel.catalog.TemplateVariable
+	 * @generated
+	 */
+	EClass getTemplateVariable();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.eclipse.fennec.camel.catalog.TemplateVariable#getName <em>Name</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Name</em>'.
+	 * @see org.eclipse.fennec.camel.catalog.TemplateVariable#getName()
+	 * @see #getTemplateVariable()
+	 * @generated
+	 */
+	EAttribute getTemplateVariable_Name();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.eclipse.fennec.camel.catalog.TemplateVariable#getDescription <em>Description</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Description</em>'.
+	 * @see org.eclipse.fennec.camel.catalog.TemplateVariable#getDescription()
+	 * @see #getTemplateVariable()
+	 * @generated
+	 */
+	EAttribute getTemplateVariable_Description();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.eclipse.fennec.camel.catalog.TemplateVariable#isSecret <em>Secret</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Secret</em>'.
+	 * @see org.eclipse.fennec.camel.catalog.TemplateVariable#isSecret()
+	 * @see #getTemplateVariable()
+	 * @generated
+	 */
+	EAttribute getTemplateVariable_Secret();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.eclipse.fennec.camel.catalog.TemplateVariable#getDefaultValue <em>Default Value</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Default Value</em>'.
+	 * @see org.eclipse.fennec.camel.catalog.TemplateVariable#getDefaultValue()
+	 * @see #getTemplateVariable()
+	 * @generated
+	 */
+	EAttribute getTemplateVariable_DefaultValue();
+
+	/**
+	 * Returns the meta object for class '{@link org.eclipse.fennec.camel.catalog.TemplateConfiguration <em>Template Configuration</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Template Configuration</em>'.
+	 * @see org.eclipse.fennec.camel.catalog.TemplateConfiguration
+	 * @generated
+	 */
+	EClass getTemplateConfiguration();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.eclipse.fennec.camel.catalog.TemplateConfiguration#getPid <em>Pid</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Pid</em>'.
+	 * @see org.eclipse.fennec.camel.catalog.TemplateConfiguration#getPid()
+	 * @see #getTemplateConfiguration()
+	 * @generated
+	 */
+	EAttribute getTemplateConfiguration_Pid();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.eclipse.fennec.camel.catalog.TemplateConfiguration#getProperties <em>Properties</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Properties</em>'.
+	 * @see org.eclipse.fennec.camel.catalog.TemplateConfiguration#getProperties()
+	 * @see #getTemplateConfiguration()
+	 * @generated
+	 */
+	EAttribute getTemplateConfiguration_Properties();
 
 	/**
 	 * Returns the meta object for enum '{@link org.eclipse.fennec.camel.catalog.ArtifactOrigin <em>Artifact Origin</em>}'.
@@ -3424,6 +3778,14 @@ public interface CatalogPackage extends org.eclipse.emf.ecore.EPackage {
 		EReference COMPONENT_TWIN__HEADERS = eINSTANCE.getComponentTwin_Headers();
 
 		/**
+		 * The meta object literal for the '<em><b>Templates</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference COMPONENT_TWIN__TEMPLATES = eINSTANCE.getComponentTwin_Templates();
+
+		/**
 		 * The meta object literal for the '{@link org.eclipse.fennec.camel.catalog.impl.OptionImpl <em>Option</em>}' class.
 		 * <!-- begin-user-doc -->
 		 * <!-- end-user-doc -->
@@ -3718,6 +4080,124 @@ public interface CatalogPackage extends org.eclipse.emf.ecore.EPackage {
 		 * @generated
 		 */
 		EAttribute COMPONENT_HULL__RESOLVER = eINSTANCE.getComponentHull_Resolver();
+
+		/**
+		 * The meta object literal for the '{@link org.eclipse.fennec.camel.catalog.impl.RuntimeTemplateImpl <em>Runtime Template</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see org.eclipse.fennec.camel.catalog.impl.RuntimeTemplateImpl
+		 * @see org.eclipse.fennec.camel.catalog.impl.CatalogPackageImpl#getRuntimeTemplate()
+		 * @generated
+		 */
+		EClass RUNTIME_TEMPLATE = eINSTANCE.getRuntimeTemplate();
+
+		/**
+		 * The meta object literal for the '<em><b>Name</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute RUNTIME_TEMPLATE__NAME = eINSTANCE.getRuntimeTemplate_Name();
+
+		/**
+		 * The meta object literal for the '<em><b>Description</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute RUNTIME_TEMPLATE__DESCRIPTION = eINSTANCE.getRuntimeTemplate_Description();
+
+		/**
+		 * The meta object literal for the '<em><b>Adapter</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute RUNTIME_TEMPLATE__ADAPTER = eINSTANCE.getRuntimeTemplate_Adapter();
+
+		/**
+		 * The meta object literal for the '<em><b>Variables</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference RUNTIME_TEMPLATE__VARIABLES = eINSTANCE.getRuntimeTemplate_Variables();
+
+		/**
+		 * The meta object literal for the '<em><b>Configurations</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference RUNTIME_TEMPLATE__CONFIGURATIONS = eINSTANCE.getRuntimeTemplate_Configurations();
+
+		/**
+		 * The meta object literal for the '{@link org.eclipse.fennec.camel.catalog.impl.TemplateVariableImpl <em>Template Variable</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see org.eclipse.fennec.camel.catalog.impl.TemplateVariableImpl
+		 * @see org.eclipse.fennec.camel.catalog.impl.CatalogPackageImpl#getTemplateVariable()
+		 * @generated
+		 */
+		EClass TEMPLATE_VARIABLE = eINSTANCE.getTemplateVariable();
+
+		/**
+		 * The meta object literal for the '<em><b>Name</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute TEMPLATE_VARIABLE__NAME = eINSTANCE.getTemplateVariable_Name();
+
+		/**
+		 * The meta object literal for the '<em><b>Description</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute TEMPLATE_VARIABLE__DESCRIPTION = eINSTANCE.getTemplateVariable_Description();
+
+		/**
+		 * The meta object literal for the '<em><b>Secret</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute TEMPLATE_VARIABLE__SECRET = eINSTANCE.getTemplateVariable_Secret();
+
+		/**
+		 * The meta object literal for the '<em><b>Default Value</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute TEMPLATE_VARIABLE__DEFAULT_VALUE = eINSTANCE.getTemplateVariable_DefaultValue();
+
+		/**
+		 * The meta object literal for the '{@link org.eclipse.fennec.camel.catalog.impl.TemplateConfigurationImpl <em>Template Configuration</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see org.eclipse.fennec.camel.catalog.impl.TemplateConfigurationImpl
+		 * @see org.eclipse.fennec.camel.catalog.impl.CatalogPackageImpl#getTemplateConfiguration()
+		 * @generated
+		 */
+		EClass TEMPLATE_CONFIGURATION = eINSTANCE.getTemplateConfiguration();
+
+		/**
+		 * The meta object literal for the '<em><b>Pid</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute TEMPLATE_CONFIGURATION__PID = eINSTANCE.getTemplateConfiguration_Pid();
+
+		/**
+		 * The meta object literal for the '<em><b>Properties</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute TEMPLATE_CONFIGURATION__PROPERTIES = eINSTANCE.getTemplateConfiguration_Properties();
 
 		/**
 		 * The meta object literal for the '{@link org.eclipse.fennec.camel.catalog.ArtifactOrigin <em>Artifact Origin</em>}' enum.

@@ -118,13 +118,29 @@ tasks.register("containerDemo") {
 		def reportDir = layout.buildDirectory.dir("demo/${demoFlow}").get().asFile
 		reportDir.mkdirs()
 		def launchedFeature = featureFile.asFile
+		// the runtime side, as the portal does it: values of the feature's variables (-v of the launcher),
+		// secrets as files in /run/secrets (read by the ConfigAdmin interpolation plugin), and
+		// configurations no template of the catalog covers (merged into the feature)
+		def launcherArgs = []
+		def secretsDir = new File(reportDir, "secrets")
+		project.delete(secretsDir)
+		secretsDir.mkdirs()
 		if (environmentFile.isFile()) {
-			def feature = new JsonSlurper().parse(featureFile.asFile)
-			def environment = new JsonSlurper().parse(environmentFile).findAll { !it.key.startsWith("//") }
-			feature.configurations = (feature.configurations ?: [:]) + environment
-			launchedFeature = new File(reportDir, "feature.json")
-			launchedFeature.text = JsonOutput.prettyPrint(JsonOutput.toJson(feature))
-			logger.lifecycle("Environment ${environmentFile.name}: ${environment.keySet()}")
+			def environment = new JsonSlurper().parse(environmentFile)
+			(environment.variables ?: [:]).each { k, v -> launcherArgs += ["-v", "${k}=${v}".toString()] }
+			(environment.secrets ?: [:]).each { k, v ->
+				def f = new File(secretsDir, k)
+				f.text = v.toString()
+				f.setReadable(true, false)
+			}
+			if (environment.configurations) {
+				def feature = new JsonSlurper().parse(featureFile.asFile)
+				feature.configurations = (feature.configurations ?: [:]) + environment.configurations
+				launchedFeature = new File(reportDir, "feature.json")
+				launchedFeature.text = JsonOutput.prettyPrint(JsonOutput.toJson(feature))
+			}
+			logger.lifecycle("Environment ${environmentFile.name}: variables ${(environment.variables ?: [:]).keySet()}, "
+				+ "secrets ${(environment.secrets ?: [:]).keySet()}, configurations ${(environment.configurations ?: [:]).keySet()}")
 		}
 		run(["podman", "rm", "-f", "-i", demoContainer], 60)
 		long start = System.nanoTime()
@@ -132,7 +148,8 @@ tasks.register("containerDemo") {
 		def started = run(["podman", "run", "-d", "--name", demoContainer, "--network", "host",
 			"-v", "${launchedFeature}:/feature/feature.json:ro".toString(),
 			"-v", "${repositoryDir.asFile}:/repository:ro".toString(),
-			runnerImageName], 60)
+			"-v", "${secretsDir}:/run/secrets:ro".toString(),
+			runnerImageName] + launcherArgs, 60)
 		if (started[0] != 0) {
 			throw new GradleException("Flow runner did not start:\n" + started[1])
 		}
