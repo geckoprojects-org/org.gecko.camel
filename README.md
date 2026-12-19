@@ -30,6 +30,11 @@ Flow (XMI)  --resolver-->  feature.json (bundles + the flow as configuration)
   (`OsgiCatalogResolver`). No bndlib. A flow's components, languages and data formats are its
   requirements; optional dependencies are taken when the catalog has a provider.
   The report gives the reason for every bundle.
+- **Executor features**: `Request.of(catalog, platform, id, version, flows)` resolves all flows of one
+  executor in one resolve over the union of their requirements; every reason names its flow.
+  `FeatureWriter.feature(resolution, Content.executor(id, digest, flows, templates))` writes one feature
+  with every flow as configuration and the runtime templates of all flows (`RuntimeTemplates.of(catalog,
+  flows)`), without the platform base (the launcher started it), for `FeatureRuntime.update`.
 - **Models**: a flow carries EMF objects with the data format `emf` (XMI or EMF binary). The
   property `nsURI` of the data format reference names the model; the model bundle is then a
   requirement of the flow like a component (capability `org.eclipse.emf.ecore.generated_package`).

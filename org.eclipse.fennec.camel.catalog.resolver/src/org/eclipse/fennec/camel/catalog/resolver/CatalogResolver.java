@@ -13,7 +13,11 @@
  */
 package org.eclipse.fennec.camel.catalog.resolver;
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Predicate;
 
 import org.eclipse.fennec.camel.catalog.Artifact;
@@ -53,6 +57,30 @@ public interface CatalogResolver {
 		 */
 		public static Request of(Catalog catalog, TargetPlatform platform, Flow flow) {
 			return new Request(catalog, platform, flow.getId(), flow.getVersion(), FunctionalRequirement.of(flow));
+		}
+
+		/**
+		 * The request for several flows that run together (one executor, one feature): one resolve over
+		 * the union of their functional requirements. Every requirement keeps its flow ("flow id, route
+		 * ..."), so the reasons of the result name the flow that pulled an artifact in.
+		 *
+		 * @param name id of the feature (e.g. the executor id)
+		 * @param version version of the feature
+		 * @param flows the flows, each with a distinct id
+		 */
+		public static Request of(Catalog catalog, TargetPlatform platform, String name, String version,
+				Collection<Flow> flows) {
+			List<FunctionalRequirement> union = new ArrayList<>();
+			Set<String> ids = new HashSet<>();
+			for (Flow flow : flows) {
+				if (!ids.add(flow.getId())) {
+					throw new IllegalArgumentException("Two flows with the id " + flow.getId());
+				}
+				for (FunctionalRequirement f : FunctionalRequirement.of(flow)) {
+					union.add(new FunctionalRequirement(f.namespace(), f.name(), "flow " + flow.getId() + ", " + f.usage()));
+				}
+			}
+			return new Request(catalog, platform, name, version, union);
 		}
 
 		public Request withoutOptional() {

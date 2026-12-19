@@ -19,9 +19,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 import org.eclipse.fennec.camel.catalog.Artifact;
@@ -104,6 +108,49 @@ public final class FeatureWriter {
 	 * @param templates the applied templates of the flow, or null
 	 */
 	public static String feature(Resolution resolution, String catalogDigest, String flowXmi, RuntimeTemplates.Applied templates) {
+		Map<String, String> flows = flowXmi == null ? Map.of() : Map.of(resolution.request().name(), flowXmi);
+		return feature(resolution, new Content(featureId(resolution), "Flow " + resolution.request().name(), catalogDigest,
+				flows, templates, false));
+	}
+
+	/**
+	 * What a feature carries beside the bundles of a resolution.
+	 *
+	 * @param id the feature id, e.g. {@code org.iwoms.flow:<executor-id>:<n>}
+	 * @param name the feature name
+	 * @param catalogDigest SHA-256 of the catalog file resolved against, or null
+	 * @param flows flow id to flow XMI ({@code FlowXmi.toFeatureXmi}), in
+	 *            order; each becomes the configuration {@value #EXECUTOR_PID}~flow-id
+	 * @param templates the applied templates of all flows, or null
+	 * @param withoutPlatform leave out the bundles of the platform base: a feature on top of the base
+	 *            feature the launcher started (not complete, no launch-framework extension)
+	 */
+	public record Content(String id, String name, String catalogDigest, Map<String, String> flows,
+			RuntimeTemplates.Applied templates, boolean withoutPlatform) {
+
+		public Content {
+			Objects.requireNonNull(id, "id");
+			name = name == null ? id : name;
+			flows = flows == null ? Map.of() : Collections.unmodifiableMap(new LinkedHashMap<>(flows));
+		}
+
+		/**
+		 * The feature of an executor: all its flows and their templates, on top of the base feature.
+		 */
+		public static Content executor(String id, String catalogDigest, Map<String, String> flows,
+				RuntimeTemplates.Applied templates) {
+			return new Content(id, "Flow executor " + id, catalogDigest, flows, templates, true);
+		}
+	}
+
+	/**
+	 * A resolution as feature JSON with the given id, flows and runtime templates (see {@link Content}).
+	 * For an executor: a resolution of the request over all its flows ({@code Request.of(catalog, platform,
+	 * id, version, flows)}) and the templates of all flows ({@code RuntimeTemplates.of(catalog, flows)}).
+	 */
+	public static String feature(Resolution resolution, Content content) {
+		String catalogDigest = content.catalogDigest();
+		RuntimeTemplates.Applied templates = content.templates();
 		if (templates != null && !templates.isApplied()) {
 			throw new IllegalArgumentException("Templates not applied: " + templates.failure());
 		}
@@ -115,11 +162,11 @@ public final class FeatureWriter {
 		StringBuilder sb = new StringBuilder();
 		sb.append("{\n");
 		sb.append("\t\"feature-resource-version\": \"1.0\",\n");
-		sb.append("\t\"id\": ").append(string(featureId(resolution))).append(",\n");
-		sb.append("\t\"name\": ").append(string("Flow " + resolution.request().name())).append(",\n");
+		sb.append("\t\"id\": ").append(string(content.id())).append(",\n");
+		sb.append("\t\"name\": ").append(string(content.name())).append(",\n");
 		sb.append("\t\"description\": ").append(string("Resolved from catalog " + resolution.request().catalog().getName()
 				+ " for target platform " + resolution.request().platform().getName())).append(",\n");
-		sb.append("\t\"complete\": true,\n");
+		sb.append("\t\"complete\": ").append(!content.withoutPlatform()).append(",\n");
 		if (withTemplates && !templates.variables().isEmpty()) {
 			sb.append("\t\"variables\": {\n");
 			List<TemplateVariable> variables = new ArrayList<>(templates.variables().values());
@@ -132,7 +179,8 @@ public final class FeatureWriter {
 			sb.append("\t},\n");
 		}
 		sb.append("\t\"bundles\": [\n");
-		List<Resolved> bundles = ordered(resolution);
+		List<Resolved> bundles = ordered(resolution).stream()
+				.filter(r -> !content.withoutPlatform() || r.reason() != Reason.PLATFORM).toList();
 		for (int i = 0; i < bundles.size(); i++) {
 			Resolved r = bundles.get(i);
 			sb.append("\t\t{\n");
@@ -143,10 +191,8 @@ public final class FeatureWriter {
 		}
 		sb.append("\t],\n");
 		List<String> configurations = new ArrayList<>();
-		if (flowXmi != null) {
-			configurations.add("\t\t" + string(EXECUTOR_PID + "~" + resolution.request().name()) + ": {\n"
-					+ "\t\t\t\"flow\": " + string(flowXmi) + "\n\t\t}");
-		}
+		content.flows().forEach((flowId, flowXmi) -> configurations.add("\t\t" + string(EXECUTOR_PID + "~" + flowId)
+				+ ": {\n" + "\t\t\t\"flow\": " + string(flowXmi) + "\n\t\t}"));
 		if (withTemplates) {
 			templates.configurations().forEach((pid, properties) -> configurations.add("\t\t" + string(pid) + ": " + properties));
 		}
@@ -156,14 +202,16 @@ public final class FeatureWriter {
 			sb.append("\t},\n");
 		}
 		sb.append("\t\"extensions\": {\n");
-		sb.append("\t\t\"launch-framework\": {\n");
-		sb.append("\t\t\t\"kind\": \"mandatory\",\n");
-		sb.append("\t\t\t\"type\": \"artifacts\",\n");
-		sb.append("\t\t\t\"artifacts\": [\n");
-		sb.append("\t\t\t\t{\n\t\t\t\t\t\"id\": ").append(string(resolution.request().platform().getFramework()))
-				.append("\n\t\t\t\t}\n");
-		sb.append("\t\t\t]\n");
-		sb.append("\t\t},\n");
+		if (!content.withoutPlatform()) {
+			sb.append("\t\t\"launch-framework\": {\n");
+			sb.append("\t\t\t\"kind\": \"mandatory\",\n");
+			sb.append("\t\t\t\"type\": \"artifacts\",\n");
+			sb.append("\t\t\t\"artifacts\": [\n");
+			sb.append("\t\t\t\t{\n\t\t\t\t\t\"id\": ").append(string(resolution.request().platform().getFramework()))
+					.append("\n\t\t\t\t}\n");
+			sb.append("\t\t\t]\n");
+			sb.append("\t\t},\n");
+		}
 		sb.append("\t\t\"fennec-catalog\": {\n");
 		sb.append("\t\t\t\"kind\": \"optional\",\n");
 		sb.append("\t\t\t\"type\": \"json\",\n");
@@ -172,6 +220,9 @@ public final class FeatureWriter {
 		sb.append("\t\t\t\t\"version\": ").append(string(String.valueOf(catalog.getVersion()))).append(",\n");
 		sb.append("\t\t\t\t\"camelVersion\": ").append(string(catalog.getCamelVersion())).append(",\n");
 		sb.append("\t\t\t\t\"platform\": ").append(string(resolution.request().platform().getName()));
+		if (content.withoutPlatform()) {
+			sb.append(",\n\t\t\t\t\"base\": \"excluded: the bundles of the platform base come from the base feature\"");
+		}
 		if (catalogDigest != null) {
 			sb.append(",\n\t\t\t\t\"sha256\": ").append(string(catalogDigest));
 		}
@@ -196,7 +247,11 @@ public final class FeatureWriter {
 		sb.append("\t\t\t\"kind\": \"optional\",\n");
 		sb.append("\t\t\t\"type\": \"text\",\n");
 		sb.append("\t\t\t\"text\": [\n");
-		sb.append("\t\t\t\t\"bundles: fail on conflict (same group and artifact id, other version); the feature is complete and resolved as a whole\",\n");
+		sb.append("\t\t\t\t\"bundles: fail on conflict (same group and artifact id, other version); ")
+				.append(content.withoutPlatform()
+						? "the feature was resolved together with the base feature, which must be installed"
+						: "the feature is complete and resolved as a whole")
+				.append("\",\n");
 		sb.append("\t\t\t\t\"configurations: replace existing properties\"\n");
 		sb.append("\t\t\t]\n");
 		sb.append("\t\t}\n");

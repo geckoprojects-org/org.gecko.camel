@@ -14,9 +14,11 @@
 package org.eclipse.fennec.camel.catalog.resolver;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -90,17 +92,41 @@ public final class RuntimeTemplates {
 	 * Applies the templates of the catalog to the endpoints of a flow.
 	 */
 	public static Applied of(Catalog catalog, Flow flow) {
-		List<Endpoint> endpoints = new ArrayList<>();
-		for (Route route : flow.getRoutes()) {
-			if (route.getFrom() != null) {
-				endpoints.add(route.getFrom());
-			}
-			endpoints(route.getSteps(), endpoints);
-		}
+		return of(catalog, List.of(flow));
+	}
+
+	/**
+	 * Applies the templates of the catalog to the endpoints of several flows, for one feature (one
+	 * executor). Configurations are shared by PID; the same PID with other properties is a failure.
+	 * Variables are per feature: flows on the same backend share them (one database per executor); the
+	 * same variable name with another meaning (secret or not, other default) is a failure.
+	 */
+	public static Applied of(Catalog catalog, Collection<Flow> flows) {
+		boolean several = flows.size() > 1;
 		List<Use> uses = new ArrayList<>();
 		Map<String, String> configurations = new LinkedHashMap<>();
 		Map<String, TemplateVariable> variables = new LinkedHashMap<>();
 		Map<String, TemplateVariable> secrets = new LinkedHashMap<>();
+		for (Flow flow : flows) {
+			List<Endpoint> endpoints = new ArrayList<>();
+			for (Route route : flow.getRoutes()) {
+				if (route.getFrom() != null) {
+					endpoints.add(route.getFrom());
+				}
+				endpoints(route.getSteps(), endpoints);
+			}
+			String prefix = several ? "flow " + flow.getId() + ", " : "";
+			String failure = apply(catalog, endpoints, prefix, uses, configurations, variables, secrets);
+			if (failure != null) {
+				return failure(failure);
+			}
+		}
+		return new Applied(uses, configurations, variables, secrets, null);
+	}
+
+	private static String apply(Catalog catalog, List<Endpoint> endpoints, String prefix, List<Use> uses,
+			Map<String, String> configurations, Map<String, TemplateVariable> variables,
+			Map<String, TemplateVariable> secrets) {
 		for (Endpoint endpoint : endpoints) {
 			Optional<ComponentTwin> twin = catalog.getComponents().stream()
 					.filter(c -> c.getKind() == ComponentKind.COMPONENT && c.getName().equals(endpoint.getScheme()))
@@ -108,19 +134,19 @@ public final class RuntimeTemplates {
 			if (twin.isEmpty() || twin.get().getTemplates().isEmpty()) {
 				continue;
 			}
-			String where = endpoint.getScheme() + ":" + endpoint.getPath();
+			String where = prefix + endpoint.getScheme() + ":" + endpoint.getPath();
 			String backend = parameter(endpoint, BACKEND);
 			List<RuntimeTemplate> templates = twin.get().getTemplates();
 			RuntimeTemplate template;
 			if (backend != null) {
 				template = templates.stream().filter(t -> backend.equals(t.getName())).findFirst().orElse(null);
 				if (template == null) {
-					return failure(where + ": no template for backend " + backend + " (" + names(templates) + ")");
+					return where + ": no template for backend " + backend + " (" + names(templates) + ")";
 				}
 			} else if (templates.size() == 1) {
 				template = templates.get(0);
 			} else {
-				return failure(where + ": choose the backend with the parameter " + BACKEND + " (" + names(templates) + ")");
+				return where + ": choose the backend with the parameter " + BACKEND + " (" + names(templates) + ")";
 			}
 			if (uses.stream().noneMatch(u -> u.component().equals(endpoint.getScheme()) && u.path().equals(endpoint.getPath())
 					&& u.template() == template)) {
@@ -133,18 +159,23 @@ public final class RuntimeTemplates {
 					pid = substitute(c.getPid(), endpoint, false);
 					properties = substitute(c.getProperties(), endpoint, true);
 				} catch (IllegalArgumentException e) {
-					return failure(where + ", template " + template.getName() + ": " + e.getMessage());
+					return where + ", template " + template.getName() + ": " + e.getMessage();
 				}
 				String existing = configurations.putIfAbsent(pid, properties);
 				if (existing != null && !existing.equals(properties)) {
-					return failure(where + ": configuration " + pid + " differs from the one of another endpoint");
+					return where + ": configuration " + pid + " differs from the one of another endpoint";
 				}
 			}
 			for (TemplateVariable v : template.getVariables()) {
+				TemplateVariable other = variables.containsKey(v.getName()) ? variables.get(v.getName()) : secrets.get(v.getName());
+				if (other != null && (other.isSecret() != v.isSecret() || !Objects.equals(other.getDefaultValue(), v.getDefaultValue()))) {
+					return where + ", template " + template.getName() + ": variable " + v.getName()
+							+ " means something else in another template";
+				}
 				(v.isSecret() ? secrets : variables).putIfAbsent(v.getName(), v);
 			}
 		}
-		return new Applied(uses, configurations, variables, secrets, null);
+		return null;
 	}
 
 	private static Applied failure(String failure) {
