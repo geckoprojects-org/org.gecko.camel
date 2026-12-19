@@ -18,15 +18,17 @@
 
 # The main key on purpose: without it the bnd Gradle plugin infers -runrequires from this project's
 # test bundle. base.bndrun and test.bndrun add -runrequires.base and -runrequires.test.
+# The client needs only a ClientBuilder (osgitech.rest, ClientBuilderComponent). The servlet whiteboard
+# and Jetty still come in: client.rest uses the XMI providers of services.xmi.codec.jakartars, whose
+# @JakartarsExtension components require osgi.implementation=osgi.jakartars (a whiteboard). To be
+# removed in emf.services (see #42), not here.
 -runrequires: \
 	bnd.identity;id=org.eclipse.fennec.camel.ddsr,\
 	bnd.identity;id=org.eclipse.fennec.services.client.java,\
 	bnd.identity;id=org.eclipse.fennec.services.client.rest,\
 	bnd.identity;id=org.eclipse.fennec.services.xmi.codec.jakartars,\
 	bnd.identity;id=org.eclipse.osgitech.rest,\
-	bnd.identity;id=org.eclipse.osgitech.rest.servlet.whiteboard,\
-	bnd.identity;id=org.eclipse.osgitech.rest.sse,\
-	bnd.identity;id=org.apache.felix.http.jetty12
+	bnd.identity;id=org.eclipse.osgitech.rest.sse
 -runbundles: \
 	camel-api;version='[4.18.4,4.18.5)',\
 	camel-base;version='[4.18.4,4.18.5)',\
