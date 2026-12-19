@@ -1,0 +1,9 @@
+// executor.bndrun (the runtime of the executor container) is checked like a gate: its -runbundles
+// must stay as checked in. After a deliberate change: resolve.executor -PupdatePlatform
+tasks.named("resolve.executor") {
+	failOnChanges = !providers.gradleProperty("updatePlatform").isPresent()
+	inputs.files("executor.bndrun", "base.bndrun")
+}
+tasks.named("check") {
+	dependsOn "resolve.executor"
+}

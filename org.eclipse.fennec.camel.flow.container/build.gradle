@@ -202,3 +202,98 @@ tasks.register("containerDemo") {
 		}
 	}
 }
+
+// The executor container (standard mode, #35): the runner launches the base feature of the executor
+// (platform + Feature Runtime + deployer, written by the scanner), the executor's feature comes from
+// /feature/executor.json and is installed and updated in the running framework. The demo plays the
+// update states of the resolver test (executor-update-1..4: ticker; + persons; persons changed;
+// persons removed) and checks that ticker runs through all of them without a restart.
+def executorContainer = "fennec-executor-demo"
+def executorBaseFile = rootProject.layout.projectDirectory.file("org.eclipse.fennec.camel.catalog.scanner/generated/catalog/executor-base.json")
+def updatesDir = rootProject.layout.projectDirectory.dir("org.eclipse.fennec.camel.catalog.resolver/generated/flows")
+tasks.register("executorDemo") {
+	group = "container"
+	description = "Runs the executor container: base feature launched, the executor's feature installed and updated through the Feature Runtime"
+	dependsOn runnerImage, ":org.eclipse.fennec.camel.catalog.resolver:test"
+	outputs.upToDateWhen { false }
+	onlyIf {
+		if (!podmanAvailable()) {
+			logger.warn("Executor demo: Podman not found, skipped")
+			return false
+		}
+		return true
+	}
+	doLast {
+		def reportDir = layout.buildDirectory.dir("demo/executor").get().asFile
+		project.delete(reportDir)
+		def featureDir = new File(reportDir, "feature")
+		featureDir.mkdirs()
+		featureDir.setReadable(true, false)
+		featureDir.setExecutable(true, false)
+		def deploy = { int step ->
+			def next = new File(featureDir, "executor.json.next")
+			next.text = updatesDir.file("executor-update-${step}.json").asFile.text
+			next.setReadable(true, false)
+			Files.move(next.toPath(), new File(featureDir, "executor.json").toPath(),
+				java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE)
+		}
+		run(["podman", "rm", "-f", "-i", executorContainer], 60)
+		long start = System.nanoTime()
+		def started = run(["podman", "run", "-d", "--name", executorContainer,
+			"-e", "FEATURE_FILE=/base/feature.json",
+			"-v", "${executorBaseFile.asFile}:/base/feature.json:ro".toString(),
+			"-v", "${featureDir}:/feature:ro".toString(),
+			"-v", "${repositoryDir.asFile}:/repository:ro".toString(),
+			runnerImageName], 60)
+		if (started[0] != 0) {
+			throw new GradleException("Executor container did not start:\n" + started[1])
+		}
+		String logs = ""
+		def steps = []
+		def ms = { TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start) }
+		def awaitLog = { String what, String marker ->
+			long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(90)
+			while (System.nanoTime() < deadline) {
+				logs = run(["podman", "logs", executorContainer], 30)[1]
+				if (logs.contains(marker)) {
+					steps << String.format("  %-44s %6d ms", what, ms())
+					return
+				}
+				if (run(["podman", "container", "inspect", "-f", "{{.State.Running}}", executorContainer], 30)[1].trim() != "true") {
+					break
+				}
+				Thread.sleep(200)
+			}
+			new File(reportDir, "container.log").text = logs
+			throw new GradleException("Executor demo: ${what} not seen; log: ${new File(reportDir, 'container.log')}")
+		}
+		try {
+			awaitLog("base feature launched", "Started FeatureRuntime")
+			deploy(1)
+			awaitLog("1: ticker started", "Flow ticker 1.0.0 started")
+			deploy(2)
+			awaitLog("2: persons added", "Flow persons 1.0.0 started")
+			deploy(3)
+			awaitLog("3: persons replaced by 1.0.1", "Flow persons 1.0.1 started")
+			deploy(4)
+			awaitLog("4: persons removed", "update-test:1.0.4 updated")
+			Thread.sleep(1500)
+			logs = run(["podman", "logs", executorContainer], 30)[1]
+			def memory = run(["podman", "stats", "--no-stream", "--format", "{{.MemUsage}}", executorContainer], 30)[1].trim()
+			def tickerRestarts = logs.count("Flow ticker 1.0.0 stopped") + logs.count("Flow ticker 1.0.0 replaced")
+			def report = """Executor container ${runnerImageName} (base feature ${new groovy.json.JsonSlurper().parse(executorBaseFile.asFile).bundles.size()} bundles)
+${steps.join("\n")}
+  ticker stopped or replaced:                   ${tickerRestarts}
+  memory (podman stats):                        ${memory}
+"""
+			new File(reportDir, "demo-report.txt").text = report
+			new File(reportDir, "container.log").text = logs
+			logger.lifecycle(report)
+			if (tickerRestarts != 0) {
+				throw new GradleException("ticker was restarted by an update; log: ${new File(reportDir, 'container.log')}")
+			}
+		} finally {
+			run(["podman", "rm", "-f", "-i", executorContainer], 60)
+		}
+	}
+}

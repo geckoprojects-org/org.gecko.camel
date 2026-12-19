@@ -1,0 +1,28 @@
+Bundle-Name: Fennec Camel Flow Deployer Tests
+Bundle-Description: OSGi test of the executor runtime (org.eclipse.fennec.camel.platform/executor.bndrun): the deployer installs the feature of an executor through the Feature Runtime and updates it; a flow whose bundles and configuration stay keeps running, a changed flow is replaced alone, a removed flow goes with its bundles. The features are written by the resolver test (executor-update-*.json), the bundles come from the catalog repository of the scanner.
+
+Test-Cases: ${classes;HIERARCHY_INDIRECTLY_ANNOTATED;org.junit.platform.commons.annotation.Testable;CONCRETE}
+
+-library: enableOSGi-Test
+
+-buildpath: \
+	org.osgi.framework;version=latest,\
+	org.osgi.service.cm;version=latest,\
+	org.osgi.util.tracker;version=latest,\
+	org.osgi.service.feature;version=latest,\
+	org.osgi.service.featurelauncher;version=latest,\
+	org.eclipse.fennec.camel.flow;version=snapshot
+
+Private-Package: org.eclipse.fennec.camel.flow.deployer.tests
+
+# test bundle: nothing to publish
+-releaserepo:
+
+# the workspace bundles of the -runbundles, and the projects whose output the test reads: the
+# features (resolver test) and the catalog repository (scanner)
+-dependson: \
+	org.eclipse.fennec.camel.flow,\
+	org.eclipse.fennec.camel.flow.executor,\
+	org.eclipse.fennec.camel.flow.deployer,\
+	org.eclipse.fennec.camel.catalog.resolver,\
+	org.eclipse.fennec.camel.catalog.scanner

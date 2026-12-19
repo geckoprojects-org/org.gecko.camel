@@ -284,7 +284,8 @@ public class CatalogScanner {
 
 	/**
 	 * Arguments: {@code --inventory <file> --repo <dir> --out <file> --catalog-version <v> [--name <name>]
-	 * [--camel-version <v>] [--ee <ee>] [--platform <name:osname=..,processor=..>]... [--template <file>]...}
+	 * [--camel-version <v>] [--ee <ee>] [--platform <name:osname=..,processor=..>]... [--template <file>]...
+	 * [--executor-feature <file>]}
 	 */
 	public static void main(String[] args) throws Exception {
 		Map<String, List<String>> opts = new HashMap<>();
@@ -305,6 +306,12 @@ public class CatalogScanner {
 		long start = System.currentTimeMillis();
 		Catalog catalog = new CatalogScanner(System.out).scan(config);
 		save(catalog, config.output());
+		List<String> executorFeature = opts.get("--executor-feature");
+		if (executorFeature != null) {
+			Path file = Path.of(executorFeature.get(0));
+			int bundles = ExecutorBase.write(config.inventory(), config.repository(), config.version(), file);
+			System.out.printf("Executor base feature: %d bundles -> %s%n", bundles, file);
+		}
 		Map<ArtifactOrigin, Integer> origins = new LinkedHashMap<>();
 		catalog.getArtifacts().forEach(a -> origins.merge(a.getOrigin(), 1, Integer::sum));
 		Map<ComponentKind, Integer> kinds = new LinkedHashMap<>();

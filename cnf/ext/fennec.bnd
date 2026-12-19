@@ -88,6 +88,17 @@ javac.target: 21
 		poll.time=-1; \
 		name="Services"
 
+# Feature Runtime (eclipse-osgi-technology Feature Launcher) for the executor container: snapshots from
+# the Sonatype Central snapshot repository.
+-plugin.8d.FeatureLauncher: \
+	aQute.bnd.repository.maven.provider.MavenBndRepository; \
+		snapshotUrl="https://central.sonatype.com/repository/maven-snapshots/"; \
+		releaseUrl=https://repo.maven.apache.org/maven2/; \
+		index=${.}/featurelauncher.mvn; \
+		readOnly=true; \
+		poll.time=-1; \
+		name="FeatureLauncher"
+
 # Bundles not published anywhere yet, kept in the workspace with Maven layout (cnf/local); bnd
 # fetches them into the local Maven repository like any other release.
 -plugin.9.Local: \
