@@ -432,6 +432,72 @@ class CatalogResolverTest {
 		Files.writeString(flowsDir.resolve("person-store.txt"), FeatureWriter.report(r), StandardCharsets.UTF_8);
 	}
 
+	/**
+	 * The example flow of the messaging component (Gecko Messaging, in memory): random persons are
+	 * published as XMI on the channel persons; a consumer turns each into a vCard (QVT-O, M2T) and
+	 * publishes it on vcards, where a third route logs it. The messaging instance is configured by
+	 * the runtime.
+	 */
+	static Flow personMessaging() throws IOException {
+		FlowFactory f = FlowFactory.eINSTANCE;
+		Flow flow = f.createFlow();
+		flow.setId("person-messaging");
+		flow.setVersion("1.0.0");
+		flow.setName("Persons to vCards over OSGi Messaging");
+		Path examples = Path.of(System.getProperty("examples.dir"));
+		flow.getProperties().add(parameter("person2card", Files.readString(examples.resolve("Person2Card.qvto"))));
+		flow.getProperties().add(parameter("vcard", Files.readString(examples.resolve("vcard.mtl"))));
+
+		Route publish = f.createRoute();
+		publish.setId("publish");
+		Endpoint timer = endpoint("timer", "person");
+		timer.getParameters().add(parameter("period", "1000"));
+		publish.setFrom(timer);
+		publish.getSteps().add(to("demo", "person"));
+		Marshal toXmi = f.createMarshal();
+		toXmi.setDataFormat(emf("xmi"));
+		publish.getSteps().add(toXmi);
+		publish.getSteps().add(to("messaging", "persons", "target", "demo"));
+		flow.getRoutes().add(publish);
+
+		Route convert = f.createRoute();
+		convert.setId("convert");
+		Endpoint persons = endpoint("messaging", "persons");
+		persons.getParameters().add(parameter("target", "demo"));
+		convert.setFrom(persons);
+		Unmarshal fromXmi = f.createUnmarshal();
+		fromXmi.setDataFormat(emf("xmi"));
+		convert.getSteps().add(fromXmi);
+		convert.getSteps().add(to("qvto", "Person2Card", "source", "property:person2card",
+				FunctionalRequirement.MODEL_PROPERTY, ADDRESSBOOK + "," + CONTACT));
+		convert.getSteps().add(to("m2t", "vcard", FunctionalRequirement.MODEL_PROPERTY, CONTACT));
+		convert.getSteps().add(to("messaging", "vcards", "target", "demo"));
+		flow.getRoutes().add(convert);
+
+		Route print = f.createRoute();
+		print.setId("print");
+		Endpoint vcards = endpoint("messaging", "vcards");
+		vcards.getParameters().add(parameter("target", "demo"));
+		print.setFrom(vcards);
+		Log log = f.createLog();
+		log.setMessage("from ${header.CamelMessagingChannel}\n${bodyAs(String)}");
+		print.getSteps().add(log);
+		flow.getRoutes().add(print);
+		return flow;
+	}
+
+	@Test
+	void personMessaging_resolvesTheMessagingComponentWithTheInMemoryInstance() throws Exception {
+		Flow flow = personMessaging();
+		Resolution r = resolve(flow, "linux-x86_64");
+		assertTrue(r.isResolved(), r.failure());
+		assertEquals(Reason.FUNCTIONAL, reason(r, "org.eclipse.fennec.camel.messaging"));
+		assertTrue(bsns(r).contains("org.gecko.messaging.memory"), "the in-memory implementation is in the feature");
+		String json = FeatureWriter.feature(r, catalogDigest, FlowXmi.toXmi(flow));
+		Files.writeString(flowsDir.resolve("person-messaging.json"), json, StandardCharsets.UTF_8);
+		Files.writeString(flowsDir.resolve("person-messaging.txt"), FeatureWriter.report(r), StandardCharsets.UTF_8);
+	}
+
 	private static To to(String scheme, String path, String... parameters) {
 		To to = FlowFactory.eINSTANCE.createTo();
 		to.setEndpoint(endpoint(scheme, path));

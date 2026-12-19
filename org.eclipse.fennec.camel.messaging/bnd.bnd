@@ -1,0 +1,37 @@
+Bundle-Name: Fennec Camel Messaging
+Bundle-Description: OSGi Messaging (Gecko Messaging 2) in Camel flows: the component messaging (consumer: subscribes to a channel; producer: publishes to a channel) on the MessageSubscription/MessagePublisher services of a messaging instance (osgi.messaging.name), in memory, MQTT, AMQP ... alike. Registered as ComponentResolver service (component=messaging); the descriptors under META-INF describe it for the catalog.
+
+-buildpath: \
+	org.osgi.framework;version=latest,\
+	org.osgi.util.tracker;version=latest,\
+	org.osgi.util.promise;version=latest,\
+	org.osgi.util.pushstream;version=latest,\
+	org.osgi.service.component.annotations;version=latest,\
+	camel-api;version=latest,\
+	camel-support;version=latest,\
+	camel-util;version=latest,\
+	org.gecko.messaging.api;version=latest
+
+# plain JUnit: a messaging stand-in, a Camel context without OSGi
+-testpath: \
+	org.osgi.util.function;version=latest,\
+	camel-core-engine;version=latest,\
+	camel-base-engine;version=latest,\
+	camel-base;version=latest,\
+	camel-core-model;version=latest,\
+	camel-core-processor;version=latest,\
+	camel-core-reifier;version=latest,\
+	camel-core-languages;version=latest,\
+	camel-management-api;version=latest,\
+	camel-util-json;version=latest,\
+	camel-xml-jaxp;version=latest,\
+	camel-direct;version=latest,\
+	jakarta.xml.bind-api;version=latest,\
+	slf4j.api;version=latest,\
+	slf4j.simple;version=latest
+
+Private-Package: org.eclipse.fennec.camel.messaging
+
+# the catalog descriptors (no META-INF/services/org/apache/camel/component/messaging: the resolver is
+# a DS service, camel-core-osgi must not register its own)
+-includeresource: resources
