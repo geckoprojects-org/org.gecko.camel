@@ -43,7 +43,7 @@ import org.osgi.annotation.versioning.ProviderType;
  * @generated
  */
 @ProviderType
-@EPackage(uri = ContactPackage.eNS_URI, fingerprint = "fp1:6600478d87cd65678d57438acaad327af25692eaabf8ec899b695ce4eab3e8cb", genModel = "/model/contact.genmodel", genModelSourceLocations = {"model/contact.genmodel","org.eclipse.fennec.demo.contact/model/contact.genmodel"}, ecore = "/model/contact.ecore", ecoreSourceLocations = "/model/contact.ecore")
+@EPackage(uri = ContactPackage.eNS_URI, fingerprint = "fp1:c5a94edd1553ba8039ff51fa64ff60f794bf6713f606156cf45fb591ddf47b96", genModel = "/model/contact.genmodel", genModelSourceLocations = {"model/contact.genmodel","org.eclipse.fennec.demo.contact/model/contact.genmodel"}, ecore = "/model/contact.ecore", ecoreSourceLocations = "/model/contact.ecore")
 public interface ContactPackage extends org.eclipse.emf.ecore.EPackage {
 	/**
 	 * The package name.
@@ -88,13 +88,22 @@ public interface ContactPackage extends org.eclipse.emf.ecore.EPackage {
 	int CARD = 0;
 
 	/**
+	 * The feature id for the '<em><b>Id</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CARD__ID = 0;
+
+	/**
 	 * The feature id for the '<em><b>Formatted Name</b></em>' attribute.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int CARD__FORMATTED_NAME = 0;
+	int CARD__FORMATTED_NAME = 1;
 
 	/**
 	 * The feature id for the '<em><b>Given Name</b></em>' attribute.
@@ -103,7 +112,7 @@ public interface ContactPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int CARD__GIVEN_NAME = 1;
+	int CARD__GIVEN_NAME = 2;
 
 	/**
 	 * The feature id for the '<em><b>Family Name</b></em>' attribute.
@@ -112,7 +121,7 @@ public interface ContactPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int CARD__FAMILY_NAME = 2;
+	int CARD__FAMILY_NAME = 3;
 
 	/**
 	 * The feature id for the '<em><b>Birthday</b></em>' attribute.
@@ -121,7 +130,7 @@ public interface ContactPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int CARD__BIRTHDAY = 3;
+	int CARD__BIRTHDAY = 4;
 
 	/**
 	 * The feature id for the '<em><b>Emails</b></em>' containment reference list.
@@ -130,7 +139,7 @@ public interface ContactPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int CARD__EMAILS = 4;
+	int CARD__EMAILS = 5;
 
 	/**
 	 * The feature id for the '<em><b>Phones</b></em>' containment reference list.
@@ -139,7 +148,7 @@ public interface ContactPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int CARD__PHONES = 5;
+	int CARD__PHONES = 6;
 
 	/**
 	 * The number of structural features of the '<em>Card</em>' class.
@@ -148,7 +157,7 @@ public interface ContactPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int CARD_FEATURE_COUNT = 6;
+	int CARD_FEATURE_COUNT = 7;
 
 	/**
 	 * The number of operations of the '<em>Card</em>' class.
@@ -271,6 +280,17 @@ public interface ContactPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @generated
 	 */
 	EClass getCard();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.eclipse.fennec.demo.contact.Card#getId <em>Id</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Id</em>'.
+	 * @see org.eclipse.fennec.demo.contact.Card#getId()
+	 * @see #getCard()
+	 * @generated
+	 */
+	EAttribute getCard_Id();
 
 	/**
 	 * Returns the meta object for the attribute '{@link org.eclipse.fennec.demo.contact.Card#getFormattedName <em>Formatted Name</em>}'.
@@ -444,6 +464,14 @@ public interface ContactPackage extends org.eclipse.emf.ecore.EPackage {
 		 * @generated
 		 */
 		EClass CARD = eINSTANCE.getCard();
+
+		/**
+		 * The meta object literal for the '<em><b>Id</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute CARD__ID = eINSTANCE.getCard_Id();
 
 		/**
 		 * The meta object literal for the '<em><b>Formatted Name</b></em>' attribute feature.

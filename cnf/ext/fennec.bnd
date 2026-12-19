@@ -55,6 +55,17 @@ javac.target: 21
 		poll.time=-1; \
 		name="Models"
 
+# Persistence of EMF objects (Eclipse Fennec Persistence: JPA repository on EclipseLink, H2 through
+# Eclipse Daanse), curated like the adapters: the JPA/H2 part only, no MongoDB or PostgreSQL.
+-plugin.8.Persistence: \
+	aQute.bnd.repository.maven.provider.MavenBndRepository; \
+		snapshotUrl="https://central.sonatype.com/repository/maven-snapshots/"; \
+		releaseUrl=https://repo.maven.apache.org/maven2/; \
+		index=${.}/persistence.mvn; \
+		readOnly=true; \
+		poll.time=-1; \
+		name="Persistence"
+
 # Bundles not published anywhere yet, kept in the workspace with Maven layout (cnf/local); bnd
 # fetches them into the local Maven repository like any other release.
 -plugin.9.Local: \

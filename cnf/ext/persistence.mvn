@@ -1,0 +1,37 @@
+# Eclipse Fennec Persistence (emf.persistence-jpa): the JPA repository on EclipseLink with H2, and
+# what it brings along. Snapshot versions while it has no release. Taken from the runbundles of its
+# workspace library (fennecPersistence), without MongoDB, PostgreSQL and the codec.
+#
+# Repository API, query/command/expression models, JPA backend
+org.eclipse.fennec.persistence:org.eclipse.fennec.persistence:0.1.0-SNAPSHOT
+org.eclipse.fennec.persistence:org.eclipse.fennec.persistence.capabilities:0.1.0-SNAPSHOT
+org.eclipse.fennec.persistence:org.eclipse.fennec.persistence.eclipselink:0.1.0-SNAPSHOT
+org.eclipse.fennec.persistence:org.eclipse.fennec.persistence.orm:0.1.0-SNAPSHOT
+org.eclipse.fennec.persistence:org.eclipse.fennec.persistence.pushstreams:0.1.0-SNAPSHOT
+org.eclipse.fennec.persistence:org.eclipse.fennec.persistence.query:0.1.0-SNAPSHOT
+org.eclipse.fennec.persistence:org.eclipse.fennec.persistence.repository:0.1.0-SNAPSHOT
+org.eclipse.fennec.persistence:org.eclipse.fennec.persistence.repository.jpa:0.1.0-SNAPSHOT
+org.eclipse.fennec.persistence:org.eclipse.fennec.query.model:0.1.0-SNAPSHOT
+org.eclipse.fennec.persistence:org.eclipse.fennec.command.model:0.1.0-SNAPSHOT
+org.eclipse.fennec.persistence:org.eclipse.fennec.expression.model:0.1.0-SNAPSHOT
+org.eclipse.fennec.persistence:org.eclipse.fennec.expression.ocl:0.1.0-SNAPSHOT
+org.eclipse.fennec.emf:org.eclipse.fennec.emf.osgi.metadata:1.1.0-SNAPSHOT
+org.eclipse.fennec.emf:org.eclipse.fennec.emf.osgi.eobject.registry:1.1.0-SNAPSHOT
+#
+# EclipseLink 5 (JPA 3.2) and the ASM it weaves with
+jakarta.persistence:jakarta.persistence-api:3.2.0
+org.eclipse.persistence:org.eclipse.persistence.core:5.0.2
+org.eclipse.persistence:org.eclipse.persistence.jpa:5.0.2
+org.eclipse.persistence:org.eclipse.persistence.jpa.jpql:5.0.2
+org.eclipse.persistence:org.eclipse.persistence.moxy:5.0.2
+org.eclipse.parsson:jakarta.json:1.1.9
+org.ow2.asm:asm:9.11.1
+org.ow2.asm:asm-commons:9.11.1
+org.ow2.asm:asm-tree:9.11.1
+org.ow2.asm:asm-analysis:9.11.1
+org.ow2.asm:asm-util:9.11.1
+#
+# H2 through the Daanse data source factory
+com.h2database:h2:2.5.252
+org.eclipse.daanse:org.eclipse.daanse.jdbc.datasource.common:0.0.1-SNAPSHOT
+org.eclipse.daanse:org.eclipse.daanse.jdbc.datasource.h2:0.0.1-SNAPSHOT

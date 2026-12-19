@@ -139,7 +139,7 @@ public class ContactPackageImpl extends EPackageImpl implements ContactPackage {
 	 * @generated
 	 */
 	@Override
-	public EAttribute getCard_FormattedName() {
+	public EAttribute getCard_Id() {
 		return (EAttribute)cardEClass.getEStructuralFeatures().get(0);
 	}
 
@@ -149,7 +149,7 @@ public class ContactPackageImpl extends EPackageImpl implements ContactPackage {
 	 * @generated
 	 */
 	@Override
-	public EAttribute getCard_GivenName() {
+	public EAttribute getCard_FormattedName() {
 		return (EAttribute)cardEClass.getEStructuralFeatures().get(1);
 	}
 
@@ -159,7 +159,7 @@ public class ContactPackageImpl extends EPackageImpl implements ContactPackage {
 	 * @generated
 	 */
 	@Override
-	public EAttribute getCard_FamilyName() {
+	public EAttribute getCard_GivenName() {
 		return (EAttribute)cardEClass.getEStructuralFeatures().get(2);
 	}
 
@@ -169,7 +169,7 @@ public class ContactPackageImpl extends EPackageImpl implements ContactPackage {
 	 * @generated
 	 */
 	@Override
-	public EAttribute getCard_Birthday() {
+	public EAttribute getCard_FamilyName() {
 		return (EAttribute)cardEClass.getEStructuralFeatures().get(3);
 	}
 
@@ -179,8 +179,18 @@ public class ContactPackageImpl extends EPackageImpl implements ContactPackage {
 	 * @generated
 	 */
 	@Override
+	public EAttribute getCard_Birthday() {
+		return (EAttribute)cardEClass.getEStructuralFeatures().get(4);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public EReference getCard_Emails() {
-		return (EReference)cardEClass.getEStructuralFeatures().get(4);
+		return (EReference)cardEClass.getEStructuralFeatures().get(5);
 	}
 
 	/**
@@ -190,7 +200,7 @@ public class ContactPackageImpl extends EPackageImpl implements ContactPackage {
 	 */
 	@Override
 	public EReference getCard_Phones() {
-		return (EReference)cardEClass.getEStructuralFeatures().get(5);
+		return (EReference)cardEClass.getEStructuralFeatures().get(6);
 	}
 
 	/**
@@ -293,6 +303,7 @@ public class ContactPackageImpl extends EPackageImpl implements ContactPackage {
 
 		// Create classes and their features
 		cardEClass = createEClass(CARD);
+		createEAttribute(cardEClass, CARD__ID);
 		createEAttribute(cardEClass, CARD__FORMATTED_NAME);
 		createEAttribute(cardEClass, CARD__GIVEN_NAME);
 		createEAttribute(cardEClass, CARD__FAMILY_NAME);
@@ -343,6 +354,7 @@ public class ContactPackageImpl extends EPackageImpl implements ContactPackage {
 
 		// Initialize classes, features, and operations; add parameters
 		initEClass(cardEClass, Card.class, "Card", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getCard_Id(), ecorePackage.getEString(), "id", null, 0, 1, Card.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getCard_FormattedName(), ecorePackage.getEString(), "formattedName", null, 0, 1, Card.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getCard_GivenName(), ecorePackage.getEString(), "givenName", null, 0, 1, Card.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getCard_FamilyName(), ecorePackage.getEString(), "familyName", null, 0, 1, Card.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);

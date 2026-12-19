@@ -11,6 +11,7 @@
 import java.nio.file.Files
 import java.util.concurrent.TimeUnit
 
+import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
 
 def runnerImageName = "localhost/fennec-camel/flow-runner:latest"
@@ -25,11 +26,16 @@ def demoFlows = [
 	// an addressbook person back from Kafka (EMF binary) as generated Person: its toString
 	"person-roundtrip": "received org.eclipse.fennec.demo.addressbook.impl.PersonImpl",
 	// random persons over Kafka, transformed (QVT-O), checked (OCL) and written as vCard (M2T)
-	"person-vcard"    : "BEGIN:VCARD"
+	"person-vcard"    : "BEGIN:VCARD",
+	// persons transformed into cards and stored in a repository (JPA on H2): the id the repository assigned
+	"person-store"    : "stored card "
 ]
 def demoFlow = providers.gradleProperty("demoFlow").getOrElse("kafka-roundtrip")
 def featureFile = rootProject.layout.projectDirectory.file("org.eclipse.fennec.camel.catalog.resolver/generated/flows/${demoFlow}.json")
 def contextDir = layout.buildDirectory.dir("container")
+// The runtime's part of a demo: configurations the flow does not carry (e.g. the repository of
+// person-store), merged into the configurations of the flow's feature before it is launched.
+def environmentFile = file("environments/${demoFlow}.json")
 
 def run = { List<String> command, long timeoutSeconds ->
 	def process = new ProcessBuilder(command).redirectErrorStream(true).start()
@@ -91,7 +97,7 @@ runnerImage.configure { dependsOn ":org.eclipse.fennec.camel.catalog.scanner:sca
 
 tasks.register("containerDemo") {
 	group = "container"
-	description = "Runs a demo flow (-PdemoFlow=kafka-roundtrip|person-roundtrip|person-vcard) in the flow runner against Redpanda"
+	description = "Runs a demo flow (-PdemoFlow=kafka-roundtrip|person-roundtrip|person-vcard|person-store) in the flow runner against Redpanda"
 	dependsOn runnerImage, ":org.eclipse.fennec.camel.catalog.resolver:test", ":org.eclipse.fennec.camel.adapter.kafka:redpandaStart"
 	finalizedBy ":org.eclipse.fennec.camel.adapter.kafka:redpandaStop"
 	outputs.upToDateWhen { false }
@@ -109,11 +115,20 @@ tasks.register("containerDemo") {
 		}
 		def reportDir = layout.buildDirectory.dir("demo/${demoFlow}").get().asFile
 		reportDir.mkdirs()
+		def launchedFeature = featureFile.asFile
+		if (environmentFile.isFile()) {
+			def feature = new JsonSlurper().parse(featureFile.asFile)
+			def environment = new JsonSlurper().parse(environmentFile).findAll { !it.key.startsWith("//") }
+			feature.configurations = (feature.configurations ?: [:]) + environment
+			launchedFeature = new File(reportDir, "feature.json")
+			launchedFeature.text = JsonOutput.prettyPrint(JsonOutput.toJson(feature))
+			logger.lifecycle("Environment ${environmentFile.name}: ${environment.keySet()}")
+		}
 		run(["podman", "rm", "-f", "-i", demoContainer], 60)
 		long start = System.nanoTime()
 		// host network: the flow reaches Redpanda on localhost:29092 as the property of the flow says
 		def started = run(["podman", "run", "-d", "--name", demoContainer, "--network", "host",
-			"-v", "${featureFile.asFile}:/feature/feature.json:ro".toString(),
+			"-v", "${launchedFeature}:/feature/feature.json:ro".toString(),
 			"-v", "${repositoryDir.asFile}:/repository:ro".toString(),
 			runnerImageName], 60)
 		if (started[0] != 0) {

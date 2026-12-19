@@ -38,6 +38,10 @@ Flow (XMI)  --resolver-->  feature.json (bundles + the flow as configuration)
   `CamelOclDiagnostics`), the language `ocl` evaluates OCL with `self` = body, `m2t:<name>` makes
   text from it with a MOFM2T template. Transformation, rules and template are properties of the
   flow (`source=property:<name>`, default: the property named like the endpoint) or resource URIs.
+- **Persistence** (Eclipse Fennec Persistence): `emf-repo:<repositoryId>?operation=save|delete|get|all|count|find`
+  works on the `Repository` service with that id. The component brings the JPA backend (EclipseLink)
+  and H2; the repository itself (data source, mapping, persistence unit, repository) is configured
+  by the runtime, not by the flow (`containerDemo` merges `environments/<flow>.json` into the feature).
 - **Flow lifecycle**: per flow configuration the executor waits for the requirements, runs the
   routes once all are present, stops them when one goes and runs them again when it is back. A
   changed configuration replaces only that flow. Each flow has a `FlowStatus` service (`flow.id`,
@@ -56,9 +60,10 @@ Flow (XMI)  --resolver-->  feature.json (bundles + the flow as configuration)
 | `org.eclipse.fennec.camel.flow.container` | Flow runner image and the container demos |
 | `org.eclipse.fennec.camel.emf` | Camel data format `emf`: EObjects to XMI or EMF binary and back (Fennec EMF OSGi) |
 | `org.eclipse.fennec.camel.ocl`, `.qvto`, `.m2t` | Camel components (and language `ocl`) on the M2X engines: validation, transformation, text generation |
+| `org.eclipse.fennec.camel.persistence` | Camel component `emf-repo` on the repositories of Eclipse Fennec Persistence (JPA, H2) |
 | `org.eclipse.fennec.camel.demo` | Demo component `demo:person`: random addressbook persons for the example flows |
 | `org.eclipse.fennec.camel.platform` | Target platform: framework, execution environment, base (`base.bndrun`) |
-| `org.eclipse.fennec.camel.adapter.*` | Release gates: timer, log, kafka, pahomqtt5, ftp, minio, jackson, emf, ocl, qvto, m2t, demo; addressbook and contact (models) |
+| `org.eclipse.fennec.camel.adapter.*` | Release gates: timer, log, kafka, pahomqtt5, ftp, minio, jackson, emf, ocl, qvto, m2t, persistence, demo; addressbook and contact (models) |
 | `org.eclipse.fennec.camel.catalog` | Catalog model (digital twin of the components of a release) |
 | `org.eclipse.fennec.camel.catalog.scanner` | Builds the catalog and its repository from the release gate |
 | `org.eclipse.fennec.camel.catalog.resolver` | Resolves a flow against the catalog, writes feature and report |
@@ -70,7 +75,7 @@ Flow (XMI)  --resolver-->  feature.json (bundles + the flow as configuration)
 | `org.gecko.minio`, `org.gecko.minio.config`, `org.eclipse.fennec.minio.*` | MinIO client for OSGi and its example |
 
 The dependencies: `cnf/ext/central.mvn` (platform, tooling), `cnf/ext/adapters.mvn` (what the
-adapters bring), `cnf/ext/models.mvn` (the M2X engines), `cnf/ext/local.mvn` (bundles published
+adapters bring), `cnf/ext/models.mvn` (the M2X engines), `cnf/ext/persistence.mvn` (Fennec Persistence, JPA, H2), `cnf/ext/local.mvn` (bundles published
 nowhere, in `cnf/local`).
 
 ## Quick Start
@@ -89,6 +94,8 @@ nowhere, in `cnf/local`).
 ./gradlew :org.eclipse.fennec.camel.flow.container:containerDemo -PdemoFlow=person-vcard
                                                   # random persons over Kafka -> contact card (QVT-O)
                                                   # -> rules (OCL) -> vCard (M2T) in the log
+./gradlew :org.eclipse.fennec.camel.flow.container:containerDemo -PdemoFlow=person-store
+                                                  # persons -> cards (QVT-O) -> repository (JPA on H2)
 ```
 
 The kafka gate and the demo start Redpanda in Podman (`fennec-redpanda-gate`, localhost:29092);

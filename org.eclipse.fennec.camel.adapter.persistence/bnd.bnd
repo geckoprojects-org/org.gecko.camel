@@ -1,0 +1,28 @@
+Bundle-Name: Fennec Camel Adapter persistence
+Bundle-Description: Release gate of the persistence adapter: adapter.bndrun is its definition (base + adapter requirements, resolved -runbundles checked in), the OSGi test in this bundle proves it works. Camel component emf-repo (org.eclipse.fennec.camel.persistence): EMF objects in a repository of Eclipse Fennec Persistence, with the JPA backend (EclipseLink) and H2 (Eclipse Daanse data source); the repository is configured in the runtime.
+
+Test-Cases: ${classes;HIERARCHY_INDIRECTLY_ANNOTATED;org.junit.platform.commons.annotation.Testable;CONCRETE}
+
+-library: enableOSGi-Test, enableEMF
+
+-buildpath: \
+	org.osgi.framework;version=latest,\
+	org.osgi.service.cm;version=latest,\
+	org.osgi.util.tracker;version=latest,\
+	camel-api;version=latest,\
+	camel-core-osgi;version=latest,\
+	camel-core-engine;version=latest,\
+	camel-base-engine;version=latest,\
+	camel-base;version=latest,\
+	camel-core-model;version=latest,\
+	camel-support;version=latest,\
+	org.eclipse.fennec.demo.contact;version=snapshot
+
+Private-Package: org.eclipse.fennec.camel.adapter.persistence
+
+# test bundle of the release gate: nothing to publish
+-releaserepo:
+
+# the workspace bundles of the -runbundles (and of test.bndrun): built before the bndruns are resolved (a clean
+# checkout has no jars yet)
+-dependson: org.eclipse.fennec.camel.flow, org.eclipse.fennec.camel.flow.executor, org.eclipse.fennec.camel.persistence, org.eclipse.fennec.demo.contact

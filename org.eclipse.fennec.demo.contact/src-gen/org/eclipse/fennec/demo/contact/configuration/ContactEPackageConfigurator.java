@@ -41,7 +41,7 @@ public class ContactEPackageConfigurator implements EPackageConfigurator {
 	 * service property.
 	 * @generated
 	 */
-	public static final String FINGERPRINT = "fp1:6600478d87cd65678d57438acaad327af25692eaabf8ec899b695ce4eab3e8cb";
+	public static final String FINGERPRINT = "fp1:c5a94edd1553ba8039ff51fa64ff60f794bf6713f606156cf45fb591ddf47b96";
 
 	private ContactPackage ePackage;
 
