@@ -1,0 +1,15 @@
+Bundle-Name: Fennec Camel Flow Deployer
+Bundle-Description: The feature of an executor in the executor container: the base feature (platform, Feature Runtime, this bundle) is launched, the executor's feature (all its flows, written by the resolver without the platform) comes from a file and is installed, updated and removed through the Feature Runtime (OSGi Feature Launcher, spec 160). Bundles both features share stay, so a flow whose bundles stay keeps running across an update.
+
+-buildpath: \
+	org.osgi.service.component.annotations;version=latest,\
+	org.osgi.service.metatype.annotations;version=latest,\
+	org.osgi.service.feature;version=latest,\
+	org.osgi.service.featurelauncher;version=latest,\
+	com.grack.nanojson;version=latest,\
+	slf4j.api;version=latest
+
+-testpath: \
+	slf4j.simple;version=latest
+
+Private-Package: org.eclipse.fennec.camel.flow.deployer

@@ -550,6 +550,58 @@ class CatalogResolverTest {
 		Files.writeString(flowsDir.resolve("person-messaging.txt"), FeatureWriter.report(r), StandardCharsets.UTF_8);
 	}
 
+	/**
+	 * The example flow of the ddsr component: every 10 s the contract BrokerCatalog is read from the
+	 * DDSR broker (an operation the broker publishes about itself) and logged.
+	 */
+	static Flow contractLookup() {
+		FlowFactory f = FlowFactory.eINSTANCE;
+		Flow flow = f.createFlow();
+		flow.setId("contract-lookup");
+		flow.setVersion("1.0.0");
+		flow.setName("A contract from DDSR");
+		Route route = f.createRoute();
+		route.setId("lookup");
+		Endpoint timer = endpoint("timer", "lookup");
+		timer.getParameters().add(parameter("period", "10000"));
+		route.setFrom(timer);
+		SetBody name = f.createSetBody();
+		name.setExpression(expression("constant", "BrokerCatalog"));
+		route.getSteps().add(name);
+		route.getSteps().add(to("ddsr", "BrokerCatalog/getCatalogEntry", "arg.name", "${body}"));
+		Log log = f.createLog();
+		log.setMessage("contract ${body}");
+		route.getSteps().add(log);
+		flow.getRoutes().add(route);
+		return flow;
+	}
+
+	@Test
+	void contractLookup_resolvesTheDdsrClientAndItsTemplate() throws Exception {
+		Flow flow = contractLookup();
+		assertTrue(FunctionalRequirement.of(flow).stream()
+				.anyMatch(q -> q.namespace().equals(FunctionalRequirement.LANGUAGE) && q.name().equals("simple")),
+				"an arg. parameter is a simple expression");
+		Resolution r = resolve(flow, "linux-x86_64");
+		assertTrue(r.isResolved(), r.failure());
+		assertEquals(Reason.FUNCTIONAL, reason(r, "org.eclipse.fennec.camel.ddsr"));
+		for (String bsn : List.of("org.eclipse.fennec.services.client.java", "org.eclipse.fennec.services.client.rest",
+				"org.eclipse.osgitech.rest", "org.apache.felix.http.jetty12")) {
+			assertTrue(bsns(r).contains(bsn), bsn + " not in the feature");
+		}
+		RuntimeTemplates.Applied templates = RuntimeTemplates.of(catalog, flow);
+		assertTrue(templates.isApplied(), templates.failure());
+		assertEquals(List.of("org.eclipse.fennec.services.client.rest", "org.eclipse.fennec.services.client.rest.events",
+				"org.eclipse.fennec.services.client"), List.copyOf(templates.configurations().keySet()));
+		assertEquals(List.of("ddsr.url"), List.copyOf(templates.variables().keySet()));
+		String xmi = FlowXmi.toFeatureXmi(flow);
+		assertTrue(xmi.contains("name=\"arg.name\" value=\"$simple{body}\""), "the argument in the syntax of a feature");
+		String json = FeatureWriter.feature(r, catalogDigest, xmi, templates);
+		assertTrue(json.replace(" ", "").contains("\"broker.url\":\"${ddsr.url}\""), "the broker is a variable of the feature");
+		Files.writeString(flowsDir.resolve("contract-lookup.json"), json, StandardCharsets.UTF_8);
+		Files.writeString(flowsDir.resolve("contract-lookup.txt"), FeatureWriter.report(r, templates), StandardCharsets.UTF_8);
+	}
+
 	/** One executor runs person-store and person-messaging: one resolve, one feature on top of the base. */
 	@Test
 	void executor_resolvesAllItsFlowsAsOneFeature() throws Exception {
@@ -590,6 +642,80 @@ class CatalogResolverTest {
 		assertTrue(json.contains("\"" + FeatureWriter.id(artifact(r, "org.eclipse.fennec.camel.messaging")) + "\""));
 		Files.writeString(flowsDir.resolve("demo-executor.json"), json, StandardCharsets.UTF_8);
 		Files.writeString(flowsDir.resolve("demo-executor.txt"), FeatureWriter.report(r, templates), StandardCharsets.UTF_8);
+	}
+
+	/** A flow that only needs timer and log: it ticks. */
+	static Flow ticker() {
+		FlowFactory f = FlowFactory.eINSTANCE;
+		Flow flow = f.createFlow();
+		flow.setId("ticker");
+		flow.setVersion("1.0.0");
+		flow.setName("Ticks");
+		Route route = f.createRoute();
+		route.setId("tick");
+		Endpoint timer = endpoint("timer", "tick");
+		timer.getParameters().add(parameter("period", "500"));
+		route.setFrom(timer);
+		Log log = f.createLog();
+		log.setMessage("tick ${header.CamelTimerCounter}");
+		route.getSteps().add(log);
+		flow.getRoutes().add(route);
+		return flow;
+	}
+
+	/** A flow with bundles of its own (demo component, addressbook model): random persons. */
+	static Flow persons(String version, String message) {
+		FlowFactory f = FlowFactory.eINSTANCE;
+		Flow flow = f.createFlow();
+		flow.setId("persons");
+		flow.setVersion(version);
+		flow.setName("Random persons");
+		Route route = f.createRoute();
+		route.setId("person");
+		Endpoint timer = endpoint("timer", "person");
+		timer.getParameters().add(parameter("period", "500"));
+		route.setFrom(timer);
+		To person = f.createTo();
+		person.setEndpoint(endpoint("demo", "person"));
+		route.getSteps().add(person);
+		Log log = f.createLog();
+		log.setMessage(message);
+		route.getSteps().add(log);
+		flow.getRoutes().add(route);
+		return flow;
+	}
+
+	/**
+	 * The states of an executor across updates, for the test of the deployer in the executor
+	 * runtime (org.eclipse.fennec.camel.flow.deployer.tests): executor-update-1 runs ticker, 2 adds
+	 * persons (bundles of its own), 3 changes persons only (new version 1.0.1), 4 removes persons.
+	 */
+	@Test
+	void executor_theStatesOfAnUpdate() throws Exception {
+		List<List<Flow>> states = List.of(List.of(ticker()), List.of(ticker(), persons("1.0.0", "person ${body}")),
+				List.of(ticker(), persons("1.0.1", "changed person ${body}")), List.of(ticker()));
+		Set<String> tickerBundles = null;
+		for (int i = 0; i < states.size(); i++) {
+			List<Flow> flows = states.get(i);
+			String version = "1.0." + (i + 1);
+			Resolution r = resolver.resolve(Request.of(catalog, platform("linux-x86_64"), "update-test", version, flows));
+			assertTrue(r.isResolved(), r.failure());
+			Set<String> beyond = r.artifacts().stream().filter(a -> a.reason() != Reason.PLATFORM)
+					.map(a -> a.artifact().getBsn()).collect(Collectors.toSet());
+			if (tickerBundles == null) {
+				tickerBundles = beyond;
+			}
+			assertTrue(beyond.containsAll(tickerBundles), "the bundles of ticker stay in " + version);
+			assertEquals(flows.size() == 2, beyond.contains("org.eclipse.fennec.camel.demo"), version);
+			Map<String, String> xmi = new LinkedHashMap<>();
+			for (Flow flow : flows) {
+				xmi.put(flow.getId(), FlowXmi.toFeatureXmi(flow));
+			}
+			String json = FeatureWriter.feature(r, FeatureWriter.Content.executor(
+					"org.geckoprojects.camel.executor:update-test:" + version, catalogDigest, xmi,
+					RuntimeTemplates.of(catalog, flows)));
+			Files.writeString(flowsDir.resolve("executor-update-" + (i + 1) + ".json"), json, StandardCharsets.UTF_8);
+		}
 	}
 
 	@Test
