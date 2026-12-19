@@ -123,6 +123,9 @@ nowhere, in `cnf/local`).
 ./gradlew :org.eclipse.fennec.camel.catalog.resolver:test
                                                   # catalog, flows resolved, features and reports
                                                   # in org.eclipse.fennec.camel.catalog.resolver/generated/flows
+./gradlew :org.eclipse.fennec.camel.catalog.scanner:exportCatalog [-PcatalogVersion=1.0.0]
+                                                  # <name>-<version>.catalog + .sha256 (the digest the
+                                                  # features record) in catalog.scanner/generated/export
 ./gradlew :org.eclipse.fennec.camel.flow.container:containerDemo
                                                   # the kafka round trip flow in the flow runner
                                                   # against Redpanda (Podman)

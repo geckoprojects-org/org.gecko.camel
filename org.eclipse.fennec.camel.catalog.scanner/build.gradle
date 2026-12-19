@@ -121,3 +121,19 @@ tasks.register("scan", JavaExec) {
 	] + templates.collectMany { ["--template", it.path] }
 	inputs.files(templates)
 }
+
+// The catalog for shipping (the portal signs it into a package): <name>-<version>.catalog, byte for byte
+// the scanned catalog, plus <name>-<version>.catalog.sha256 (sha256sum format), the digest the features
+// record in their extension fennec-catalog.
+//   ./gradlew :org.eclipse.fennec.camel.catalog.scanner:exportCatalog [-PcatalogVersion=...]
+def exportDir = layout.buildDirectory.dir("export")
+tasks.register("exportCatalog", JavaExec) {
+	group = "fennec"
+	description = "Exports the catalog as <name>-<version>.catalog with its .sha256 into generated/export"
+	dependsOn "scan"
+	classpath = sourceSets.main.output + sourceSets.main.compileClasspath
+	mainClass = "org.eclipse.fennec.camel.catalog.scanner.CatalogExport"
+	args = [catalogFile.get().asFile.path, exportDir.get().asFile.path]
+	inputs.file(catalogFile)
+	outputs.dir(exportDir)
+}
