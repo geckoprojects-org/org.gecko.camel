@@ -7,4 +7,4 @@ Bundle-Description: The target platform of the Camel catalog: framework, executi
 
 # the workspace bundles of the -runbundles: built before the bndruns are resolved (a clean
 # checkout has no jars yet)
--dependson: org.eclipse.fennec.camel.flow, org.eclipse.fennec.camel.flow.executor
+-dependson: org.eclipse.fennec.camel.flow, org.eclipse.fennec.camel.flow.executor, org.eclipse.fennec.camel.flow.deployer
