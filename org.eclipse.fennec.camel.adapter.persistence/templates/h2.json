@@ -1,0 +1,39 @@
+{
+	"// what": "Runtime template of the component emf-repo on H2 (Fennec Persistence, JPA/EclipseLink, Daanse H2 data source). The resolver adds it to the feature of a flow that uses emf-repo (endpoint parameter backend=h2, or this template as the only one). @{path} is the repository id (path of the endpoint), @{nsURI} the model of the endpoint; ${name} are variables of the feature, $[secret:name] comes from the secrets directory of the runtime. Tested by the gate (PersistenceAdapterTest).",
+	"component": "emf-repo",
+	"name": "h2",
+	"description": "Repository on an embedded H2 database (file), tables created or extended from the model",
+	"variables": {
+		"db.name": {
+			"description": "The H2 database: a file path without extension (e.g. /data/cards) or mem:<name>"
+		},
+		"db.user": {
+			"description": "User of the database",
+			"default": "sa"
+		},
+		"db.password": {
+			"description": "Password of the database user",
+			"secret": true
+		}
+	},
+	"configurations": {
+		"daanse.jdbc.datasource.h2.DataSource~@{path}": {
+			"identifier": "${db.name}",
+			"username": "${db.user}",
+			".password": "$[secret:db.password]"
+		},
+		"fennec.jpa.EORMMappingService~@{path}": {
+			"fennec.jpa.eorm.model.target": "(emf.nsURI=@{nsURI})",
+			"fennec.jpa.eorm.mappingName": "@{path}"
+		},
+		"fennec.jpa.EMPersistenceUnit~@{path}": {
+			"fennec.jpa.persistenceUnitName": "@{path}",
+			"fennec.jpa.mapping.target": "(fennec.jpa.eorm.mapping=@{path})",
+			"fennec.jpa.ext.eclipselink.ddl-generation": "create-or-extend-tables"
+		},
+		"fennec.repository.jpa~@{path}": {
+			"repositoryId": "@{path}",
+			"unit.target": "(osgi.unit.name=@{path})"
+		}
+	}
+}

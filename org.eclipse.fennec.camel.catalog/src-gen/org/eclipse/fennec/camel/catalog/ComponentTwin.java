@@ -54,6 +54,7 @@ import org.osgi.annotation.versioning.ProviderType;
  *   <li>{@link org.eclipse.fennec.camel.catalog.ComponentTwin#getCapability <em>Capability</em>}</li>
  *   <li>{@link org.eclipse.fennec.camel.catalog.ComponentTwin#getOptions <em>Options</em>}</li>
  *   <li>{@link org.eclipse.fennec.camel.catalog.ComponentTwin#getHeaders <em>Headers</em>}</li>
+ *   <li>{@link org.eclipse.fennec.camel.catalog.ComponentTwin#getTemplates <em>Templates</em>}</li>
  * </ul>
  *
  * @see org.eclipse.fennec.camel.catalog.CatalogPackage#getComponentTwin()
@@ -551,5 +552,20 @@ public interface ComponentTwin extends EObject {
 	 * @generated
 	 */
 	EList<Header> getHeaders();
+
+	/**
+	 * Returns the value of the '<em><b>Templates</b></em>' containment reference list.
+	 * The list contents are of type {@link org.eclipse.fennec.camel.catalog.RuntimeTemplate}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * Configurations the runtime needs for this component, one template per backend (e.g. emf-repo on H2), curated with the adapter of the backend. A flow selects one with the endpoint parameter backend; the resolver adds it to the feature.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Templates</em>' containment reference list.
+	 * @see org.eclipse.fennec.camel.catalog.CatalogPackage#getComponentTwin_Templates()
+	 * @model containment="true"
+	 * @generated
+	 */
+	EList<RuntimeTemplate> getTemplates();
 
 } // ComponentTwin

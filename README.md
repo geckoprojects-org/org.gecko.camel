@@ -40,8 +40,18 @@ Flow (XMI)  --resolver-->  feature.json (bundles + the flow as configuration)
   flow (`source=property:<name>`, default: the property named like the endpoint) or resource URIs.
 - **Persistence** (Eclipse Fennec Persistence): `emf-repo:<repositoryId>?operation=save|delete|get|all|count|find`
   works on the `Repository` service with that id. The component brings the JPA backend (EclipseLink)
-  and H2; the repository itself (data source, mapping, persistence unit, repository) is configured
-  by the runtime, not by the flow (`containerDemo` merges `environments/<flow>.json` into the feature).
+  and H2; the repository itself (data source, mapping, persistence unit, repository) comes from the
+  **runtime template** of the adapter (`adapter.persistence/templates/h2.json`, selected with
+  `backend=h2`), which the resolver adds to the feature.
+- **Runtime templates and Feature variables:** an adapter may ship templates per backend
+  (`templates/<backend>.json`, tested by its gate). The scanner puts them on the twin of the component,
+  the resolver (`RuntimeTemplates`) instantiates them per endpoint (`@{path}`, `@{<parameter>}`) and
+  `FeatureWriter` writes their configurations, the **variables** of the feature (`${db.name}`, set by
+  the launcher with `-v name=value`) and the extension `fennec-runtime` (templates, variables,
+  secrets). Secrets stay references (`$[secret:db.password]`), read by the ConfigAdmin interpolation
+  plugin of the platform from `/run/secrets`. `containerDemo` takes values and secrets from
+  `environments/<flow>.json`, like the portal. The flow runner needs a Feature Launcher that keeps
+  `${…}` which are no variables (simple expressions in the flow XMI, Feature Service 159).
 - **Messaging** (OSGi Messaging, Gecko Messaging 2): `messaging:<channel>?target=<osgi.messaging.name>`
   consumes (subscription that follows the instance) and publishes; the body is the payload (bytes),
   message headers become Camel headers. The component brings the in-memory implementation; the

@@ -19,6 +19,8 @@ def snapshotProjects = bndruns.collectMany { f ->
 	(f.text =~ /(?m)^\s*([\w.\-]+);version=snapshot/).collect { it[1] }
 }.unique().findAll { rootProject.findProject(":" + it) != null }
 
+// runtime templates of the adapters (templates/<backend>.json), tested by their gate
+def templates = adapterDirs.collectMany { d -> (new File(d, "templates").listFiles() ?: []).findAll { it.name.endsWith(".json") }.sort { it.name } }
 def inventoryFile = layout.buildDirectory.file("catalog/inventory.tsv")
 def repository = layout.buildDirectory.dir("repository")
 def catalogFile = layout.buildDirectory.file("catalog/camel-4.18.4.catalog")
@@ -106,5 +108,6 @@ tasks.register("scan", JavaExec) {
 		"--platform", "linux-x86_64:osname=Linux,processor=x86-64",
 		"--platform", "linux-aarch64:osname=Linux,processor=aarch64",
 		"--out", catalogFile.get().asFile.path
-	]
+	] + templates.collectMany { ["--template", it.path] }
+	inputs.files(templates)
 }

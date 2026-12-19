@@ -162,6 +162,33 @@ public interface CatalogFactory extends EFactory {
 	ComponentHull createComponentHull();
 
 	/**
+	 * Returns a new object of class '<em>Runtime Template</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Runtime Template</em>'.
+	 * @generated
+	 */
+	RuntimeTemplate createRuntimeTemplate();
+
+	/**
+	 * Returns a new object of class '<em>Template Variable</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Template Variable</em>'.
+	 * @generated
+	 */
+	TemplateVariable createTemplateVariable();
+
+	/**
+	 * Returns a new object of class '<em>Template Configuration</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Template Configuration</em>'.
+	 * @generated
+	 */
+	TemplateConfiguration createTemplateConfiguration();
+
+	/**
 	 * Returns the package supported by this factory.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->

@@ -427,9 +427,36 @@ class CatalogResolverTest {
 			// a companion of the component, or required by another bundle first: in the feature either way
 			assertTrue(bsns(r).contains(backend), backend + " not in the feature");
 		}
-		String json = FeatureWriter.feature(r, catalogDigest, FlowXmi.toXmi(flow));
+		RuntimeTemplates.Applied templates = RuntimeTemplates.of(catalog, flow);
+		assertTrue(templates.isApplied(), templates.failure());
+		assertEquals(List.of("daanse.jdbc.datasource.h2.DataSource~cards", "fennec.jpa.EORMMappingService~cards",
+				"fennec.jpa.EMPersistenceUnit~cards", "fennec.repository.jpa~cards"),
+				List.copyOf(templates.configurations().keySet()), "both endpoints share the repository cards");
+		assertTrue(templates.configurations().get("fennec.jpa.EORMMappingService~cards").contains("(emf.nsURI=" + CONTACT + ")"),
+				"the model of the endpoint");
+		assertEquals(List.of("db.name", "db.user"), List.copyOf(templates.variables().keySet()));
+		assertEquals(List.of("db.password"), List.copyOf(templates.secrets().keySet()));
+		String json = FeatureWriter.feature(r, catalogDigest, FlowXmi.toFeatureXmi(flow), templates);
+		assertTrue(json.contains("\"db.name\": null"), "a variable without default must be set by the launcher");
+		assertTrue(json.contains("$[secret:db.password]"), "the secret stays a reference");
 		Files.writeString(flowsDir.resolve("person-store.json"), json, StandardCharsets.UTF_8);
-		Files.writeString(flowsDir.resolve("person-store.txt"), FeatureWriter.report(r), StandardCharsets.UTF_8);
+		Files.writeString(flowsDir.resolve("person-store.txt"), FeatureWriter.report(r, templates), StandardCharsets.UTF_8);
+	}
+
+	@Test
+	void personStore_anUnknownBackendIsNamed() throws Exception {
+		Flow flow = personStore();
+		Endpoint save = ((To) flow.getRoutes().get(0).getSteps().stream().filter(To.class::isInstance)
+				.filter(t -> "emf-repo".equals(((To) t).getEndpoint().getScheme())).findFirst().orElseThrow()).getEndpoint();
+		save.getParameters().add(parameter(RuntimeTemplates.BACKEND, "postgres"));
+		RuntimeTemplates.Applied templates = RuntimeTemplates.of(catalog, flow);
+		assertFalse(templates.isApplied());
+		assertTrue(templates.failure().contains("no template for backend postgres (h2)"), templates.failure());
+	}
+
+	@Test
+	void flowsWithoutTemplates_getNone() throws Exception {
+		assertTrue(RuntimeTemplates.of(catalog, personMessaging()).isEmpty());
 	}
 
 	/**
@@ -493,7 +520,7 @@ class CatalogResolverTest {
 		assertTrue(r.isResolved(), r.failure());
 		assertEquals(Reason.FUNCTIONAL, reason(r, "org.eclipse.fennec.camel.messaging"));
 		assertTrue(bsns(r).contains("org.gecko.messaging.memory"), "the in-memory implementation is in the feature");
-		String json = FeatureWriter.feature(r, catalogDigest, FlowXmi.toXmi(flow));
+		String json = FeatureWriter.feature(r, catalogDigest, FlowXmi.toFeatureXmi(flow));
 		Files.writeString(flowsDir.resolve("person-messaging.json"), json, StandardCharsets.UTF_8);
 		Files.writeString(flowsDir.resolve("person-messaging.txt"), FeatureWriter.report(r), StandardCharsets.UTF_8);
 	}
@@ -528,7 +555,7 @@ class CatalogResolverTest {
 				"org.eclipse.fennec.m2x.m2t.engine")) {
 			assertTrue(bsns(r).contains(engine), engine + " not in the feature");
 		}
-		String json = FeatureWriter.feature(r, catalogDigest, FlowXmi.toXmi(flow));
+		String json = FeatureWriter.feature(r, catalogDigest, FlowXmi.toFeatureXmi(flow));
 		Files.writeString(flowsDir.resolve("person-vcard.json"), json, StandardCharsets.UTF_8);
 		Files.writeString(flowsDir.resolve("person-vcard.txt"), FeatureWriter.report(r), StandardCharsets.UTF_8);
 	}
@@ -551,7 +578,7 @@ class CatalogResolverTest {
 		assertTrue(r.isResolved(), r.failure());
 		assertEquals(Reason.FUNCTIONAL, reason(r, "org.eclipse.fennec.camel.emf"));
 		assertEquals(Reason.FUNCTIONAL, reason(r, "org.eclipse.fennec.demo.model"));
-		String json = FeatureWriter.feature(r, catalogDigest, FlowXmi.toXmi(flow));
+		String json = FeatureWriter.feature(r, catalogDigest, FlowXmi.toFeatureXmi(flow));
 		assertTrue(json.contains("\"org.eclipse.fennec.camel.flow.executor~person-roundtrip\""), json);
 		Files.writeString(flowsDir.resolve("person-roundtrip.json"), json, StandardCharsets.UTF_8);
 		Files.writeString(flowsDir.resolve("person-roundtrip.txt"), FeatureWriter.report(r), StandardCharsets.UTF_8);
@@ -583,7 +610,7 @@ class CatalogResolverTest {
 		assertTrue(r.isResolved(), r.failure());
 		assertFalse(bsns(r).contains("camel-log"), "the log step is Camel core");
 		assertEquals(Reason.PLATFORM, reason(r, "org.eclipse.fennec.camel.flow.executor"));
-		String json = FeatureWriter.feature(r, catalogDigest, FlowXmi.toXmi(flow));
+		String json = FeatureWriter.feature(r, catalogDigest, FlowXmi.toFeatureXmi(flow));
 		assertTrue(json.contains("\"org.eclipse.fennec.camel.flow.executor~kafka-roundtrip\""), json);
 		Files.writeString(flowsDir.resolve("kafka-roundtrip.json"), json, StandardCharsets.UTF_8);
 		Files.writeString(flowsDir.resolve("kafka-roundtrip.txt"), FeatureWriter.report(r), StandardCharsets.UTF_8);
