@@ -1,0 +1,14 @@
+# The Feature Runtime of eclipse-osgi-technology (OSGi Feature Launcher, spec 160) for the executor
+# container: the base feature is launched, the executor's feature is installed and updated in the
+# running framework. Runtime, the lite (file system) artifact repository and the Feature Service of
+# the project, all on nanojson (from messaging.mvn). Snapshots while the project has no release.
+org.eclipse.osgi-technology.featurelauncher:runtime:1.0.0-SNAPSHOT
+org.eclipse.osgi-technology.featurelauncher:common.osgi:1.0.0-SNAPSHOT
+org.eclipse.osgi-technology.featurelauncher.repository:spi:1.0.0-SNAPSHOT
+org.eclipse.osgi-technology.featurelauncher.repository:common.osgi:1.0.0-SNAPSHOT
+org.eclipse.osgi-technology.featurelauncher.repository:lite:1.0.0-SNAPSHOT
+org.eclipse.osgi-technology.featurelauncher.repository:artifact.lite:1.0.0-SNAPSHOT
+org.eclipse.osgi-technology.featurelauncher.featureservice:featureservice:1.0.0-SNAPSHOT
+org.eclipse.osgi-technology.featurelauncher.featureservice:base:1.0.0-SNAPSHOT
+org.osgi:org.osgi.service.featurelauncher:1.0.0-SNAPSHOT
+org.osgi:org.osgi.service.feature:1.0.0

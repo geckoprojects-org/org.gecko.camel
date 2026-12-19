@@ -27,7 +27,7 @@ import java.util.Set;
 /**
  * The bundles of the release gate, as the inventory task of the build lists them from the resolved
  * bndruns: one line per bundle and role, {@code role TAB bsn TAB version TAB file TAB gav TAB root}.
- * Roles are {@code framework}, {@code base} and {@code adapter:<name>}; {@code root} marks the bundles
+ * Roles are {@code framework}, {@code base}, {@code executor} and {@code adapter:<name>}; {@code root} marks the bundles
  * an adapter requires by identity (its component bundle and deliberately shipped dependencies).
  */
 public record Inventory(List<Entry> entries) {
@@ -35,6 +35,8 @@ public record Inventory(List<Entry> entries) {
 	public static final String FRAMEWORK = "framework";
 	public static final String BASE = "base";
 	public static final String ADAPTER_PREFIX = "adapter:";
+	/** The bundles of the executor runtime beyond the base: into the repository, not into the catalog. */
+	public static final String EXECUTOR = "executor";
 
 	public record Entry(String role, String bsn, String version, Path file, MavenCoordinates coordinates, boolean root) {
 	}
@@ -75,11 +77,12 @@ public record Inventory(List<Entry> entries) {
 	}
 
 	/**
-	 * Every artifact once, by its Maven coordinates, in inventory order.
+	 * Every artifact of the catalog once, by its Maven coordinates, in inventory order: the executor
+	 * runtime only where the base or an adapter has the same bundle.
 	 */
 	public Map<String, Entry> artifacts() {
 		Map<String, Entry> result = new LinkedHashMap<>();
-		entries.forEach(e -> result.putIfAbsent(e.coordinates().toString(), e));
+		entries.stream().filter(e -> !e.role().equals(EXECUTOR)).forEach(e -> result.putIfAbsent(e.coordinates().toString(), e));
 		return result;
 	}
 

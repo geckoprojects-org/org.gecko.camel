@@ -1,0 +1,15 @@
+// The OSGi test of the executor runtime: test.bndrun (executor.bndrun + this test bundle) resolved at
+// build time; the features come from the resolver test, the repository from the scanner.
+def bndruns = files("test.bndrun", rootProject.file("org.eclipse.fennec.camel.platform/executor.bndrun"),
+	rootProject.file("org.eclipse.fennec.camel.platform/base.bndrun"))
+
+def resolveTask = tasks.named("resolve.test") {
+	outputBndrun = layout.buildDirectory.file("test.bndrun")
+	inputs.files(bndruns)
+}
+
+tasks.named("testOSGi") {
+	bndrun = resolveTask.flatMap { it.outputBndrun }
+	// the features of the update (written by the resolver test, which needs the scanned catalog)
+	dependsOn { [rootProject.findProject(":org.eclipse.fennec.camel.catalog.resolver")?.tasks?.findByName("test")].findAll { it != null } }
+}

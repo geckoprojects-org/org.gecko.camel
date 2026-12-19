@@ -4,6 +4,8 @@
 # (configuration of the flow executor). Further arguments go to the launcher, e.g. the values of the
 # feature's variables (-v name=value). Secrets are files in /run/secrets, referenced in configurations
 # as $[secret:name] and read by the ConfigAdmin interpolation plugin of the platform.
+# Executor container: FEATURE_FILE names the base feature of the executor (executor-base.json); its
+# deployer installs /feature/executor.json through the Feature Runtime and follows its changes.
 set -eu
 exec java -XX:MaxRAMPercentage=60 -XX:+DisableAttachMechanism \
   -cp /app/launcher.jar:/app/framework.jar \
