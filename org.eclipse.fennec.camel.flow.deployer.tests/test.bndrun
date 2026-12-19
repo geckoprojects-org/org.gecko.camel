@@ -1,0 +1,14 @@
+# The executor runtime plus the test bundle. Resolved at build time into generated/test.bndrun
+# (see build.gradle).
+
+-library: enableOSGi-Test
+
+-include: ~${.}/../org.eclipse.fennec.camel.platform/executor.bndrun
+
+-runrequires.test: \
+	bnd.identity;id='org.eclipse.fennec.camel.flow.deployer.tests'
+
+# where the test finds the features of the executor and the repository the deployer installs from
+-runproperties.test: \
+	executor.features=${workspace}/org.eclipse.fennec.camel.catalog.resolver/generated/flows,\
+	catalog.repository=${workspace}/org.eclipse.fennec.camel.catalog.scanner/generated/repository

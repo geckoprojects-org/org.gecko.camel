@@ -1,0 +1,6 @@
+{
+	"// what": "The runtime side of the flow contract-lookup: the DDSR broker the client talks to (the variable of the rest template of ddsr). The broker is the one of the ddsr gate, reached over the host network.",
+	"variables": {
+		"ddsr.url": "http://localhost:28887/ddsr/rest"
+	}
+}

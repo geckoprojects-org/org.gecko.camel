@@ -12,7 +12,10 @@ def platformDir = rootProject.layout.projectDirectory.dir("org.eclipse.fennec.ca
 def adapterDirs = rootProject.layout.projectDirectory.asFile.listFiles()
 	.findAll { it.isDirectory() && it.name.startsWith("org.eclipse.fennec.camel.adapter.") && new File(it, "adapter.bndrun").isFile() }
 	.sort { it.name }
-def bndruns = [platformDir.file("base.bndrun").asFile] + adapterDirs.collect { new File(it, "adapter.bndrun") }
+// executor.bndrun last: its bundles beyond the base go into the repository and into the base
+// feature of the executor container, not into the catalog
+def bndruns = [platformDir.file("base.bndrun").asFile] + adapterDirs.collect { new File(it, "adapter.bndrun") } +
+	[platformDir.file("executor.bndrun").asFile]
 
 // workspace bundles (wraps) the bndruns refer to with version=snapshot must be built first
 def snapshotProjects = bndruns.collectMany { f ->
@@ -24,6 +27,8 @@ def templates = adapterDirs.collectMany { d -> (new File(d, "templates").listFil
 def inventoryFile = layout.buildDirectory.file("catalog/inventory.tsv")
 def repository = layout.buildDirectory.dir("repository")
 def catalogFile = layout.buildDirectory.file("catalog/camel-4.18.4.catalog")
+// the base feature of the executor container (platform base + Feature Runtime + deployer)
+def executorFeatureFile = layout.buildDirectory.file("catalog/executor-base.json")
 
 def inventory = tasks.register("inventory") {
 	group = "fennec"
@@ -67,13 +72,17 @@ def inventory = tasks.register("inventory") {
 				lines << [role, c.bundleSymbolicName, c.version, c.file.canonicalPath, gav(c), root].join("\t")
 			}
 		}
+		def baseBsns = [] as Set
 		bndruns.each { File f ->
 			Run run = Run.createRun(ws, f)
 			try {
 				def roots = ((run.getProperty("-runrequires") ?: "") =~ /id=['"]?([\w.\-]+)/).collect { it[1] } as Set
-				if (f.parentFile.name == "org.eclipse.fennec.camel.platform") {
+				if (f.name == "executor.bndrun") {
+					add("executor", run.runbundles.findAll { !baseBsns.contains(it.bundleSymbolicName + ";" + it.version) }, [] as Set)
+				} else if (f.parentFile.name == "org.eclipse.fennec.camel.platform") {
 					add("framework", run.runFw, [] as Set)
 					add("base", run.runbundles, [] as Set)
+					run.runbundles.each { baseBsns << it.bundleSymbolicName + ";" + it.version }
 				} else {
 					add("adapter:" + f.parentFile.name.substring("org.eclipse.fennec.camel.adapter.".length()), run.runbundles, roots)
 				}
@@ -107,7 +116,8 @@ tasks.register("scan", JavaExec) {
 		"--ee", "JavaSE-21",
 		"--platform", "linux-x86_64:osname=Linux,processor=x86-64",
 		"--platform", "linux-aarch64:osname=Linux,processor=aarch64",
-		"--out", catalogFile.get().asFile.path
+		"--out", catalogFile.get().asFile.path,
+		"--executor-feature", executorFeatureFile.get().asFile.path
 	] + templates.collectMany { ["--template", it.path] }
 	inputs.files(templates)
 }

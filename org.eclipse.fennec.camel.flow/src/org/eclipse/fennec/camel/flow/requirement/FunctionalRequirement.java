@@ -26,6 +26,7 @@ import org.eclipse.fennec.camel.flow.Expression;
 import org.eclipse.fennec.camel.flow.Filter;
 import org.eclipse.fennec.camel.flow.Flow;
 import org.eclipse.fennec.camel.flow.Marshal;
+import org.eclipse.fennec.camel.flow.Property;
 import org.eclipse.fennec.camel.flow.Route;
 import org.eclipse.fennec.camel.flow.SetBody;
 import org.eclipse.fennec.camel.flow.SetHeader;
@@ -55,6 +56,12 @@ public record FunctionalRequirement(String namespace, String name, String usage)
 	public static final String MODEL = "org.eclipse.emf.ecore.generated_package";
 	/** The property of a data format reference or an endpoint that names the model(s) it works on. */
 	public static final String MODEL_PROPERTY = "nsURI";
+	/**
+	 * The prefix of endpoint parameters whose value is a simple expression (the arguments of ddsr:
+	 * {@code arg.<parameter>}): they require the language simple, and a feature writes them in the
+	 * syntax {@code $simple{...}} like every other simple expression.
+	 */
+	public static final String SIMPLE_PARAMETER_PREFIX = "arg.";
 
 	public static FunctionalRequirement component(String scheme, String usage) {
 		return new FunctionalRequirement(COMPONENT, scheme, usage);
@@ -129,7 +136,16 @@ public record FunctionalRequirement(String namespace, String name, String usage)
 			endpoint.getParameters().stream().filter(p -> MODEL_PROPERTY.equals(p.getName()) && p.getValue() != null)
 					.flatMap(p -> Arrays.stream(p.getValue().split(","))).map(String::trim).filter(uri -> !uri.isEmpty())
 					.forEach(uri -> add(model(uri, at), result));
+			if (endpoint.getParameters().stream().anyMatch(FunctionalRequirement::isSimple)) {
+				add(language("simple", at), result);
+			}
 		}
+	}
+
+	/** An endpoint parameter whose value is a simple expression (see {@link #SIMPLE_PARAMETER_PREFIX}). */
+	public static boolean isSimple(Property parameter) {
+		return parameter.getName() != null && parameter.getName().startsWith(SIMPLE_PARAMETER_PREFIX)
+				&& parameter.getValue() != null;
 	}
 
 	private static void expression(Expression expression, String at, Map<String, FunctionalRequirement> result) {
