@@ -92,9 +92,10 @@ public class CatalogScanner {
 	 * @param platforms the target platforms
 	 * @param repository the catalog repository with Maven layout
 	 * @param output the catalog XMI file
+	 * @param templates the runtime templates of the adapters ({@code <adapter project>/templates/*.json})
 	 */
 	public record Config(String name, String version, String camelVersion, Inventory inventory, String executionEnvironment,
-			List<PlatformSpec> platforms, LocalRepository repository, Path output) {
+			List<PlatformSpec> platforms, LocalRepository repository, Path output, List<Path> templates) {
 	}
 
 	private final CatalogFactory factory = CatalogFactory.eINSTANCE;
@@ -130,6 +131,18 @@ public class CatalogScanner {
 			List<ComponentTwin> t = camelMetadata.read(config.repository().path(e.coordinates()), a);
 			twins.put(a, t);
 			catalog.getComponents().addAll(t);
+		}
+
+		// runtime templates: curated and tested with the adapter, put on the twin of their component
+		for (Path file : config.templates()) {
+			String project = file.toAbsolutePath().getParent().getParent().getFileName().toString();
+			String adapter = project.substring(project.lastIndexOf('.') + 1);
+			TemplateReader.Template template = TemplateReader.read(file, adapter);
+			ComponentTwin twin = catalog.getComponents().stream()
+					.filter(c -> c.getKind() == ComponentKind.COMPONENT && template.component().equals(c.getName()))
+					.findFirst().orElseThrow(() -> new IllegalStateException(
+							file + ": no component " + template.component() + " in the catalog"));
+			twin.getTemplates().add(template.template());
 		}
 
 		// companions: what resolve.adapter proved the component bundle needs beyond the base
@@ -271,7 +284,7 @@ public class CatalogScanner {
 
 	/**
 	 * Arguments: {@code --inventory <file> --repo <dir> --out <file> --catalog-version <v> [--name <name>]
-	 * [--camel-version <v>] [--ee <ee>] [--platform <name:osname=..,processor=..>]...}
+	 * [--camel-version <v>] [--ee <ee>] [--platform <name:osname=..,processor=..>]... [--template <file>]...}
 	 */
 	public static void main(String[] args) throws Exception {
 		Map<String, List<String>> opts = new HashMap<>();
@@ -287,7 +300,8 @@ public class CatalogScanner {
 				opts.getOrDefault("--platform", List.of("linux-x86_64:osname=Linux,processor=x86-64")).stream()
 						.map(PlatformSpec::parse).toList(),
 				new LocalRepository(Path.of(one(opts, "--repo", null))),
-				Path.of(one(opts, "--out", null)));
+				Path.of(one(opts, "--out", null)),
+				opts.getOrDefault("--template", List.of()).stream().map(Path::of).toList());
 		long start = System.currentTimeMillis();
 		Catalog catalog = new CatalogScanner(System.out).scan(config);
 		save(catalog, config.output());

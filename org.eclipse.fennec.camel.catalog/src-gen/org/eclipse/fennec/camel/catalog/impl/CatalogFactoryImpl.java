@@ -82,6 +82,9 @@ public class CatalogFactoryImpl extends EFactoryImpl implements CatalogFactory {
 			case CatalogPackage.HEADER: return createHeader();
 			case CatalogPackage.TARGET_PLATFORM: return createTargetPlatform();
 			case CatalogPackage.COMPONENT_HULL: return createComponentHull();
+			case CatalogPackage.RUNTIME_TEMPLATE: return createRuntimeTemplate();
+			case CatalogPackage.TEMPLATE_VARIABLE: return createTemplateVariable();
+			case CatalogPackage.TEMPLATE_CONFIGURATION: return createTemplateConfiguration();
 			default:
 				throw new IllegalArgumentException("The class '" + eClass.getName() + "' is not a valid classifier");
 		}
@@ -285,6 +288,39 @@ public class CatalogFactoryImpl extends EFactoryImpl implements CatalogFactory {
 	public ComponentHull createComponentHull() {
 		ComponentHullImpl componentHull = new ComponentHullImpl();
 		return componentHull;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public RuntimeTemplate createRuntimeTemplate() {
+		RuntimeTemplateImpl runtimeTemplate = new RuntimeTemplateImpl();
+		return runtimeTemplate;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public TemplateVariable createTemplateVariable() {
+		TemplateVariableImpl templateVariable = new TemplateVariableImpl();
+		return templateVariable;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public TemplateConfiguration createTemplateConfiguration() {
+		TemplateConfigurationImpl templateConfiguration = new TemplateConfigurationImpl();
+		return templateConfiguration;
 	}
 
 	/**

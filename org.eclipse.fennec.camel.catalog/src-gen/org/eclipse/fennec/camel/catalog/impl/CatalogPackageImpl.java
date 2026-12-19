@@ -40,8 +40,11 @@ import org.eclipse.fennec.camel.catalog.Option;
 import org.eclipse.fennec.camel.catalog.OptionKind;
 import org.eclipse.fennec.camel.catalog.Repository;
 import org.eclipse.fennec.camel.catalog.Requirement;
+import org.eclipse.fennec.camel.catalog.RuntimeTemplate;
 import org.eclipse.fennec.camel.catalog.SupportLevel;
 import org.eclipse.fennec.camel.catalog.TargetPlatform;
+import org.eclipse.fennec.camel.catalog.TemplateConfiguration;
+import org.eclipse.fennec.camel.catalog.TemplateVariable;
 import org.eclipse.fennec.camel.catalog.WrapInstruction;
 
 /**
@@ -155,6 +158,27 @@ public class CatalogPackageImpl extends EPackageImpl implements CatalogPackage {
 	 * @generated
 	 */
 	private EClass componentHullEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass runtimeTemplateEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass templateVariableEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass templateConfigurationEClass = null;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -1027,6 +1051,16 @@ public class CatalogPackageImpl extends EPackageImpl implements CatalogPackage {
 	 * @generated
 	 */
 	@Override
+	public EReference getComponentTwin_Templates() {
+		return (EReference)componentTwinEClass.getEStructuralFeatures().get(22);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public EClass getOption() {
 		return optionEClass;
 	}
@@ -1387,6 +1421,146 @@ public class CatalogPackageImpl extends EPackageImpl implements CatalogPackage {
 	 * @generated
 	 */
 	@Override
+	public EClass getRuntimeTemplate() {
+		return runtimeTemplateEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getRuntimeTemplate_Name() {
+		return (EAttribute)runtimeTemplateEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getRuntimeTemplate_Description() {
+		return (EAttribute)runtimeTemplateEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getRuntimeTemplate_Adapter() {
+		return (EAttribute)runtimeTemplateEClass.getEStructuralFeatures().get(2);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getRuntimeTemplate_Variables() {
+		return (EReference)runtimeTemplateEClass.getEStructuralFeatures().get(3);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getRuntimeTemplate_Configurations() {
+		return (EReference)runtimeTemplateEClass.getEStructuralFeatures().get(4);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getTemplateVariable() {
+		return templateVariableEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getTemplateVariable_Name() {
+		return (EAttribute)templateVariableEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getTemplateVariable_Description() {
+		return (EAttribute)templateVariableEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getTemplateVariable_Secret() {
+		return (EAttribute)templateVariableEClass.getEStructuralFeatures().get(2);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getTemplateVariable_DefaultValue() {
+		return (EAttribute)templateVariableEClass.getEStructuralFeatures().get(3);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getTemplateConfiguration() {
+		return templateConfigurationEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getTemplateConfiguration_Pid() {
+		return (EAttribute)templateConfigurationEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getTemplateConfiguration_Properties() {
+		return (EAttribute)templateConfigurationEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public EEnum getArtifactOrigin() {
 		return artifactOriginEEnum;
 	}
@@ -1547,6 +1721,7 @@ public class CatalogPackageImpl extends EPackageImpl implements CatalogPackage {
 		createEReference(componentTwinEClass, COMPONENT_TWIN__CAPABILITY);
 		createEReference(componentTwinEClass, COMPONENT_TWIN__OPTIONS);
 		createEReference(componentTwinEClass, COMPONENT_TWIN__HEADERS);
+		createEReference(componentTwinEClass, COMPONENT_TWIN__TEMPLATES);
 
 		optionEClass = createEClass(OPTION);
 		createEAttribute(optionEClass, OPTION__NAME);
@@ -1587,6 +1762,23 @@ public class CatalogPackageImpl extends EPackageImpl implements CatalogPackage {
 		createEReference(componentHullEClass, COMPONENT_HULL__ARTIFACTS);
 		createEAttribute(componentHullEClass, COMPONENT_HULL__RESOLVED_AT);
 		createEAttribute(componentHullEClass, COMPONENT_HULL__RESOLVER);
+
+		runtimeTemplateEClass = createEClass(RUNTIME_TEMPLATE);
+		createEAttribute(runtimeTemplateEClass, RUNTIME_TEMPLATE__NAME);
+		createEAttribute(runtimeTemplateEClass, RUNTIME_TEMPLATE__DESCRIPTION);
+		createEAttribute(runtimeTemplateEClass, RUNTIME_TEMPLATE__ADAPTER);
+		createEReference(runtimeTemplateEClass, RUNTIME_TEMPLATE__VARIABLES);
+		createEReference(runtimeTemplateEClass, RUNTIME_TEMPLATE__CONFIGURATIONS);
+
+		templateVariableEClass = createEClass(TEMPLATE_VARIABLE);
+		createEAttribute(templateVariableEClass, TEMPLATE_VARIABLE__NAME);
+		createEAttribute(templateVariableEClass, TEMPLATE_VARIABLE__DESCRIPTION);
+		createEAttribute(templateVariableEClass, TEMPLATE_VARIABLE__SECRET);
+		createEAttribute(templateVariableEClass, TEMPLATE_VARIABLE__DEFAULT_VALUE);
+
+		templateConfigurationEClass = createEClass(TEMPLATE_CONFIGURATION);
+		createEAttribute(templateConfigurationEClass, TEMPLATE_CONFIGURATION__PID);
+		createEAttribute(templateConfigurationEClass, TEMPLATE_CONFIGURATION__PROPERTIES);
 
 		// Create enums
 		artifactOriginEEnum = createEEnum(ARTIFACT_ORIGIN);
@@ -1715,6 +1907,7 @@ public class CatalogPackageImpl extends EPackageImpl implements CatalogPackage {
 		initEReference(getComponentTwin_Capability(), this.getCapability(), null, "capability", null, 1, 1, ComponentTwin.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getComponentTwin_Options(), this.getOption(), null, "options", null, 0, -1, ComponentTwin.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getComponentTwin_Headers(), this.getHeader(), null, "headers", null, 0, -1, ComponentTwin.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getComponentTwin_Templates(), this.getRuntimeTemplate(), null, "templates", null, 0, -1, ComponentTwin.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(optionEClass, Option.class, "Option", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getOption_Name(), ecorePackage.getEString(), "name", null, 1, 1, Option.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
@@ -1755,6 +1948,23 @@ public class CatalogPackageImpl extends EPackageImpl implements CatalogPackage {
 		initEReference(getComponentHull_Artifacts(), this.getArtifact(), null, "artifacts", null, 0, -1, ComponentHull.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getComponentHull_ResolvedAt(), ecorePackage.getEDate(), "resolvedAt", null, 0, 1, ComponentHull.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getComponentHull_Resolver(), ecorePackage.getEString(), "resolver", null, 0, 1, ComponentHull.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(runtimeTemplateEClass, RuntimeTemplate.class, "RuntimeTemplate", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getRuntimeTemplate_Name(), ecorePackage.getEString(), "name", null, 1, 1, RuntimeTemplate.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getRuntimeTemplate_Description(), ecorePackage.getEString(), "description", null, 0, 1, RuntimeTemplate.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getRuntimeTemplate_Adapter(), ecorePackage.getEString(), "adapter", null, 0, 1, RuntimeTemplate.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getRuntimeTemplate_Variables(), this.getTemplateVariable(), null, "variables", null, 0, -1, RuntimeTemplate.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getRuntimeTemplate_Configurations(), this.getTemplateConfiguration(), null, "configurations", null, 0, -1, RuntimeTemplate.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(templateVariableEClass, TemplateVariable.class, "TemplateVariable", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getTemplateVariable_Name(), ecorePackage.getEString(), "name", null, 1, 1, TemplateVariable.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getTemplateVariable_Description(), ecorePackage.getEString(), "description", null, 0, 1, TemplateVariable.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getTemplateVariable_Secret(), ecorePackage.getEBoolean(), "secret", null, 0, 1, TemplateVariable.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getTemplateVariable_DefaultValue(), ecorePackage.getEString(), "defaultValue", null, 0, 1, TemplateVariable.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(templateConfigurationEClass, TemplateConfiguration.class, "TemplateConfiguration", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getTemplateConfiguration_Pid(), ecorePackage.getEString(), "pid", null, 1, 1, TemplateConfiguration.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getTemplateConfiguration_Properties(), ecorePackage.getEString(), "properties", null, 0, 1, TemplateConfiguration.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		// Initialize enums and add enum literals
 		initEEnum(artifactOriginEEnum, ArtifactOrigin.class, "ArtifactOrigin");

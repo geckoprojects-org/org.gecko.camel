@@ -139,6 +139,18 @@ public class CatalogAdapterFactory extends AdapterFactoryImpl {
 				return createComponentHullAdapter();
 			}
 			@Override
+			public Adapter caseRuntimeTemplate(RuntimeTemplate object) {
+				return createRuntimeTemplateAdapter();
+			}
+			@Override
+			public Adapter caseTemplateVariable(TemplateVariable object) {
+				return createTemplateVariableAdapter();
+			}
+			@Override
+			public Adapter caseTemplateConfiguration(TemplateConfiguration object) {
+				return createTemplateConfigurationAdapter();
+			}
+			@Override
 			public Adapter defaultCase(EObject object) {
 				return createEObjectAdapter();
 			}
@@ -365,6 +377,48 @@ public class CatalogAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	public Adapter createComponentHullAdapter() {
+		return null;
+	}
+
+	/**
+	 * Creates a new adapter for an object of class '{@link org.eclipse.fennec.camel.catalog.RuntimeTemplate <em>Runtime Template</em>}'.
+	 * <!-- begin-user-doc -->
+	 * This default implementation returns null so that we can easily ignore cases;
+	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
+	 * <!-- end-user-doc -->
+	 * @return the new adapter.
+	 * @see org.eclipse.fennec.camel.catalog.RuntimeTemplate
+	 * @generated
+	 */
+	public Adapter createRuntimeTemplateAdapter() {
+		return null;
+	}
+
+	/**
+	 * Creates a new adapter for an object of class '{@link org.eclipse.fennec.camel.catalog.TemplateVariable <em>Template Variable</em>}'.
+	 * <!-- begin-user-doc -->
+	 * This default implementation returns null so that we can easily ignore cases;
+	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
+	 * <!-- end-user-doc -->
+	 * @return the new adapter.
+	 * @see org.eclipse.fennec.camel.catalog.TemplateVariable
+	 * @generated
+	 */
+	public Adapter createTemplateVariableAdapter() {
+		return null;
+	}
+
+	/**
+	 * Creates a new adapter for an object of class '{@link org.eclipse.fennec.camel.catalog.TemplateConfiguration <em>Template Configuration</em>}'.
+	 * <!-- begin-user-doc -->
+	 * This default implementation returns null so that we can easily ignore cases;
+	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
+	 * <!-- end-user-doc -->
+	 * @return the new adapter.
+	 * @see org.eclipse.fennec.camel.catalog.TemplateConfiguration
+	 * @generated
+	 */
+	public Adapter createTemplateConfigurationAdapter() {
 		return null;
 	}
 

@@ -7,3 +7,7 @@
 
 -runrequires.test: \
 	bnd.identity;id='org.eclipse.fennec.camel.adapter.persistence'
+
+# the secrets directory of the interpolation plugin; the test writes the password of the template there
+-runproperties.secrets: \
+	org.apache.felix.configadmin.plugin.interpolation.secretsdir=${.}/generated/secrets

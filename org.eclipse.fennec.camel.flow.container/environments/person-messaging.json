@@ -1,6 +1,8 @@
 {
-	"// what": "Configuration of the runtime for the flow person-messaging, merged into the flow's feature by containerDemo: the in-memory OSGi Messaging instance demo (Gecko Messaging). The flow only names the instance (target=demo); the runtime decides what it is (in memory here, MQTT or AMQP elsewhere).",
-	"org.gecko.messaging.memory~demo": {
-		"osgi.messaging.name": "demo"
+	"// what": "Configuration of the runtime for the flow person-messaging, a configuration no template of the catalog covers, merged into the flow's feature by containerDemo: the in-memory OSGi Messaging instance demo (Gecko Messaging). The flow only names the instance (target=demo); the runtime decides what it is (in memory here, MQTT or AMQP elsewhere).",
+	"configurations": {
+		"org.gecko.messaging.memory~demo": {
+			"osgi.messaging.name": "demo"
+		}
 	}
 }

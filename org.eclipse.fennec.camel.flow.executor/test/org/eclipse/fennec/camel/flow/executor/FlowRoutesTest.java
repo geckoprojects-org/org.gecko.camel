@@ -14,6 +14,7 @@
 package org.eclipse.fennec.camel.flow.executor;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
@@ -165,8 +166,19 @@ class FlowRoutesTest {
 	}
 
 	@Test
+	void runsTheFlowInTheSyntaxOfAFeature() throws Exception {
+		String xmi = FlowXmi.toFeatureXmi(flow());
+		assertFalse(xmi.contains("${"), "no placeholder for the variable substitution of a launcher");
+		assertTrue(xmi.contains("$simple{header.type}"));
+		runsTheSorter(FlowXmi.fromXmi(xmi));
+	}
+
+	@Test
 	void runsTheFlowAfterAnXmiRoundTrip() throws Exception {
-		Flow flow = FlowXmi.fromXmi(FlowXmi.toXmi(flow()));
+		runsTheSorter(FlowXmi.fromXmi(FlowXmi.toXmi(flow())));
+	}
+
+	private static void runsTheSorter(Flow flow) throws Exception {
 		List<String> received = new CopyOnWriteArrayList<>();
 		try (CamelContext context = new DefaultCamelContext()) {
 			FlowRoutes.configure(context, flow);

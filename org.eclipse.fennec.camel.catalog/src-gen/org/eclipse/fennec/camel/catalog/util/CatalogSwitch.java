@@ -169,6 +169,24 @@ public class CatalogSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
+			case CatalogPackage.RUNTIME_TEMPLATE: {
+				RuntimeTemplate runtimeTemplate = (RuntimeTemplate)theEObject;
+				T result = caseRuntimeTemplate(runtimeTemplate);
+				if (result == null) result = defaultCase(theEObject);
+				return result;
+			}
+			case CatalogPackage.TEMPLATE_VARIABLE: {
+				TemplateVariable templateVariable = (TemplateVariable)theEObject;
+				T result = caseTemplateVariable(templateVariable);
+				if (result == null) result = defaultCase(theEObject);
+				return result;
+			}
+			case CatalogPackage.TEMPLATE_CONFIGURATION: {
+				TemplateConfiguration templateConfiguration = (TemplateConfiguration)theEObject;
+				T result = caseTemplateConfiguration(templateConfiguration);
+				if (result == null) result = defaultCase(theEObject);
+				return result;
+			}
 			default: return defaultCase(theEObject);
 		}
 	}
@@ -395,6 +413,51 @@ public class CatalogSwitch<T> extends Switch<T> {
 	 * @generated
 	 */
 	public T caseComponentHull(ComponentHull object) {
+		return null;
+	}
+
+	/**
+	 * Returns the result of interpreting the object as an instance of '<em>Runtime Template</em>'.
+	 * <!-- begin-user-doc -->
+	 * This implementation returns null;
+	 * returning a non-null result will terminate the switch.
+	 * <!-- end-user-doc -->
+	 * @param object the target of the switch.
+	 * @return the result of interpreting the object as an instance of '<em>Runtime Template</em>'.
+	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
+	 * @generated
+	 */
+	public T caseRuntimeTemplate(RuntimeTemplate object) {
+		return null;
+	}
+
+	/**
+	 * Returns the result of interpreting the object as an instance of '<em>Template Variable</em>'.
+	 * <!-- begin-user-doc -->
+	 * This implementation returns null;
+	 * returning a non-null result will terminate the switch.
+	 * <!-- end-user-doc -->
+	 * @param object the target of the switch.
+	 * @return the result of interpreting the object as an instance of '<em>Template Variable</em>'.
+	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
+	 * @generated
+	 */
+	public T caseTemplateVariable(TemplateVariable object) {
+		return null;
+	}
+
+	/**
+	 * Returns the result of interpreting the object as an instance of '<em>Template Configuration</em>'.
+	 * <!-- begin-user-doc -->
+	 * This implementation returns null;
+	 * returning a non-null result will terminate the switch.
+	 * <!-- end-user-doc -->
+	 * @param object the target of the switch.
+	 * @return the result of interpreting the object as an instance of '<em>Template Configuration</em>'.
+	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
+	 * @generated
+	 */
+	public T caseTemplateConfiguration(TemplateConfiguration object) {
 		return null;
 	}
 

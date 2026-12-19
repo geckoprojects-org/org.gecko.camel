@@ -321,6 +321,9 @@
       <genFeatures property="None" children="true" createChild="true">
         <ecoreFeature xsi:type="ecore:EReference" href="camel-catalog.ecore#//ComponentTwin/headers"/>
       </genFeatures>
+      <genFeatures property="None" children="true" createChild="true">
+        <ecoreFeature xsi:type="ecore:EReference" href="camel-catalog.ecore#//ComponentTwin/templates"/>
+      </genFeatures>
     </genClasses>
     <genClasses>
       <ecoreClass href="camel-catalog.ecore#//Option"/>
@@ -428,6 +431,48 @@
       </genFeatures>
       <genFeatures createChild="false">
         <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//ComponentHull/resolver"/>
+      </genFeatures>
+    </genClasses>
+    <genClasses>
+      <ecoreClass href="camel-catalog.ecore#//RuntimeTemplate"/>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//RuntimeTemplate/name"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//RuntimeTemplate/description"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//RuntimeTemplate/adapter"/>
+      </genFeatures>
+      <genFeatures property="None" children="true" createChild="true">
+        <ecoreFeature xsi:type="ecore:EReference" href="camel-catalog.ecore#//RuntimeTemplate/variables"/>
+      </genFeatures>
+      <genFeatures property="None" children="true" createChild="true">
+        <ecoreFeature xsi:type="ecore:EReference" href="camel-catalog.ecore#//RuntimeTemplate/configurations"/>
+      </genFeatures>
+    </genClasses>
+    <genClasses>
+      <ecoreClass href="camel-catalog.ecore#//TemplateVariable"/>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//TemplateVariable/name"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//TemplateVariable/description"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//TemplateVariable/secret"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//TemplateVariable/defaultValue"/>
+      </genFeatures>
+    </genClasses>
+    <genClasses>
+      <ecoreClass href="camel-catalog.ecore#//TemplateConfiguration"/>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//TemplateConfiguration/pid"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-catalog.ecore#//TemplateConfiguration/properties"/>
       </genFeatures>
     </genClasses>
   </genPackages>

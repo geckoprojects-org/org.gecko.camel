@@ -37,6 +37,7 @@ import org.eclipse.fennec.camel.catalog.ComponentKind;
 import org.eclipse.fennec.camel.catalog.ComponentTwin;
 import org.eclipse.fennec.camel.catalog.Header;
 import org.eclipse.fennec.camel.catalog.Option;
+import org.eclipse.fennec.camel.catalog.RuntimeTemplate;
 import org.eclipse.fennec.camel.catalog.SupportLevel;
 
 /**
@@ -69,6 +70,7 @@ import org.eclipse.fennec.camel.catalog.SupportLevel;
  *   <li>{@link org.eclipse.fennec.camel.catalog.impl.ComponentTwinImpl#getCapability <em>Capability</em>}</li>
  *   <li>{@link org.eclipse.fennec.camel.catalog.impl.ComponentTwinImpl#getOptions <em>Options</em>}</li>
  *   <li>{@link org.eclipse.fennec.camel.catalog.impl.ComponentTwinImpl#getHeaders <em>Headers</em>}</li>
+ *   <li>{@link org.eclipse.fennec.camel.catalog.impl.ComponentTwinImpl#getTemplates <em>Templates</em>}</li>
  * </ul>
  *
  * @generated
@@ -463,6 +465,16 @@ public class ComponentTwinImpl extends MinimalEObjectImpl.Container implements C
 	 * @ordered
 	 */
 	protected EList<Header> headers;
+
+	/**
+	 * The cached value of the '{@link #getTemplates() <em>Templates</em>}' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getTemplates()
+	 * @generated
+	 * @ordered
+	 */
+	protected EList<RuntimeTemplate> templates;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -1004,6 +1016,19 @@ public class ComponentTwinImpl extends MinimalEObjectImpl.Container implements C
 	 * @generated
 	 */
 	@Override
+	public EList<RuntimeTemplate> getTemplates() {
+		if (templates == null) {
+			templates = new EObjectContainmentEList<RuntimeTemplate>(RuntimeTemplate.class, this, CatalogPackage.COMPONENT_TWIN__TEMPLATES);
+		}
+		return templates;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
 		switch (featureID) {
 			case CatalogPackage.COMPONENT_TWIN__CAPABILITY:
@@ -1012,6 +1037,8 @@ public class ComponentTwinImpl extends MinimalEObjectImpl.Container implements C
 				return ((InternalEList<?>)getOptions()).basicRemove(otherEnd, msgs);
 			case CatalogPackage.COMPONENT_TWIN__HEADERS:
 				return ((InternalEList<?>)getHeaders()).basicRemove(otherEnd, msgs);
+			case CatalogPackage.COMPONENT_TWIN__TEMPLATES:
+				return ((InternalEList<?>)getTemplates()).basicRemove(otherEnd, msgs);
 		}
 		return super.eInverseRemove(otherEnd, featureID, msgs);
 	}
@@ -1069,6 +1096,8 @@ public class ComponentTwinImpl extends MinimalEObjectImpl.Container implements C
 				return getOptions();
 			case CatalogPackage.COMPONENT_TWIN__HEADERS:
 				return getHeaders();
+			case CatalogPackage.COMPONENT_TWIN__TEMPLATES:
+				return getTemplates();
 		}
 		return super.eGet(featureID, resolve, coreType);
 	}
@@ -1151,6 +1180,10 @@ public class ComponentTwinImpl extends MinimalEObjectImpl.Container implements C
 				getHeaders().clear();
 				getHeaders().addAll((Collection<? extends Header>)newValue);
 				return;
+			case CatalogPackage.COMPONENT_TWIN__TEMPLATES:
+				getTemplates().clear();
+				getTemplates().addAll((Collection<? extends RuntimeTemplate>)newValue);
+				return;
 		}
 		super.eSet(featureID, newValue);
 	}
@@ -1229,6 +1262,9 @@ public class ComponentTwinImpl extends MinimalEObjectImpl.Container implements C
 			case CatalogPackage.COMPONENT_TWIN__HEADERS:
 				getHeaders().clear();
 				return;
+			case CatalogPackage.COMPONENT_TWIN__TEMPLATES:
+				getTemplates().clear();
+				return;
 		}
 		super.eUnset(featureID);
 	}
@@ -1285,6 +1321,8 @@ public class ComponentTwinImpl extends MinimalEObjectImpl.Container implements C
 				return options != null && !options.isEmpty();
 			case CatalogPackage.COMPONENT_TWIN__HEADERS:
 				return headers != null && !headers.isEmpty();
+			case CatalogPackage.COMPONENT_TWIN__TEMPLATES:
+				return templates != null && !templates.isEmpty();
 		}
 		return super.eIsSet(featureID);
 	}

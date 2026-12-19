@@ -150,6 +150,21 @@
       "autowired": false,
       "secret": false,
       "description": "The named query of find."
+    },
+    "backend": {
+      "index": 5,
+      "kind": "parameter",
+      "displayName": "Backend",
+      "group": "common",
+      "label": "",
+      "required": false,
+      "type": "string",
+      "javaType": "java.lang.String",
+      "enum": [ "h2" ],
+      "deprecated": false,
+      "autowired": false,
+      "secret": false,
+      "description": "The backend of the repository: selects the runtime template the resolver adds to the feature (configurations of data source, mapping, unit and repository). Without it, the only template of the catalog."
     }
   }
 }

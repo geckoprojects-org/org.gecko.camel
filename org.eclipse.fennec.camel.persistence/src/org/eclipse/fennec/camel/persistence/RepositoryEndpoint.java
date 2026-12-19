@@ -78,6 +78,7 @@ public class RepositoryEndpoint extends DefaultEndpoint {
 	private String nsURI;
 	private String eClass;
 	private String query;
+	private String backend;
 
 	RepositoryEndpoint(String uri, Component component, String repositoryId, Repositories repositories) {
 		super(uri, component);
@@ -120,6 +121,18 @@ public class RepositoryEndpoint extends DefaultEndpoint {
 
 	public String getQuery() {
 		return query;
+	}
+
+	/**
+	 * The backend of the repository (e.g. h2): selects the runtime template of the catalog the resolver
+	 * adds to the feature. Not used at runtime: the repository is whatever the runtime registered.
+	 */
+	public void setBackend(String backend) {
+		this.backend = backend;
+	}
+
+	public String getBackend() {
+		return backend;
 	}
 
 	@Override

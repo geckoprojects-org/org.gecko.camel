@@ -35,6 +35,7 @@
 	org.apache.commons.commons-io;version='[2.20.0,2.20.1)',\
 	org.apache.commons.commons-net;version='[3.12.0,3.12.1)',\
 	org.apache.felix.configadmin;version='[1.9.26,1.9.27)',\
+	org.apache.felix.configadmin.plugin.interpolation;version='[1.2.8,1.2.9)',\
 	org.apache.felix.scr;version='[2.2.12,2.2.13)',\
 	org.eclipse.emf.common;version='[2.47.0,2.47.1)',\
 	org.eclipse.emf.ecore;version='[2.44.0,2.44.1)',\
