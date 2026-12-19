@@ -1,0 +1,96 @@
+// The release gate: see gradle/adapter-gate.gradle
+apply from: rootProject.file("gradle/adapter-gate.gradle")
+
+// The gate test calls a DDSR broker: the broker image of emf.services in a Podman container on
+// localhost:28887 (open, DDSR_AUTH_MODE=none), started before testOSGi and removed afterwards.
+// Without Podman, with -PnoDdsrBroker or when the image cannot be pulled, the test is skipped with a
+// message (JUnit assumption in DdsrAdapterTest).
+def brokerImage = "docker.io/eclipsefennec/emf.services:broker-snapshot"
+def brokerContainer = "fennec-ddsr-gate"
+def brokerPort = 28887
+
+def run = { List<String> command, long timeoutSeconds ->
+	def process = new ProcessBuilder(command).redirectErrorStream(true).start()
+	def output = new StringBuilder()
+	def reader = Thread.start { process.inputStream.eachLine { output.append(it).append('\n') } }
+	if (!process.waitFor(timeoutSeconds, java.util.concurrent.TimeUnit.SECONDS)) {
+		process.destroyForcibly()
+		return [-1, output.toString() + "(timeout after ${timeoutSeconds} s)"]
+	}
+	reader.join(1000)
+	return [process.exitValue(), output.toString()]
+}
+
+def podmanAvailable = {
+	try {
+		return run(["podman", "--version"], 10)[0] == 0
+	} catch (IOException e) {
+		return false
+	}
+}
+
+def brokerStop = tasks.register("ddsrBrokerStop") {
+	group = "verification"
+	description = "Removes the DDSR broker container of the ddsr gate"
+	onlyIf { podmanAvailable() }
+	doLast {
+		run(["podman", "rm", "-f", "-i", brokerContainer], 60)
+	}
+}
+
+def brokerStart = tasks.register("ddsrBrokerStart") {
+	group = "verification"
+	description = "Starts the DDSR broker (${brokerImage}) in Podman on localhost:${brokerPort} for the ddsr gate"
+	onlyIf {
+		if (providers.gradleProperty("noDdsrBroker").isPresent()) {
+			logger.warn("DDSR broker: -PnoDdsrBroker given, the ddsr gate test will be skipped")
+			return false
+		}
+		if (!podmanAvailable()) {
+			logger.warn("DDSR broker: Podman not found, the ddsr gate test will be skipped")
+			return false
+		}
+		return true
+	}
+	doLast {
+		if (run(["podman", "image", "exists", brokerImage], 30)[0] != 0) {
+			def pulled = run(["podman", "pull", "-q", brokerImage], 600)
+			if (pulled[0] != 0) {
+				def reason = pulled[1].readLines().findAll { it.startsWith("Error") }.join(" ")
+				logger.warn("DDSR broker: image ${brokerImage} could not be pulled, the ddsr gate test will be skipped. ${reason}")
+				return
+			}
+		}
+		run(["podman", "rm", "-f", "-i", brokerContainer], 60)
+		def started = run(["podman", "run", "-d", "--rm", "--name", brokerContainer,
+			"-p", "127.0.0.1:${brokerPort}:8887".toString(), "-e", "DDSR_AUTH_MODE=none",
+			"-e", "DDSR_PUBLIC_URL=http://localhost:${brokerPort}/ddsr/rest".toString(), brokerImage], 120)
+		if (started[0] != 0) {
+			throw new GradleException("The DDSR broker did not start:\n" + started[1])
+		}
+		def url = new URL("http://localhost:${brokerPort}/ddsr/rest/catalog")
+		for (int i = 0; i < 60; i++) {
+			try {
+				def connection = url.openConnection()
+				connection.connectTimeout = 1000
+				if (connection.responseCode == 200) {
+					logger.lifecycle("DDSR broker ready on localhost:${brokerPort}")
+					return
+				}
+			} catch (IOException e) {
+				// not yet
+			}
+			Thread.sleep(1000)
+		}
+		def logs = run(["podman", "logs", "--tail", "30", brokerContainer], 30)
+		run(["podman", "rm", "-f", "-i", brokerContainer], 60)
+		throw new GradleException("The DDSR broker did not answer:\n" + logs[1])
+	}
+}
+
+tasks.named("testOSGi") {
+	dependsOn brokerStart
+	finalizedBy brokerStop
+	// the broker is outside Gradle's view: always run the test when asked
+	outputs.upToDateWhen { false }
+}

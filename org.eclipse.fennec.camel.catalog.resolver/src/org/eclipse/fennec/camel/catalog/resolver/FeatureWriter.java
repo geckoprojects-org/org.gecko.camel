@@ -34,6 +34,7 @@ import org.eclipse.fennec.camel.catalog.TemplateVariable;
 import org.eclipse.fennec.camel.catalog.resolver.CatalogResolver.Reason;
 import org.eclipse.fennec.camel.catalog.resolver.CatalogResolver.Resolution;
 import org.eclipse.fennec.camel.catalog.resolver.CatalogResolver.Resolved;
+import org.eclipse.fennec.camel.flow.requirement.FunctionalRequirement;
 
 /**
  * Writes a resolution as an OSGi feature (Feature Service, JSON) and as a readable report.
@@ -273,7 +274,8 @@ public final class FeatureWriter {
 		Catalog catalog = resolution.request().catalog();
 		sb.append("Flow ").append(resolution.request().name()).append(' ').append(resolution.request().version())
 				.append(" against catalog ").append(catalog.getName()).append(' ').append(catalog.getVersion()).append(" on ").append(resolution.request().platform().getName())
-				.append(resolution.request().resolveOptional() ? "" : " (without optional dependencies)").append('\n');
+				.append(resolution.request().resolveOptional() ? "" : " (without optional dependencies)")
+				.append(resolution.request().runtimeModels() ? " (models provided by the runtime)" : "").append('\n');
 		if (!resolution.isResolved()) {
 			sb.append("NOT RESOLVED: ").append(resolution.failure()).append('\n');
 			return sb.toString();
@@ -291,6 +293,10 @@ public final class FeatureWriter {
 			if (r.reason() != Reason.PLATFORM) {
 				r.because().stream().distinct().limit(3).forEach(b -> sb.append("               <- ").append(b).append('\n'));
 			}
+		}
+		for (FunctionalRequirement e : resolution.external()) {
+			sb.append(String.format("  %-12s %-55s %11s%n", "EXTERNAL", e.namespace() + " " + e.name(), "runtime"));
+			sb.append("               <- ").append(e.usage()).append('\n');
 		}
 		sb.append(String.format("  %d bundles, %.1f MB (%d beyond the platform, %.1f MB)%n", resolution.artifacts().size(),
 				totalSize(resolution, false) / 1048576.0,

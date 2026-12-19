@@ -5,8 +5,10 @@ Bundle-Description: Runs the feature of a flow in a container: the flow runner i
 -nobundles: true
 -releaserepo:
 
-# the demo needs the feature (resolver), the repository (scanner) and Redpanda (kafka adapter)
+# the demo needs the feature (resolver), the repository (scanner), Redpanda (kafka adapter) and a DDSR
+# broker (ddsr adapter)
 -dependson: \
 	org.eclipse.fennec.camel.catalog.resolver,\
 	org.eclipse.fennec.camel.catalog.scanner,\
-	org.eclipse.fennec.camel.adapter.kafka
+	org.eclipse.fennec.camel.adapter.kafka,\
+	org.eclipse.fennec.camel.adapter.ddsr

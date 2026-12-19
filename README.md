@@ -35,11 +35,23 @@ Flow (XMI)  --resolver-->  feature.json (bundles + the flow as configuration)
   `FeatureWriter.feature(resolution, Content.executor(id, digest, flows, templates))` writes one feature
   with every flow as configuration and the runtime templates of all flows (`RuntimeTemplates.of(catalog,
   flows)`), without the platform base (the launcher started it), for `FeatureRuntime.update`.
+- **Executor container** (standard mode): the runner launches the base feature `executor-base.json`
+  (written by the scanner from `org.eclipse.fennec.camel.platform/executor.bndrun`: platform base,
+  Feature Runtime of eclipse-osgi-technology, the deployer). The deployer
+  (`org.eclipse.fennec.camel.flow.deployer`) installs `/feature/executor.json` through the Feature
+  Runtime, with the values of `/feature/variables.json`, and updates or removes it when the file
+  changes or goes. Bundles both states share stay; a flow whose bundles and configuration stay keeps
+  running (`flow.deployer.tests`, `executorDemo`).
 - **Models**: a flow carries EMF objects with the data format `emf` (XMI or EMF binary). The
   property `nsURI` of the data format reference names the model; the model bundle is then a
   requirement of the flow like a component (capability `org.eclipse.emf.ecore.generated_package`).
   A model reaches the catalog through a release gate of its own, like an adapter. Components that
   work on models (qvto, ocl, m2t) name them with the endpoint parameter `nsURI` (comma-separated).
+  When the runtime provides the models (e.g. dynamic EPackages from the Model Atlas),
+  `Request.withRuntimeModels()` leaves them out of the resolve: the feature holds no model bundle,
+  the report lists the models as `EXTERNAL`, and the executor waits until a `ResourceSetFactory`
+  carries their nsURI. The emf data format then yields DynamicEObjects (`adapter.emf`,
+  `DynamicModelTest`).
 - **Model components** (Eclipse Fennec M2X): `qvto:<name>` transforms the body with QVT Operational,
   `ocl:<name>` validates it against a Complete OCL document (headers `CamelOclValid`,
   `CamelOclDiagnostics`), the language `ocl` evaluates OCL with `self` = body, `m2t:<name>` makes
@@ -83,9 +95,12 @@ Flow (XMI)  --resolver-->  feature.json (bundles + the flow as configuration)
 | `org.eclipse.fennec.camel.ocl`, `.qvto`, `.m2t` | Camel components (and language `ocl`) on the M2X engines: validation, transformation, text generation |
 | `org.eclipse.fennec.camel.persistence` | Camel component `emf-repo` on the repositories of Eclipse Fennec Persistence (JPA, H2) |
 | `org.eclipse.fennec.camel.messaging` | Camel component `messaging` on OSGi Messaging (Gecko Messaging 2): consume and publish |
+| `org.eclipse.fennec.camel.ddsr` | Camel component `ddsr` on the client of Eclipse Fennec Services (DDSR): call operations by contract, consume streams |
 | `org.eclipse.fennec.camel.demo` | Demo component `demo:person`: random addressbook persons for the example flows |
-| `org.eclipse.fennec.camel.platform` | Target platform: framework, execution environment, base (`base.bndrun`) |
-| `org.eclipse.fennec.camel.adapter.*` | Release gates: timer, log, kafka, pahomqtt5, ftp, minio, jackson, emf, ocl, qvto, m2t, persistence, messaging, demo; addressbook and contact (models) |
+| `org.eclipse.fennec.camel.platform` | Target platform: framework, execution environment, base (`base.bndrun`); executor runtime (`executor.bndrun`) |
+| `org.eclipse.fennec.camel.flow.deployer` | Installs and updates the executor's feature through the Feature Runtime (executor container) |
+| `org.eclipse.fennec.camel.flow.deployer.tests` | OSGi test of the executor runtime across updates |
+| `org.eclipse.fennec.camel.adapter.*` | Release gates: timer, log, kafka, pahomqtt5, ftp, minio, jackson, emf, ocl, qvto, m2t, persistence, messaging, ddsr, demo; addressbook and contact (models) |
 | `org.eclipse.fennec.camel.catalog` | Catalog model (digital twin of the components of a release) |
 | `org.eclipse.fennec.camel.catalog.scanner` | Builds the catalog and its repository from the release gate |
 | `org.eclipse.fennec.camel.catalog.resolver` | Resolves a flow against the catalog, writes feature and report |
@@ -97,7 +112,7 @@ Flow (XMI)  --resolver-->  feature.json (bundles + the flow as configuration)
 | `org.gecko.minio`, `org.gecko.minio.config`, `org.eclipse.fennec.minio.*` | MinIO client for OSGi and its example |
 
 The dependencies: `cnf/ext/central.mvn` (platform, tooling), `cnf/ext/adapters.mvn` (what the
-adapters bring), `cnf/ext/models.mvn` (the M2X engines), `cnf/ext/persistence.mvn` (Fennec Persistence, JPA, H2), `cnf/ext/messaging.mvn` (Gecko Messaging), `cnf/ext/local.mvn` (bundles published
+adapters bring), `cnf/ext/models.mvn` (the M2X engines), `cnf/ext/persistence.mvn` (Fennec Persistence, JPA, H2), `cnf/ext/messaging.mvn` (Gecko Messaging), `cnf/ext/services.mvn` (DDSR client, Jakarta REST stack), `cnf/ext/featurelauncher.mvn` (Feature Runtime), `cnf/ext/local.mvn` (bundles published
 nowhere, in `cnf/local`).
 
 ## Quick Start
@@ -108,6 +123,9 @@ nowhere, in `cnf/local`).
 ./gradlew :org.eclipse.fennec.camel.catalog.resolver:test
                                                   # catalog, flows resolved, features and reports
                                                   # in org.eclipse.fennec.camel.catalog.resolver/generated/flows
+./gradlew :org.eclipse.fennec.camel.catalog.scanner:exportCatalog [-PcatalogVersion=1.0.0]
+                                                  # <name>-<version>.catalog + .sha256 (the digest the
+                                                  # features record) in catalog.scanner/generated/export
 ./gradlew :org.eclipse.fennec.camel.flow.container:containerDemo
                                                   # the kafka round trip flow in the flow runner
                                                   # against Redpanda (Podman)
@@ -119,6 +137,10 @@ nowhere, in `cnf/local`).
 ./gradlew :org.eclipse.fennec.camel.flow.container:containerDemo -PdemoFlow=person-store
                                                   # persons -> cards (QVT-O) -> repository (JPA on H2)
 ./gradlew :org.eclipse.fennec.camel.flow.container:containerDemo -PdemoFlow=person-messaging
+# a contract read from a DDSR broker (Podman, localhost:28887)
+./gradlew :org.eclipse.fennec.camel.flow.container:containerDemo -PdemoFlow=contract-lookup
+# the executor container: base feature launched, the executor's feature installed and updated 4 times
+./gradlew :org.eclipse.fennec.camel.flow.container:executorDemo
                                                   # persons over OSGi Messaging (in memory) -> vCards -> next channel
 ```
 

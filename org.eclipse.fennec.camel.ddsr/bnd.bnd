@@ -1,0 +1,36 @@
+Bundle-Name: Fennec Camel DDSR
+Bundle-Description: Eclipse Fennec Services (DDSR) in Camel flows: the component ddsr calls an operation of a service by its contract (ddsr:<interface>/<operation>, arguments arg.<parameter> as simple expressions); the implementation and its descriptor come from DDSR at runtime, through the DDSR client of the runtime (REST first). Producer for VALUE/PROMISE (and STREAM collected), consumer for STREAM/BROADCAST. Registered as ComponentResolver service (component=ddsr) while a DDSR client is there; the descriptors under META-INF describe it for the catalog.
+
+-buildpath: \
+	org.osgi.service.component.annotations;version=latest,\
+	camel-api;version=latest,\
+	camel-support;version=latest,\
+	camel-util;version=latest,\
+	slf4j.api;version=latest,\
+	org.eclipse.emf.common;version=latest,\
+	org.eclipse.emf.ecore;version=latest,\
+	org.eclipse.fennec.services.api;version=latest,\
+	org.eclipse.fennec.services.model;version=latest,\
+	org.eclipse.fennec.services.client.java;version=latest
+
+# plain JUnit: a DDSR stand-in, a Camel context without OSGi
+-testpath: \
+	camel-core-engine;version=latest,\
+	camel-base-engine;version=latest,\
+	camel-base;version=latest,\
+	camel-core-model;version=latest,\
+	camel-core-processor;version=latest,\
+	camel-core-reifier;version=latest,\
+	camel-core-languages;version=latest,\
+	camel-management-api;version=latest,\
+	camel-util-json;version=latest,\
+	camel-xml-jaxp;version=latest,\
+	camel-direct;version=latest,\
+	jakarta.xml.bind-api;version=latest,\
+	slf4j.simple;version=latest
+
+Private-Package: org.eclipse.fennec.camel.ddsr
+
+# the catalog descriptors (no META-INF/services/org/apache/camel/component/ddsr: the resolver is
+# a DS service, camel-core-osgi must not register its own)
+-includeresource: resources
