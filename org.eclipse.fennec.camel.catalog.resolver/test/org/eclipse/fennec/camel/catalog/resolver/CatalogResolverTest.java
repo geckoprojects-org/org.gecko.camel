@@ -26,9 +26,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import org.apache.felix.resolver.Logger;
+import org.apache.felix.resolver.ResolverImpl;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.resource.ResourceSet;
 import org.eclipse.emf.ecore.resource.impl.ResourceSetImpl;
@@ -65,6 +68,13 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.osgi.resource.Requirement;
+import org.osgi.resource.Resource;
+import org.osgi.resource.Wire;
+import org.osgi.resource.Wiring;
+import org.osgi.service.resolver.ResolutionException;
+import org.osgi.service.resolver.ResolveContext;
+import org.osgi.service.resolver.Resolver;
 
 /**
  * Resolves flows against the release catalog (built by the scanner from the release gate).
@@ -652,6 +662,36 @@ class CatalogResolverTest {
 		write(r, "timer-to-kafka.linux-aarch64");
 		assertTrue(r.isResolved(), r.failure());
 		assertTrue(bsns(r).contains("com.github.luben.zstd-jni"), "zstd-jni has native code for aarch64");
+	}
+
+	/** The portal's way: any Resolver service behind the catalog resolver, here Felix wrapped and counted. */
+	@Test
+	void anyResolverServiceResolvesTheSame() throws Exception {
+		Resolver felix = new ResolverImpl(new Logger(Logger.LOG_ERROR));
+		AtomicInteger calls = new AtomicInteger();
+		Resolver service = new Resolver() {
+			@Override
+			public Map<Resource, List<Wire>> resolve(ResolveContext context) throws ResolutionException {
+				calls.incrementAndGet();
+				return felix.resolve(context);
+			}
+
+			@Override
+			public Map<Resource, List<Wire>> resolveDynamic(ResolveContext context, Wiring hostWiring,
+					Requirement dynamicRequirement) throws ResolutionException {
+				return felix.resolveDynamic(context, hostWiring, dynamicRequirement);
+			}
+		};
+		Request request = Request.of(catalog, platform("linux-x86_64"), kafkaAndMqttFlow());
+		Resolution viaService = new OsgiCatalogResolver(service).resolve(request);
+		Resolution viaFelix = resolver.resolve(request);
+		assertEquals(1, calls.get());
+		assertTrue(viaService.isResolved(), viaService.failure());
+		assertEquals(reasons(viaFelix), reasons(viaService));
+	}
+
+	private static Map<Artifact, Reason> reasons(Resolution r) {
+		return r.artifacts().stream().collect(Collectors.toMap(Resolved::artifact, Resolved::reason));
 	}
 
 	@Test

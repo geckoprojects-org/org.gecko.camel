@@ -1,26 +1,22 @@
 Bundle-Name: Fennec Camel Catalog Resolver
-Bundle-Description: Resolves a flow against the catalog outside OSGi: the EMF catalog seen as org.osgi.resource, a ResolveContext over catalog and target platform, the Felix resolver behind a small interface, the result as an OSGi feature (JSON) with the reason of every artifact.
+Bundle-Description: Resolves a flow against the catalog, in plain Java or OSGi: the EMF catalog seen as org.osgi.resource, a ResolveContext over catalog and target platform, any org.osgi.service.resolver.Resolver behind a small interface (Felix in plain Java), the result as an OSGi feature (JSON) with the reason of every artifact.
 
 -library: enableEMF
 
 -buildpath: \
 	org.eclipse.fennec.camel.catalog;version=snapshot,\
 	org.eclipse.fennec.camel.flow;version=snapshot,\
+	org.osgi.framework;version=latest,\
 	org.osgi.resource;version=latest,\
-	org.apache.felix.resolver;version=latest,\
-	biz.aQute.bndlib;version=latest,\
-	biz.aQute.bnd.util;version=latest
-
-# Runtime dependencies of bndlib (filter matching) for the plain JUnit tests
--buildpath.runtime: \
-	org.osgi.service.repository;version=latest,\
-	org.osgi.util.function;version=latest,\
-	org.osgi.util.promise;version=latest,\
-	org.osgi.dto;version=latest,\
-	org.osgi.service.log;version=latest,\
-	slf4j.api;version=latest
+	org.osgi.service.resolver;version=latest,\
+	org.apache.felix.resolver;version=latest
 
 -testpath: \
 	org.eclipse.fennec.camel.catalog.scanner;version=snapshot
 
 Export-Package: org.eclipse.fennec.camel.catalog.resolver
+
+# Felix only behind FelixCatalogResolver (plain Java); in OSGi the runtime's resolver service is used
+Import-Package: \
+	org.apache.felix.resolver;resolution:=optional,\
+	*

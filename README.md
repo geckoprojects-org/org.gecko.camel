@@ -25,8 +25,10 @@ Flow (XMI)  --resolver-->  feature.json (bundles + the flow as configuration)
   and its Maven repository: artifacts with capabilities and requirements, component twins
   (components, languages, data formats with their options), target platforms (linux x86-64 and
   aarch64).
-- **Resolver**: outside OSGi, with the Felix resolver. A flow's components, languages and data
-  formats are its requirements; optional dependencies are taken when the catalog has a provider.
+- **Resolver**: a `ResolveContext` over the catalog behind any OSGi `Resolver` (Resolver Service):
+  the Felix resolver in plain Java (`FelixCatalogResolver`), the runtime's resolver service in OSGi
+  (`OsgiCatalogResolver`). No bndlib. A flow's components, languages and data formats are its
+  requirements; optional dependencies are taken when the catalog has a provider.
   The report gives the reason for every bundle.
 - **Models**: a flow carries EMF objects with the data format `emf` (XMI or EMF binary). The
   property `nsURI` of the data format reference names the model; the model bundle is then a
