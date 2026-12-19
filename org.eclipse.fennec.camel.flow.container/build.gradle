@@ -30,7 +30,9 @@ def demoFlows = [
 	// persons transformed into cards and stored in a repository (JPA on H2): the id the repository assigned
 	"person-store"    : "stored card ",
 	// persons over OSGi Messaging (in memory) to vCards and on to the next channel
-	"person-messaging": "from vcards"
+	"person-messaging": "from vcards",
+	// a contract read from a DDSR broker (the broker of the ddsr gate, environments/contract-lookup.json)
+	"contract-lookup" : "contract org.eclipse.fennec.services.impl.ServiceInterfaceImpl"
 ]
 def demoFlow = providers.gradleProperty("demoFlow").getOrElse("kafka-roundtrip")
 def featureFile = rootProject.layout.projectDirectory.file("org.eclipse.fennec.camel.catalog.resolver/generated/flows/${demoFlow}.json")
@@ -99,9 +101,14 @@ runnerImage.configure { dependsOn ":org.eclipse.fennec.camel.catalog.scanner:sca
 
 tasks.register("containerDemo") {
 	group = "container"
-	description = "Runs a demo flow (-PdemoFlow=kafka-roundtrip|person-roundtrip|person-vcard|person-store|person-messaging) in the flow runner against Redpanda"
+	description = "Runs a demo flow (-PdemoFlow=kafka-roundtrip|person-roundtrip|person-vcard|person-store|person-messaging|contract-lookup) in the flow runner against Redpanda (and a DDSR broker)"
 	dependsOn runnerImage, ":org.eclipse.fennec.camel.catalog.resolver:test", ":org.eclipse.fennec.camel.adapter.kafka:redpandaStart"
 	finalizedBy ":org.eclipse.fennec.camel.adapter.kafka:redpandaStop"
+	if (demoFlow == "contract-lookup") {
+		// the DDSR broker of the ddsr gate (localhost:28887), reached over the host network
+		dependsOn ":org.eclipse.fennec.camel.adapter.ddsr:ddsrBrokerStart"
+		finalizedBy ":org.eclipse.fennec.camel.adapter.ddsr:ddsrBrokerStop"
+	}
 	outputs.upToDateWhen { false }
 	onlyIf {
 		if (!podmanAvailable()) {

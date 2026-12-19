@@ -1,0 +1,37 @@
+Bundle-Name: Fennec Camel Adapter ddsr
+Bundle-Description: Release gate of the ddsr adapter: adapter.bndrun is its definition (base + adapter requirements, resolved -runbundles checked in), the OSGi test in this bundle proves it works. Camel component ddsr (org.eclipse.fennec.camel.ddsr): operations of Eclipse Fennec Services (DDSR) by their contract, through the DDSR client with its REST transport (Jakarta REST client of the Eclipse OSGi Technology whiteboard); broker and client are configured in the runtime, from the template templates/rest.json.
+
+Test-Cases: ${classes;HIERARCHY_INDIRECTLY_ANNOTATED;org.junit.platform.commons.annotation.Testable;CONCRETE}
+
+-library: enableOSGi-Test
+
+-buildpath: \
+	org.osgi.framework;version=latest,\
+	org.osgi.service.cm;version=latest,\
+	org.osgi.util.tracker;version=latest,\
+	camel-api;version=latest,\
+	camel-core-osgi;version=latest,\
+	camel-core-engine;version=latest,\
+	camel-base-engine;version=latest,\
+	camel-base;version=latest,\
+	camel-core-model;version=latest,\
+	camel-support;version=latest,\
+	camel-util;version=latest,\
+	camel-util-json;version=latest,\
+	jakarta.xml.bind-api;version=latest,\
+	org.eclipse.emf.common;version=latest,\
+	org.eclipse.emf.ecore;version=latest,\
+	org.eclipse.fennec.services.model;version=latest,\
+	org.eclipse.fennec.services.client.java;version=latest
+
+Private-Package: org.eclipse.fennec.camel.adapter.ddsr
+
+# the runtime template of the adapter (the scanner puts it on the twin of ddsr); the test applies it
+-includeresource: templates=templates
+
+# test bundle of the release gate: nothing to publish
+-releaserepo:
+
+# the workspace bundles of the -runbundles: built before the bndruns are resolved (a clean checkout
+# has no jars yet)
+-dependson: org.eclipse.fennec.camel.flow, org.eclipse.fennec.camel.flow.executor, org.eclipse.fennec.camel.ddsr

@@ -1,0 +1,23 @@
+{
+	"// what": "Runtime template of the component ddsr: the DDSR client of the runtime with its REST transport, open (no tokens). The resolver adds it to the feature of a flow that uses ddsr; every ddsr endpoint gives the same configurations. ${name} are variables of the feature. Tested by the gate (DdsrAdapterTest).",
+	"component": "ddsr",
+	"name": "rest",
+	"description": "DDSR client over REST against one broker, without authentication",
+	"variables": {
+		"ddsr.url": {
+			"description": "The REST API of the DDSR broker, e.g. http://broker:8887/ddsr/rest"
+		}
+	},
+	"configurations": {
+		"org.eclipse.fennec.services.client.rest": {
+			"broker.url": "${ddsr.url}"
+		},
+		"org.eclipse.fennec.services.client.rest.events": {
+			"flavors": "REST"
+		},
+		"org.eclipse.fennec.services.client": {
+			"supported.flavors": "REST",
+			"invokers.target": "(fennec.invokers=REST)"
+		}
+	}
+}

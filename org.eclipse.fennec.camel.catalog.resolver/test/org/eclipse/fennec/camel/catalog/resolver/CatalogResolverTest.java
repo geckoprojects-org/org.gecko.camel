@@ -550,6 +550,58 @@ class CatalogResolverTest {
 		Files.writeString(flowsDir.resolve("person-messaging.txt"), FeatureWriter.report(r), StandardCharsets.UTF_8);
 	}
 
+	/**
+	 * The example flow of the ddsr component: every 10 s the contract BrokerCatalog is read from the
+	 * DDSR broker (an operation the broker publishes about itself) and logged.
+	 */
+	static Flow contractLookup() {
+		FlowFactory f = FlowFactory.eINSTANCE;
+		Flow flow = f.createFlow();
+		flow.setId("contract-lookup");
+		flow.setVersion("1.0.0");
+		flow.setName("A contract from DDSR");
+		Route route = f.createRoute();
+		route.setId("lookup");
+		Endpoint timer = endpoint("timer", "lookup");
+		timer.getParameters().add(parameter("period", "10000"));
+		route.setFrom(timer);
+		SetBody name = f.createSetBody();
+		name.setExpression(expression("constant", "BrokerCatalog"));
+		route.getSteps().add(name);
+		route.getSteps().add(to("ddsr", "BrokerCatalog/getCatalogEntry", "arg.name", "${body}"));
+		Log log = f.createLog();
+		log.setMessage("contract ${body}");
+		route.getSteps().add(log);
+		flow.getRoutes().add(route);
+		return flow;
+	}
+
+	@Test
+	void contractLookup_resolvesTheDdsrClientAndItsTemplate() throws Exception {
+		Flow flow = contractLookup();
+		assertTrue(FunctionalRequirement.of(flow).stream()
+				.anyMatch(q -> q.namespace().equals(FunctionalRequirement.LANGUAGE) && q.name().equals("simple")),
+				"an arg. parameter is a simple expression");
+		Resolution r = resolve(flow, "linux-x86_64");
+		assertTrue(r.isResolved(), r.failure());
+		assertEquals(Reason.FUNCTIONAL, reason(r, "org.eclipse.fennec.camel.ddsr"));
+		for (String bsn : List.of("org.eclipse.fennec.services.client.java", "org.eclipse.fennec.services.client.rest",
+				"org.eclipse.osgitech.rest", "org.apache.felix.http.jetty12")) {
+			assertTrue(bsns(r).contains(bsn), bsn + " not in the feature");
+		}
+		RuntimeTemplates.Applied templates = RuntimeTemplates.of(catalog, flow);
+		assertTrue(templates.isApplied(), templates.failure());
+		assertEquals(List.of("org.eclipse.fennec.services.client.rest", "org.eclipse.fennec.services.client.rest.events",
+				"org.eclipse.fennec.services.client"), List.copyOf(templates.configurations().keySet()));
+		assertEquals(List.of("ddsr.url"), List.copyOf(templates.variables().keySet()));
+		String xmi = FlowXmi.toFeatureXmi(flow);
+		assertTrue(xmi.contains("name=\"arg.name\" value=\"$simple{body}\""), "the argument in the syntax of a feature");
+		String json = FeatureWriter.feature(r, catalogDigest, xmi, templates);
+		assertTrue(json.replace(" ", "").contains("\"broker.url\":\"${ddsr.url}\""), "the broker is a variable of the feature");
+		Files.writeString(flowsDir.resolve("contract-lookup.json"), json, StandardCharsets.UTF_8);
+		Files.writeString(flowsDir.resolve("contract-lookup.txt"), FeatureWriter.report(r, templates), StandardCharsets.UTF_8);
+	}
+
 	/** One executor runs person-store and person-messaging: one resolve, one feature on top of the base. */
 	@Test
 	void executor_resolvesAllItsFlowsAsOneFeature() throws Exception {

@@ -83,9 +83,10 @@ Flow (XMI)  --resolver-->  feature.json (bundles + the flow as configuration)
 | `org.eclipse.fennec.camel.ocl`, `.qvto`, `.m2t` | Camel components (and language `ocl`) on the M2X engines: validation, transformation, text generation |
 | `org.eclipse.fennec.camel.persistence` | Camel component `emf-repo` on the repositories of Eclipse Fennec Persistence (JPA, H2) |
 | `org.eclipse.fennec.camel.messaging` | Camel component `messaging` on OSGi Messaging (Gecko Messaging 2): consume and publish |
+| `org.eclipse.fennec.camel.ddsr` | Camel component `ddsr` on the client of Eclipse Fennec Services (DDSR): call operations by contract, consume streams |
 | `org.eclipse.fennec.camel.demo` | Demo component `demo:person`: random addressbook persons for the example flows |
 | `org.eclipse.fennec.camel.platform` | Target platform: framework, execution environment, base (`base.bndrun`) |
-| `org.eclipse.fennec.camel.adapter.*` | Release gates: timer, log, kafka, pahomqtt5, ftp, minio, jackson, emf, ocl, qvto, m2t, persistence, messaging, demo; addressbook and contact (models) |
+| `org.eclipse.fennec.camel.adapter.*` | Release gates: timer, log, kafka, pahomqtt5, ftp, minio, jackson, emf, ocl, qvto, m2t, persistence, messaging, ddsr, demo; addressbook and contact (models) |
 | `org.eclipse.fennec.camel.catalog` | Catalog model (digital twin of the components of a release) |
 | `org.eclipse.fennec.camel.catalog.scanner` | Builds the catalog and its repository from the release gate |
 | `org.eclipse.fennec.camel.catalog.resolver` | Resolves a flow against the catalog, writes feature and report |
@@ -97,7 +98,7 @@ Flow (XMI)  --resolver-->  feature.json (bundles + the flow as configuration)
 | `org.gecko.minio`, `org.gecko.minio.config`, `org.eclipse.fennec.minio.*` | MinIO client for OSGi and its example |
 
 The dependencies: `cnf/ext/central.mvn` (platform, tooling), `cnf/ext/adapters.mvn` (what the
-adapters bring), `cnf/ext/models.mvn` (the M2X engines), `cnf/ext/persistence.mvn` (Fennec Persistence, JPA, H2), `cnf/ext/messaging.mvn` (Gecko Messaging), `cnf/ext/local.mvn` (bundles published
+adapters bring), `cnf/ext/models.mvn` (the M2X engines), `cnf/ext/persistence.mvn` (Fennec Persistence, JPA, H2), `cnf/ext/messaging.mvn` (Gecko Messaging), `cnf/ext/services.mvn` (DDSR client, Jakarta REST stack), `cnf/ext/local.mvn` (bundles published
 nowhere, in `cnf/local`).
 
 ## Quick Start
@@ -119,6 +120,8 @@ nowhere, in `cnf/local`).
 ./gradlew :org.eclipse.fennec.camel.flow.container:containerDemo -PdemoFlow=person-store
                                                   # persons -> cards (QVT-O) -> repository (JPA on H2)
 ./gradlew :org.eclipse.fennec.camel.flow.container:containerDemo -PdemoFlow=person-messaging
+# a contract read from a DDSR broker (Podman, localhost:28887)
+./gradlew :org.eclipse.fennec.camel.flow.container:containerDemo -PdemoFlow=contract-lookup
                                                   # persons over OSGi Messaging (in memory) -> vCards -> next channel
 ```
 
