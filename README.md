@@ -118,8 +118,8 @@ Flow (XMI)  --resolver-->  feature.json (bundles + the flow as configuration)
 | `org.gecko.minio`, `org.gecko.minio.config`, `org.eclipse.fennec.minio.*` | MinIO client for OSGi and its example |
 
 The dependencies: `cnf/ext/central.mvn` (platform, tooling), `cnf/ext/adapters.mvn` (what the
-adapters bring), `cnf/ext/models.mvn` (the M2X engines), `cnf/ext/persistence.mvn` (Fennec Persistence, JPA, H2), `cnf/ext/messaging.mvn` (Gecko Messaging), `cnf/ext/services.mvn` (DDSR client, Jakarta REST stack), `cnf/ext/featurelauncher.mvn` (Feature Runtime), `cnf/ext/local.mvn` (bundles published
-nowhere, in `cnf/local`).
+adapters bring), `cnf/ext/models.mvn` (the M2X engines), `cnf/ext/persistence.mvn` (Fennec Persistence, JPA, H2), `cnf/ext/messaging.mvn` (Gecko Messaging), `cnf/ext/services.mvn` (DDSR client, Jakarta REST client without an HTTP server), `cnf/ext/featurelauncher.mvn` (Feature Runtime), `cnf/ext/local.mvn` (bundles published
+nowhere yet, in `cnf/local`: nslm, and osgitech.rest.client/.sse 1.3.0-SNAPSHOT until 1.3.0 is released).
 
 ## Quick Start
 
