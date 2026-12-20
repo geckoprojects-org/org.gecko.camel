@@ -18,6 +18,19 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+
+import org.eclipse.emf.ecore.EClassifier;
+import org.eclipse.emf.ecore.EModelElement;
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EOperation;
+import org.eclipse.emf.ecore.EPackage;
+import org.eclipse.emf.ecore.EParameter;
+import org.eclipse.emf.ecore.EReference;
+import org.eclipse.emf.ecore.EStructuralFeature;
+import org.eclipse.emf.ecore.EcorePackage;
+import org.eclipse.emf.ecore.InternalEObject;
+import org.eclipse.emf.ecore.xml.type.XMLTypePackage;
 
 import org.eclipse.fennec.camel.flow.Choice;
 import org.eclipse.fennec.camel.flow.DataFormatRef;
@@ -25,7 +38,9 @@ import org.eclipse.fennec.camel.flow.Endpoint;
 import org.eclipse.fennec.camel.flow.Expression;
 import org.eclipse.fennec.camel.flow.Filter;
 import org.eclipse.fennec.camel.flow.Flow;
+import org.eclipse.fennec.camel.flow.FlowPackage;
 import org.eclipse.fennec.camel.flow.Marshal;
+import org.eclipse.fennec.camel.flow.ModelRef;
 import org.eclipse.fennec.camel.flow.Property;
 import org.eclipse.fennec.camel.flow.Route;
 import org.eclipse.fennec.camel.flow.SetBody;
@@ -37,9 +52,10 @@ import org.eclipse.fennec.camel.flow.When;
 
 /**
  * A functional requirement of a flow: a component (by scheme), a language or a data format (by
- * name), or an EMF model (by namespace URI, from the property {@value #MODEL_PROPERTY} of a data
- * format reference or of an endpoint: comma-separated there, for components that work on several
- * models, e.g. a transformation). The steps of Camel core (filter, choice, log, setBody ...) bring none: the base
+ * name), or an EMF model (by namespace URI: from the models of the flow, from the property
+ * {@value #MODEL_PROPERTY} of a data format reference or of an endpoint, comma-separated there, for
+ * components that work on several models, e.g. a transformation, or from the flow document itself:
+ * the packages of its objects and of the objects and model elements it refers to). The steps of Camel core (filter, choice, log, setBody ...) bring none: the base
  * of the target platform has them.
  *
  * @param namespace camel.component, camel.language, camel.dataformat or the generated package
@@ -101,7 +117,89 @@ public record FunctionalRequirement(String namespace, String name, String usage)
 			endpoint(route.getFrom(), where + ", from", result);
 			steps(route.getSteps(), where, result);
 		}
+		flow.getModels().stream().map(ModelRef::getNsURI).filter(uri -> uri != null && !uri.isBlank())
+				.forEach(uri -> add(model(uri.trim(), "flow, models"), result));
+		document(flow, result);
 		return new ArrayList<>(result.values());
+	}
+
+	/**
+	 * The models the flow document itself uses, by the namespace rule of emf.osgi: the package of every
+	 * object in the document (an extension of the flow model in a package of its own) and of every object
+	 * it refers to, and for a reference to a model element (an EClass, a feature ...) the model that
+	 * defines it, from the namespace URI of the href when it is not resolved. The flow model itself and
+	 * Ecore (the base of the platform) are no requirement.
+	 */
+	private static void document(EObject document, Map<String, FunctionalRequirement> result) {
+		List<EObject> objects = new ArrayList<>();
+		objects.add(document);
+		document.eAllContents().forEachRemaining(objects::add);
+		for (EObject o : objects) {
+			String at = "flow, " + o.eClass().getName();
+			documentModel(o.eClass().getEPackage(), at, result);
+			for (EReference reference : o.eClass().getEAllReferences()) {
+				if (reference.isContainment() || reference.isContainer() || reference.isTransient()
+						|| reference.isDerived()) {
+					continue;
+				}
+				Object value = o.eGet(reference, false);
+				List<?> targets = value instanceof List<?> list ? list : value == null ? List.of() : List.of(value);
+				for (Object target : targets) {
+					if (target instanceof EObject t) {
+						referenced(t, at + " " + reference.getName(), result);
+					}
+				}
+			}
+		}
+	}
+
+	/**
+	 * The models a flow document uses by the namespace rule (see {@link #of(Flow)}), for any document:
+	 * also one of another flow model, e.g. a BPMN flow with extensions and references to the classes of
+	 * its models. Each model once, with the first usage.
+	 */
+	public static List<FunctionalRequirement> models(EObject document) {
+		Map<String, FunctionalRequirement> result = new LinkedHashMap<>();
+		document(document, result);
+		return new ArrayList<>(result.values());
+	}
+
+	private static void referenced(EObject target, String at, Map<String, FunctionalRequirement> result) {
+		documentModel(target.eClass().getEPackage(), at, result);
+		if (!(target instanceof EModelElement)) {
+			return;
+		}
+		if (target.eIsProxy()) {
+			documentModel(((InternalEObject) target).eProxyURI().trimFragment().toString(), at, result);
+		} else {
+			documentModel(definingPackage(target), at, result);
+		}
+	}
+
+	private static EPackage definingPackage(EObject element) {
+		return switch (element) {
+		case EPackage p -> p;
+		case EClassifier c -> c.getEPackage();
+		case EStructuralFeature f -> f.getEContainingClass() == null ? null : f.getEContainingClass().getEPackage();
+		case EOperation op -> op.getEContainingClass() == null ? null : op.getEContainingClass().getEPackage();
+		case EParameter p -> p.getEOperation() == null ? null : definingPackage(p.getEOperation());
+		default -> null;
+		};
+	}
+
+	private static final Set<String> NO_REQUIREMENT = Set.of(FlowPackage.eNS_URI, EcorePackage.eNS_URI,
+			XMLTypePackage.eNS_URI);
+
+	private static void documentModel(EPackage ePackage, String at, Map<String, FunctionalRequirement> result) {
+		if (ePackage != null) {
+			documentModel(ePackage.getNsURI(), at, result);
+		}
+	}
+
+	private static void documentModel(String nsURI, String at, Map<String, FunctionalRequirement> result) {
+		if (nsURI != null && !nsURI.isBlank() && !NO_REQUIREMENT.contains(nsURI)) {
+			add(model(nsURI, at), result);
+		}
 	}
 
 	private static void steps(List<Step> steps, String where, Map<String, FunctionalRequirement> result) {

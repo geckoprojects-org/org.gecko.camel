@@ -30,6 +30,9 @@
       <genFeatures property="None" children="true" createChild="true">
         <ecoreFeature xsi:type="ecore:EReference" href="camel-flow.ecore#//Flow/properties"/>
       </genFeatures>
+      <genFeatures property="None" children="true" createChild="true">
+        <ecoreFeature xsi:type="ecore:EReference" href="camel-flow.ecore#//Flow/models"/>
+      </genFeatures>
     </genClasses>
     <genClasses>
       <ecoreClass href="camel-flow.ecore#//Route"/>
@@ -149,6 +152,15 @@
       <ecoreClass href="camel-flow.ecore#//Unmarshal"/>
       <genFeatures property="None" children="true" createChild="true">
         <ecoreFeature xsi:type="ecore:EReference" href="camel-flow.ecore#//Unmarshal/dataFormat"/>
+      </genFeatures>
+    </genClasses>
+    <genClasses>
+      <ecoreClass href="camel-flow.ecore#//ModelRef"/>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-flow.ecore#//ModelRef/nsURI"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-flow.ecore#//ModelRef/name"/>
       </genFeatures>
     </genClasses>
     <genClasses>

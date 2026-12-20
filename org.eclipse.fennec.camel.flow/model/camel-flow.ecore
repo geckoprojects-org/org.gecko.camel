@@ -34,6 +34,11 @@
         <details key="documentation" value="Configuration of the flow, referenced as {{name}} in URIs and expressions"/>
       </eAnnotations>
     </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="models" upperBound="-1" eType="#//ModelRef" containment="true">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="The EMF models the flow works on. Each one is a requirement in the namespace org.eclipse.emf.ecore.generated_package (uri=nsURI), which the model bundles of emf.osgi provide: the resolver puts the model bundle into the feature, the executor waits for a ResourceSetFactory with emf.nsURI. Models named by the property nsURI of a data format or an endpoint are required as well."/>
+      </eAnnotations>
+    </eStructuralFeatures>
   </eClassifiers>
   <eClassifiers xsi:type="ecore:EClass" name="Route">
     <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
@@ -138,6 +143,17 @@
       <details key="documentation" value="Unmarshal the body with a data format."/>
     </eAnnotations>
     <eStructuralFeatures xsi:type="ecore:EReference" name="dataFormat" lowerBound="1" eType="#//DataFormatRef" containment="true"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="ModelRef">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+      <details key="documentation" value="A reference to an EMF model by its namespace URI."/>
+    </eAnnotations>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="nsURI" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="name" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="Display name of the model (emf.name), informative only"/>
+      </eAnnotations>
+    </eStructuralFeatures>
   </eClassifiers>
   <eClassifiers xsi:type="ecore:EClass" name="Property">
     <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">

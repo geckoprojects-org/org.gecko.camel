@@ -38,6 +38,7 @@ import org.osgi.annotation.versioning.ProviderType;
  *   <li>{@link org.eclipse.fennec.camel.flow.Flow#getDescription <em>Description</em>}</li>
  *   <li>{@link org.eclipse.fennec.camel.flow.Flow#getRoutes <em>Routes</em>}</li>
  *   <li>{@link org.eclipse.fennec.camel.flow.Flow#getProperties <em>Properties</em>}</li>
+ *   <li>{@link org.eclipse.fennec.camel.flow.Flow#getModels <em>Models</em>}</li>
  * </ul>
  *
  * @see org.eclipse.fennec.camel.flow.FlowPackage#getFlow()
@@ -166,5 +167,20 @@ public interface Flow extends EObject {
 	 * @generated
 	 */
 	EList<Property> getProperties();
+
+	/**
+	 * Returns the value of the '<em><b>Models</b></em>' containment reference list.
+	 * The list contents are of type {@link org.eclipse.fennec.camel.flow.ModelRef}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * The EMF models the flow works on. Each one is a requirement in the namespace org.eclipse.emf.ecore.generated_package (uri=nsURI), which the model bundles of emf.osgi provide: the resolver puts the model bundle into the feature, the executor waits for a ResourceSetFactory with emf.nsURI. Models named by the property nsURI of a data format or an endpoint are required as well.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Models</em>' containment reference list.
+	 * @see org.eclipse.fennec.camel.flow.FlowPackage#getFlow_Models()
+	 * @model containment="true"
+	 * @generated
+	 */
+	EList<ModelRef> getModels();
 
 } // Flow

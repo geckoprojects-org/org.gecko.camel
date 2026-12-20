@@ -31,6 +31,7 @@ import org.eclipse.emf.ecore.util.InternalEList;
 
 import org.eclipse.fennec.camel.flow.Flow;
 import org.eclipse.fennec.camel.flow.FlowPackage;
+import org.eclipse.fennec.camel.flow.ModelRef;
 import org.eclipse.fennec.camel.flow.Property;
 import org.eclipse.fennec.camel.flow.Route;
 
@@ -48,6 +49,7 @@ import org.eclipse.fennec.camel.flow.Route;
  *   <li>{@link org.eclipse.fennec.camel.flow.impl.FlowImpl#getDescription <em>Description</em>}</li>
  *   <li>{@link org.eclipse.fennec.camel.flow.impl.FlowImpl#getRoutes <em>Routes</em>}</li>
  *   <li>{@link org.eclipse.fennec.camel.flow.impl.FlowImpl#getProperties <em>Properties</em>}</li>
+ *   <li>{@link org.eclipse.fennec.camel.flow.impl.FlowImpl#getModels <em>Models</em>}</li>
  * </ul>
  *
  * @generated
@@ -152,6 +154,16 @@ public class FlowImpl extends MinimalEObjectImpl.Container implements Flow {
 	 * @ordered
 	 */
 	protected EList<Property> properties;
+
+	/**
+	 * The cached value of the '{@link #getModels() <em>Models</em>}' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getModels()
+	 * @generated
+	 * @ordered
+	 */
+	protected EList<ModelRef> models;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -296,12 +308,27 @@ public class FlowImpl extends MinimalEObjectImpl.Container implements Flow {
 	 * @generated
 	 */
 	@Override
+	public EList<ModelRef> getModels() {
+		if (models == null) {
+			models = new EObjectContainmentEList<ModelRef>(ModelRef.class, this, FlowPackage.FLOW__MODELS);
+		}
+		return models;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
 		switch (featureID) {
 			case FlowPackage.FLOW__ROUTES:
 				return ((InternalEList<?>)getRoutes()).basicRemove(otherEnd, msgs);
 			case FlowPackage.FLOW__PROPERTIES:
 				return ((InternalEList<?>)getProperties()).basicRemove(otherEnd, msgs);
+			case FlowPackage.FLOW__MODELS:
+				return ((InternalEList<?>)getModels()).basicRemove(otherEnd, msgs);
 		}
 		return super.eInverseRemove(otherEnd, featureID, msgs);
 	}
@@ -326,6 +353,8 @@ public class FlowImpl extends MinimalEObjectImpl.Container implements Flow {
 				return getRoutes();
 			case FlowPackage.FLOW__PROPERTIES:
 				return getProperties();
+			case FlowPackage.FLOW__MODELS:
+				return getModels();
 		}
 		return super.eGet(featureID, resolve, coreType);
 	}
@@ -359,6 +388,10 @@ public class FlowImpl extends MinimalEObjectImpl.Container implements Flow {
 				getProperties().clear();
 				getProperties().addAll((Collection<? extends Property>)newValue);
 				return;
+			case FlowPackage.FLOW__MODELS:
+				getModels().clear();
+				getModels().addAll((Collection<? extends ModelRef>)newValue);
+				return;
 		}
 		super.eSet(featureID, newValue);
 	}
@@ -389,6 +422,9 @@ public class FlowImpl extends MinimalEObjectImpl.Container implements Flow {
 			case FlowPackage.FLOW__PROPERTIES:
 				getProperties().clear();
 				return;
+			case FlowPackage.FLOW__MODELS:
+				getModels().clear();
+				return;
 		}
 		super.eUnset(featureID);
 	}
@@ -413,6 +449,8 @@ public class FlowImpl extends MinimalEObjectImpl.Container implements Flow {
 				return routes != null && !routes.isEmpty();
 			case FlowPackage.FLOW__PROPERTIES:
 				return properties != null && !properties.isEmpty();
+			case FlowPackage.FLOW__MODELS:
+				return models != null && !models.isEmpty();
 		}
 		return super.eIsSet(featureID);
 	}
