@@ -57,6 +57,7 @@ import org.eclipse.fennec.camel.flow.Flow;
 import org.eclipse.fennec.camel.flow.FlowFactory;
 import org.eclipse.fennec.camel.flow.Log;
 import org.eclipse.fennec.camel.flow.Marshal;
+import org.eclipse.fennec.camel.flow.ModelRef;
 import org.eclipse.fennec.camel.flow.Property;
 import org.eclipse.fennec.camel.flow.Route;
 import org.eclipse.fennec.camel.flow.SetBody;
@@ -810,6 +811,48 @@ class CatalogResolverTest {
 		Resolution r = resolve(flow, "linux-x86_64");
 		assertFalse(r.isResolved());
 		assertTrue(r.failure().contains("http://example.org/unknown"), r.failure());
+	}
+
+	@Test
+	void flowModels_areRequiredAndResolved() throws Exception {
+		Flow flow = kafkaRoundTrip();
+		flow.getModels().add(model(ADDRESSBOOK));
+		FunctionalRequirement model = FunctionalRequirement.of(flow).stream()
+				.filter(q -> FunctionalRequirement.MODEL.equals(q.namespace())).findFirst().orElseThrow();
+		assertEquals(new FunctionalRequirement(FunctionalRequirement.MODEL, ADDRESSBOOK, "flow, models"), model);
+		Resolution r = resolve(flow, "linux-x86_64");
+		assertTrue(r.isResolved(), r.failure());
+		assertEquals(Reason.FUNCTIONAL, reason(r, "org.eclipse.fennec.demo.model"));
+		String json = FeatureWriter.feature(r, catalogDigest, FlowXmi.toFeatureXmi(flow));
+		assertTrue(json.contains("nsURI=\\\"" + ADDRESSBOOK), "the flow XMI in the feature lost its models: " + json);
+	}
+
+	@Test
+	void flowModels_alsoNamedByADataFormat_areRequiredOnce() throws Exception {
+		Flow flow = personRoundTrip();
+		flow.getModels().add(model(ADDRESSBOOK));
+		flow.getModels().add(model(" "));
+		List<FunctionalRequirement> models = FunctionalRequirement.of(flow).stream()
+				.filter(q -> FunctionalRequirement.MODEL.equals(q.namespace())).toList();
+		assertEquals(1, models.size(), models.toString());
+		assertTrue(models.get(0).usage().startsWith("route "), "the first usage is kept: " + models);
+	}
+
+	@Test
+	void flowModels_withoutProvider_areNotResolved() throws Exception {
+		Flow flow = kafkaRoundTrip();
+		flow.getModels().add(model("http://example.org/unknown/model"));
+		Resolution r = resolve(flow, "linux-x86_64");
+		assertFalse(r.isResolved());
+		assertTrue(r.failure().contains("http://example.org/unknown/model"), r.failure());
+		assertTrue(resolver.resolve(Request.of(catalog, platform("linux-x86_64"), flow).withRuntimeModels()).isResolved(),
+				"a model of the flow can be provided by the runtime");
+	}
+
+	private static ModelRef model(String nsURI) {
+		ModelRef ref = FlowFactory.eINSTANCE.createModelRef();
+		ref.setNsURI(nsURI);
+		return ref;
 	}
 
 	@Test

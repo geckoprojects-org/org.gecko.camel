@@ -47,6 +47,12 @@ Flow (XMI)  --resolver-->  feature.json (bundles + the flow as configuration)
   requirement of the flow like a component (capability `org.eclipse.emf.ecore.generated_package`).
   A model reaches the catalog through a release gate of its own, like an adapter. Components that
   work on models (qvto, ocl, m2t) name them with the endpoint parameter `nsURI` (comma-separated).
+  A flow can also name its models directly (`Flow.models`, a `ModelRef` with `nsURI`). Beyond
+  that the namespace rule of emf.osgi applies to the flow document itself
+  (`FunctionalRequirement.models(EObject)`, for any flow model): the package of every object in it
+  and of every object it refers to, and for a reference to a model element (`href="nsURI#//Class"`)
+  the model that defines it, is a requirement on `generated_package (uri=…)`. The flow model and
+  Ecore are none.
   When the runtime provides the models (e.g. dynamic EPackages from the Model Atlas),
   `Request.withRuntimeModels()` leaves them out of the resolve: the feature holds no model bundle,
   the report lists the models as `EXTERNAL`, and the executor waits until a `ResourceSetFactory`

@@ -81,6 +81,7 @@ public class FlowFactoryImpl extends EFactoryImpl implements FlowFactory {
 			case FlowPackage.DATA_FORMAT_REF: return createDataFormatRef();
 			case FlowPackage.MARSHAL: return createMarshal();
 			case FlowPackage.UNMARSHAL: return createUnmarshal();
+			case FlowPackage.MODEL_REF: return createModelRef();
 			case FlowPackage.PROPERTY: return createProperty();
 			default:
 				throw new IllegalArgumentException("The class '" + eClass.getName() + "' is not a valid classifier");
@@ -239,6 +240,17 @@ public class FlowFactoryImpl extends EFactoryImpl implements FlowFactory {
 	public Unmarshal createUnmarshal() {
 		UnmarshalImpl unmarshal = new UnmarshalImpl();
 		return unmarshal;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public ModelRef createModelRef() {
+		ModelRefImpl modelRef = new ModelRefImpl();
+		return modelRef;
 	}
 
 	/**

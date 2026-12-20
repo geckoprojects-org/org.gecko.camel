@@ -162,6 +162,15 @@ public interface FlowFactory extends EFactory {
 	Unmarshal createUnmarshal();
 
 	/**
+	 * Returns a new object of class '<em>Model Ref</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Model Ref</em>'.
+	 * @generated
+	 */
+	ModelRef createModelRef();
+
+	/**
 	 * Returns a new object of class '<em>Property</em>'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->

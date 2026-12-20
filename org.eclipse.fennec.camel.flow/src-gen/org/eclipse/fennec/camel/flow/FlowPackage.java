@@ -42,7 +42,7 @@ import org.osgi.annotation.versioning.ProviderType;
  * @generated
  */
 @ProviderType
-@EPackage(uri = FlowPackage.eNS_URI, fingerprint = "fp1:7f3c65b2a9ac5aa76afcba9d034e5b6d282216e13c6637771eb05471381a3e82", genModel = "/model/camel-flow.genmodel", genModelSourceLocations = {"model/camel-flow.genmodel","org.eclipse.fennec.camel.flow/model/camel-flow.genmodel"}, ecore = "/model/camel-flow.ecore", ecoreSourceLocations = "/model/camel-flow.ecore")
+@EPackage(uri = FlowPackage.eNS_URI, fingerprint = "fp1:dd89b249d0f31978a292c988de409324b47f7e645376a1241a45b75ffbe4d6c4", genModel = "/model/camel-flow.genmodel", genModelSourceLocations = {"model/camel-flow.genmodel","org.eclipse.fennec.camel.flow/model/camel-flow.genmodel"}, ecore = "/model/camel-flow.ecore", ecoreSourceLocations = "/model/camel-flow.ecore")
 public interface FlowPackage extends org.eclipse.emf.ecore.EPackage {
 	/**
 	 * The package name.
@@ -141,13 +141,22 @@ public interface FlowPackage extends org.eclipse.emf.ecore.EPackage {
 	int FLOW__PROPERTIES = 5;
 
 	/**
+	 * The feature id for the '<em><b>Models</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FLOW__MODELS = 6;
+
+	/**
 	 * The number of structural features of the '<em>Flow</em>' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int FLOW_FEATURE_COUNT = 6;
+	int FLOW_FEATURE_COUNT = 7;
 
 	/**
 	 * The number of operations of the '<em>Flow</em>' class.
@@ -857,6 +866,52 @@ public interface FlowPackage extends org.eclipse.emf.ecore.EPackage {
 	int UNMARSHAL_OPERATION_COUNT = STEP_OPERATION_COUNT + 0;
 
 	/**
+	 * The meta object id for the '{@link org.eclipse.fennec.camel.flow.impl.ModelRefImpl <em>Model Ref</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see org.eclipse.fennec.camel.flow.impl.ModelRefImpl
+	 * @see org.eclipse.fennec.camel.flow.impl.FlowPackageImpl#getModelRef()
+	 * @generated
+	 */
+	int MODEL_REF = 15;
+
+	/**
+	 * The feature id for the '<em><b>Ns URI</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int MODEL_REF__NS_URI = 0;
+
+	/**
+	 * The feature id for the '<em><b>Name</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int MODEL_REF__NAME = 1;
+
+	/**
+	 * The number of structural features of the '<em>Model Ref</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int MODEL_REF_FEATURE_COUNT = 2;
+
+	/**
+	 * The number of operations of the '<em>Model Ref</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int MODEL_REF_OPERATION_COUNT = 0;
+
+	/**
 	 * The meta object id for the '{@link org.eclipse.fennec.camel.flow.impl.PropertyImpl <em>Property</em>}' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -864,7 +919,7 @@ public interface FlowPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @see org.eclipse.fennec.camel.flow.impl.FlowPackageImpl#getProperty()
 	 * @generated
 	 */
-	int PROPERTY = 15;
+	int PROPERTY = 16;
 
 	/**
 	 * The feature id for the '<em><b>Name</b></em>' attribute.
@@ -978,6 +1033,17 @@ public interface FlowPackage extends org.eclipse.emf.ecore.EPackage {
 	 * @generated
 	 */
 	EReference getFlow_Properties();
+
+	/**
+	 * Returns the meta object for the containment reference list '{@link org.eclipse.fennec.camel.flow.Flow#getModels <em>Models</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Models</em>'.
+	 * @see org.eclipse.fennec.camel.flow.Flow#getModels()
+	 * @see #getFlow()
+	 * @generated
+	 */
+	EReference getFlow_Models();
 
 	/**
 	 * Returns the meta object for class '{@link org.eclipse.fennec.camel.flow.Route <em>Route</em>}'.
@@ -1406,6 +1472,38 @@ public interface FlowPackage extends org.eclipse.emf.ecore.EPackage {
 	EReference getUnmarshal_DataFormat();
 
 	/**
+	 * Returns the meta object for class '{@link org.eclipse.fennec.camel.flow.ModelRef <em>Model Ref</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Model Ref</em>'.
+	 * @see org.eclipse.fennec.camel.flow.ModelRef
+	 * @generated
+	 */
+	EClass getModelRef();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.eclipse.fennec.camel.flow.ModelRef#getNsURI <em>Ns URI</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Ns URI</em>'.
+	 * @see org.eclipse.fennec.camel.flow.ModelRef#getNsURI()
+	 * @see #getModelRef()
+	 * @generated
+	 */
+	EAttribute getModelRef_NsURI();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.eclipse.fennec.camel.flow.ModelRef#getName <em>Name</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Name</em>'.
+	 * @see org.eclipse.fennec.camel.flow.ModelRef#getName()
+	 * @see #getModelRef()
+	 * @generated
+	 */
+	EAttribute getModelRef_Name();
+
+	/**
 	 * Returns the meta object for class '{@link org.eclipse.fennec.camel.flow.Property <em>Property</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -1517,6 +1615,14 @@ public interface FlowPackage extends org.eclipse.emf.ecore.EPackage {
 		 * @generated
 		 */
 		EReference FLOW__PROPERTIES = eINSTANCE.getFlow_Properties();
+
+		/**
+		 * The meta object literal for the '<em><b>Models</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference FLOW__MODELS = eINSTANCE.getFlow_Models();
 
 		/**
 		 * The meta object literal for the '{@link org.eclipse.fennec.camel.flow.impl.RouteImpl <em>Route</em>}' class.
@@ -1865,6 +1971,32 @@ public interface FlowPackage extends org.eclipse.emf.ecore.EPackage {
 		 * @generated
 		 */
 		EReference UNMARSHAL__DATA_FORMAT = eINSTANCE.getUnmarshal_DataFormat();
+
+		/**
+		 * The meta object literal for the '{@link org.eclipse.fennec.camel.flow.impl.ModelRefImpl <em>Model Ref</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see org.eclipse.fennec.camel.flow.impl.ModelRefImpl
+		 * @see org.eclipse.fennec.camel.flow.impl.FlowPackageImpl#getModelRef()
+		 * @generated
+		 */
+		EClass MODEL_REF = eINSTANCE.getModelRef();
+
+		/**
+		 * The meta object literal for the '<em><b>Ns URI</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute MODEL_REF__NS_URI = eINSTANCE.getModelRef_NsURI();
+
+		/**
+		 * The meta object literal for the '<em><b>Name</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute MODEL_REF__NAME = eINSTANCE.getModelRef_Name();
 
 		/**
 		 * The meta object literal for the '{@link org.eclipse.fennec.camel.flow.impl.PropertyImpl <em>Property</em>}' class.
