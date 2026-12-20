@@ -9,8 +9,6 @@ org.eclipse.fennec.model.atlas:org.eclipse.fennec.model.atlas.scope.api:0.1.0-SN
 org.eclipse.fennec.model.atlas:org.eclipse.fennec.model.atlas.action.api:0.1.0-SNAPSHOT
 # The client requires the MetadataWhiteboard of emf.osgi (mandatory despite an optional import).
 org.eclipse.fennec.emf:org.eclipse.fennec.emf.osgi.metadata:1.1.0-SNAPSHOT
-# Jackson 3 (tools.jackson) with the annotations of Jackson 2 it needs (>= 2.23; central.mvn has 2.21
-# for camel-jackson).
+# Jackson 3 (tools.jackson); the annotations of Jackson 2 it needs (2.23) are in central.mvn.
 tools.jackson.core:jackson-core:3.3.0
 tools.jackson.core:jackson-databind:3.3.0
-com.fasterxml.jackson.core:jackson-annotations:2.23

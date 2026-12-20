@@ -3,6 +3,8 @@
 tasks.named("resolve.executor") {
 	failOnChanges = !providers.gradleProperty("updatePlatform").isPresent()
 	inputs.files("executor.bndrun", "base.bndrun")
+	// it includes base.bndrun, which resolve.base writes
+	mustRunAfter "resolve.base"
 }
 tasks.named("check") {
 	dependsOn "resolve.executor"
