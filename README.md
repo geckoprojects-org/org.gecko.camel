@@ -41,7 +41,11 @@ Flow (XMI)  --resolver-->  feature.json (bundles + the flow as configuration)
   (`org.eclipse.fennec.camel.flow.deployer`) installs `/feature/executor.json` through the Feature
   Runtime, with the values of `/feature/variables.json`, and updates or removes it when the file
   changes or goes. Bundles both states share stay; a flow whose bundles and configuration stay keeps
-  running (`flow.deployer.tests`, `executorDemo`).
+  running (`flow.deployer.tests`, `executorDemo`). The variant `executor-atlas-base.json`
+  (`executor-atlas.bndrun`) adds the Model Atlas client: the executor gets its EMF models from a
+  Model Atlas at runtime (flows resolved with `Request.withRuntimeModels()`); the feature variable
+  `atlas.url` (required) configures the client (`org.eclipse.fennec.model.atlas.rest.client~atlas`,
+  `base.uri`).
 - **Models**: a flow carries EMF objects with the data format `emf` (XMI or EMF binary). The
   property `nsURI` of the data format reference names the model; the model bundle is then a
   requirement of the flow like a component (capability `org.eclipse.emf.ecore.generated_package`).
@@ -103,7 +107,7 @@ Flow (XMI)  --resolver-->  feature.json (bundles + the flow as configuration)
 | `org.eclipse.fennec.camel.messaging` | Camel component `messaging` on OSGi Messaging (Gecko Messaging 2): consume and publish |
 | `org.eclipse.fennec.camel.ddsr` | Camel component `ddsr` on the client of Eclipse Fennec Services (DDSR): call operations by contract, consume streams |
 | `org.eclipse.fennec.camel.demo` | Demo component `demo:person`: random addressbook persons for the example flows |
-| `org.eclipse.fennec.camel.platform` | Target platform: framework, execution environment, base (`base.bndrun`); executor runtime (`executor.bndrun`) |
+| `org.eclipse.fennec.camel.platform` | Target platform: framework, execution environment, base (`base.bndrun`); executor runtime (`executor.bndrun`, with the Model Atlas client `executor-atlas.bndrun`) |
 | `org.eclipse.fennec.camel.flow.deployer` | Installs and updates the executor's feature through the Feature Runtime (executor container) |
 | `org.eclipse.fennec.camel.flow.deployer.tests` | OSGi test of the executor runtime across updates |
 | `org.eclipse.fennec.camel.adapter.*` | Release gates: timer, log, kafka, pahomqtt5, ftp, minio, jackson, emf, ocl, qvto, m2t, persistence, messaging, ddsr, demo; addressbook and contact (models) |

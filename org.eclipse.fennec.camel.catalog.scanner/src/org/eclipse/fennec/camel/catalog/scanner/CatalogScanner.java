@@ -224,8 +224,10 @@ public class CatalogScanner {
 		return a;
 	}
 
-	private static boolean isWorkspaceBundle(Entry e) {
-		return !e.file().toString().contains("/.m2/repository/");
+	static boolean isWorkspaceBundle(Entry e) {
+		// not from a Maven layout: the local Maven repository or cnf/local (bundles published nowhere yet)
+		String file = e.file().toString().replace('\\', '/');
+		return !file.contains("/.m2/repository/") && !file.contains("/cnf/local/");
 	}
 
 	/**
@@ -307,7 +309,7 @@ public class CatalogScanner {
 	/**
 	 * Arguments: {@code --inventory <file> --repo <dir> --out <file> --catalog-version <v> [--name <name>]
 	 * [--camel-version <v>] [--ee <ee>] [--platform <name:osname=..,processor=..>]... [--template <file>]...
-	 * [--executor-feature <file>] [--generated-at <ISO-8601 instant>]}
+	 * [--executor-feature <file>] [--executor-atlas-feature <file>] [--generated-at <ISO-8601 instant>]}
 	 */
 	public static void main(String[] args) throws Exception {
 		Map<String, List<String>> opts = new HashMap<>();
@@ -334,6 +336,13 @@ public class CatalogScanner {
 			Path file = Path.of(executorFeature.get(0));
 			int bundles = ExecutorBase.write(config.inventory(), config.repository(), config.version(), file);
 			System.out.printf("Executor base feature: %d bundles -> %s%n", bundles, file);
+		}
+		List<String> executorAtlasFeature = opts.get("--executor-atlas-feature");
+		if (executorAtlasFeature != null) {
+			Path file = Path.of(executorAtlasFeature.get(0));
+			int bundles = ExecutorBase.write(config.inventory(), config.repository(), config.version(), file,
+					ExecutorBase.Variant.ATLAS);
+			System.out.printf("Executor base feature with the Model Atlas client: %d bundles -> %s%n", bundles, file);
 		}
 		Map<ArtifactOrigin, Integer> origins = new LinkedHashMap<>();
 		catalog.getArtifacts().forEach(a -> origins.merge(a.getOrigin(), 1, Integer::sum));
