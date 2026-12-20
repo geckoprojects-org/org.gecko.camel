@@ -3,7 +3,20 @@
 tasks.named("resolve.executor") {
 	failOnChanges = !providers.gradleProperty("updatePlatform").isPresent()
 	inputs.files("executor.bndrun", "base.bndrun")
+	// it includes base.bndrun, which resolve.base writes
+	mustRunAfter "resolve.base"
 }
 tasks.named("check") {
 	dependsOn "resolve.executor"
+}
+
+// executor-atlas.bndrun (the executor runtime with the Model Atlas client) is checked the same way.
+tasks.named("resolve.executor-atlas") {
+	failOnChanges = !providers.gradleProperty("updatePlatform").isPresent()
+	inputs.files("executor-atlas.bndrun", "executor.bndrun", "base.bndrun")
+	// it includes executor.bndrun, which resolve.executor writes
+	dependsOn "resolve.executor"
+}
+tasks.named("check") {
+	dependsOn "resolve.executor-atlas"
 }

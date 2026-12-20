@@ -587,8 +587,13 @@ class CatalogResolverTest {
 		assertTrue(r.isResolved(), r.failure());
 		assertEquals(Reason.FUNCTIONAL, reason(r, "org.eclipse.fennec.camel.ddsr"));
 		for (String bsn : List.of("org.eclipse.fennec.services.client.java", "org.eclipse.fennec.services.client.rest",
-				"org.eclipse.osgitech.rest", "org.apache.felix.http.jetty12")) {
+				"org.eclipse.osgitech.rest.client", "org.eclipse.osgitech.rest.sse")) {
 			assertTrue(bsns(r).contains(bsn), bsn + " not in the feature");
+		}
+		// a pure client (#48): no HTTP server, no whiteboard
+		for (String bsn : List.of("org.eclipse.osgitech.rest", "org.eclipse.osgitech.rest.servlet.whiteboard",
+				"org.apache.felix.http.jetty12", "org.apache.felix.http.servlet-api", "org.osgi.service.servlet")) {
+			assertFalse(bsns(r).contains(bsn), bsn + " in the feature");
 		}
 		RuntimeTemplates.Applied templates = RuntimeTemplates.of(catalog, flow);
 		assertTrue(templates.isApplied(), templates.failure());

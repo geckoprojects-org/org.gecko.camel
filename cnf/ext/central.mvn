@@ -99,7 +99,9 @@ org.apache.camel.karaf:camel-file:4.18.4
 org.apache.camel.karaf:camel-health:4.18.4
 
 # --- Common libraries ---
-com.fasterxml.jackson.core:jackson-annotations:2.21
+# 2.23: Jackson 3.3 (Model Atlas client, atlas.mvn) imports the annotations [2.23,3); jackson-databind
+# 2.21 accepts them ([2.21,3)). One version for the whole workspace.
+com.fasterxml.jackson.core:jackson-annotations:2.23
 com.fasterxml.jackson.core:jackson-core:2.21.4
 com.fasterxml.jackson.core:jackson-databind:2.21.4
 com.google.guava:guava:33.5.0-jre

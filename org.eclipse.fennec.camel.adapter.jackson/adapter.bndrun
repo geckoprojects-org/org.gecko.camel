@@ -27,7 +27,7 @@
 	camel-util;version='[4.18.4,4.18.5)',\
 	camel-util-json;version='[4.18.4,4.18.5)',\
 	camel-xml-jaxp;version='[4.18.4,4.18.5)',\
-	com.fasterxml.jackson.core.jackson-annotations;version='[2.21.0,2.21.1)',\
+	com.fasterxml.jackson.core.jackson-annotations;version='[2.23.0,2.23.1)',\
 	com.fasterxml.jackson.core.jackson-core;version='[2.21.4,2.21.5)',\
 	com.fasterxml.jackson.core.jackson-databind;version='[2.21.4,2.21.5)',\
 	jakarta.activation-api;version='[2.1.3,2.1.4)',\
