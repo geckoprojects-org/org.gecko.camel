@@ -46,6 +46,17 @@ Flow (XMI)  --resolver-->  feature.json (bundles + the flow as configuration)
   Model Atlas at runtime (flows resolved with `Request.withRuntimeModels()`); the feature variable
   `atlas.url` (required) configures the client (`org.eclipse.fennec.model.atlas.rest.client~atlas`,
   `base.uri`).
+- **DDSR service CamelFlow** (`org.eclipse.fennec.camel.flow.service`, #58): the variant
+  `executor-ddsr-base.json` (`executor-ddsr.bndrun`) serves `deploy(Flow)`, `withdraw(flowId)`,
+  `status(flowId)`, `flows()` and `catalogVersion()` of its executor. The Remote Service Admin of
+  Eclipse Fennec Services exports the interface over REST and announces it to the DDSR broker
+  `ddsr.url`; the contract is derived from the interface, its results are the model
+  `http://fennec.eclipse.org/camel/flow/service/1.0`. A deploy resolves all flows of the executor
+  against the catalog mounted at `/catalog` (models from the runtime) and writes
+  `/feature/executor.json` with a new version (`org.geckoprojects.camel.executor:<executor.id>:1.0.<n>`)
+  for the deployer; a flow the catalog cannot resolve is refused with the reason, and the feature stays.
+  The state comes from the executor's `FlowStatus` services. Variables: `ddsr.url` (required),
+  `executor.id`, `camelflow.port`, `camelflow.host` (`camelflowDemo`).
 - **Models**: a flow carries EMF objects with the data format `emf` (XMI or EMF binary). The
   property `nsURI` of the data format reference names the model; the model bundle is then a
   requirement of the flow like a component (capability `org.eclipse.emf.ecore.generated_package`).
@@ -107,7 +118,8 @@ Flow (XMI)  --resolver-->  feature.json (bundles + the flow as configuration)
 | `org.eclipse.fennec.camel.messaging` | Camel component `messaging` on OSGi Messaging (Gecko Messaging 2): consume and publish |
 | `org.eclipse.fennec.camel.ddsr` | Camel component `ddsr` on the client of Eclipse Fennec Services (DDSR): call operations by contract, consume streams |
 | `org.eclipse.fennec.camel.demo` | Demo component `demo:person`: random addressbook persons for the example flows |
-| `org.eclipse.fennec.camel.platform` | Target platform: framework, execution environment, base (`base.bndrun`); executor runtime (`executor.bndrun`, with the Model Atlas client `executor-atlas.bndrun`) |
+| `org.eclipse.fennec.camel.platform` | Target platform: framework, execution environment, base (`base.bndrun`); executor runtime (`executor.bndrun`, with the Model Atlas client `executor-atlas.bndrun`, serving CamelFlow `executor-ddsr.bndrun`) |
+| `org.eclipse.fennec.camel.flow.service` | The DDSR service CamelFlow of an executor: deploy, withdraw and the state of its flows |
 | `org.eclipse.fennec.camel.flow.deployer` | Installs and updates the executor's feature through the Feature Runtime (executor container) |
 | `org.eclipse.fennec.camel.flow.deployer.tests` | OSGi test of the executor runtime across updates |
 | `org.eclipse.fennec.camel.adapter.*` | Release gates: timer, log, kafka, pahomqtt5, ftp, minio, jackson, emf, ocl, qvto, m2t, persistence, messaging, ddsr, demo; addressbook and contact (models) |
@@ -154,6 +166,8 @@ nowhere yet, in `cnf/local`: nslm, and osgitech.rest.client/.sse 1.3.0-SNAPSHOT 
 ./gradlew :org.eclipse.fennec.camel.flow.container:containerDemo -PdemoFlow=contract-lookup
 # the executor container: base feature launched, the executor's feature installed and updated 4 times
 ./gradlew :org.eclipse.fennec.camel.flow.container:executorDemo
+# the executor serving the DDSR service CamelFlow: deploy, status, withdraw through the broker
+./gradlew :org.eclipse.fennec.camel.flow.container:camelflowDemo
                                                   # persons over OSGi Messaging (in memory) -> vCards -> next channel
 ```
 

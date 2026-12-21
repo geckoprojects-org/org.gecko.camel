@@ -297,3 +297,137 @@ ${steps.join("\n")}
 		}
 	}
 }
+
+// The DDSR service CamelFlow (org.eclipse.fennec.camel.flow.service): the executor container launched
+// with executor-ddsr-base.json announces CamelFlow to the DDSR broker of the ddsr gate; the demo finds
+// it there, deploys camelflow/ticker.xmi (timer -> setBody -> log) over REST, reads its status until it
+// runs, and withdraws it again.
+def camelflowContainer = "fennec-camelflow-demo"
+def camelflowBaseFile = rootProject.layout.projectDirectory.file("org.eclipse.fennec.camel.catalog.scanner/generated/catalog/executor-ddsr-base.json")
+def camelflowCatalogFile = rootProject.layout.projectDirectory.file("org.eclipse.fennec.camel.catalog.scanner/generated/catalog/camel-4.18.4.catalog")
+def camelflowPort = 9096
+
+tasks.register("camelflowDemo") {
+	group = "container"
+	description = "Runs the executor container serving the DDSR service CamelFlow: deploy, status and withdraw of a flow through the DDSR broker"
+	dependsOn runnerImage, ":org.eclipse.fennec.camel.adapter.ddsr:ddsrBrokerStart"
+	finalizedBy ":org.eclipse.fennec.camel.adapter.ddsr:ddsrBrokerStop"
+	outputs.upToDateWhen { false }
+	onlyIf {
+		if (!podmanAvailable()) {
+			logger.warn("CamelFlow demo: Podman not found, skipped")
+			return false
+		}
+		return true
+	}
+	doLast {
+		def reportDir = layout.buildDirectory.dir("demo/camelflow").get().asFile
+		project.delete(reportDir)
+		def featureDir = new File(reportDir, "feature")
+		def catalogDir = new File(reportDir, "catalog")
+		[featureDir, catalogDir].each { d ->
+			d.mkdirs()
+			d.setReadable(true, false)
+			d.setWritable(true, false)
+			d.setExecutable(true, false)
+		}
+		def catalogCopy = new File(catalogDir, camelflowCatalogFile.asFile.name)
+		Files.copy(camelflowCatalogFile.asFile.toPath(), catalogCopy.toPath())
+		catalogCopy.setReadable(true, false)
+		def broker = "http://localhost:28887/ddsr/rest"
+		def http = java.net.http.HttpClient.newHttpClient()
+		def post = { String url, String body ->
+			def request = java.net.http.HttpRequest.newBuilder(URI.create(url))
+				.header("Content-Type", "application/xml")
+				.POST(body == null ? java.net.http.HttpRequest.BodyPublishers.noBody() : java.net.http.HttpRequest.BodyPublishers.ofString(body))
+				.build()
+			return http.send(request, java.net.http.HttpResponse.BodyHandlers.ofString()).body()
+		}
+		def get = { String url ->
+			def response = http.send(java.net.http.HttpRequest.newBuilder(URI.create(url)).GET().build(),
+				java.net.http.HttpResponse.BodyHandlers.ofString())
+			return response.statusCode() == 200 ? response.body() : ""
+		}
+		run(["podman", "rm", "-f", "-i", camelflowContainer], 60)
+		long start = System.nanoTime()
+		// the service writes /feature: as the user of this build, so that the files stay its own
+		def uid = run(["id", "-u"], 10)[1].trim()
+		def gid = run(["id", "-g"], 10)[1].trim()
+		def started = run(["podman", "run", "-d", "--name", camelflowContainer, "--network", "host",
+			"--userns=keep-id", "--user", "${uid}:${gid}".toString(),
+			"-e", "FEATURE_FILE=/base/feature.json",
+			"-v", "${camelflowBaseFile.asFile}:/base/feature.json:ro".toString(),
+			"-v", "${featureDir}:/feature".toString(),
+			"-v", "${catalogDir}:/catalog:ro".toString(),
+			"-v", "${repositoryDir.asFile}:/repository:ro".toString(),
+			runnerImageName,
+			// the default HTTP service stays off: the RSA provider role starts its own on camelflow.port
+			"-l", "org.osgi.service.http.port=-1",
+			"-v", "ddsr.url=${broker}".toString(), "-v", "executor.id=demo", "-v", "camelflow.port=${camelflowPort}".toString()], 60)
+		if (started[0] != 0) {
+			throw new GradleException("CamelFlow container did not start:\n" + started[1])
+		}
+		String logs = ""
+		def steps = []
+		def ms = { TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start) }
+		def await = { String what, Closure<Boolean> done ->
+			long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(90)
+			while (System.nanoTime() < deadline) {
+				logs = run(["podman", "logs", camelflowContainer], 30)[1]
+				if (done()) {
+					steps << String.format("  %-44s %6d ms", what, ms())
+					return
+				}
+				if (run(["podman", "container", "inspect", "-f", "{{.State.Running}}", camelflowContainer], 30)[1].trim() != "true") {
+					break
+				}
+				Thread.sleep(200)
+			}
+			new File(reportDir, "container.log").text = logs
+			throw new GradleException("CamelFlow demo: ${what} not seen; log: ${new File(reportDir, 'container.log')}")
+		}
+		try {
+			def service = null
+			await("CamelFlow announced to the broker", {
+				def references = get("${broker}/references?interface=CamelFlow")
+				// the RestFlavor of the implementation: host (scheme://host:port) and base path
+				def flavor = references =~ /<[^>]*services:RestFlavor"[^>]*>/
+				if (!flavor.find()) {
+					return false
+				}
+				def host = flavor.group() =~ / host="([^"]+)"/
+				def basePath = flavor.group() =~ / basePath="([^"]+)"/
+				service = host.find() && basePath.find() ? host.group(1) + basePath.group(1) : null
+				return service != null
+			})
+			def deployed = post("${service}/deploy", file("camelflow/ticker.xmi").text)
+			if (!deployed.contains('accepted="true"')) {
+				throw new GradleException("CamelFlow demo: deploy not accepted:\n${deployed}")
+			}
+			steps << String.format("  %-44s %6d ms", "deploy accepted", ms())
+			await("ticker RUNNING (status)", { post("${service}/status?flowId=ticker", null).contains('state="RUNNING"') })
+			await("ticker logs", { logs.contains("tick 1: hello from camelflow") })
+			def unknown = post("${service}/deploy", file("camelflow/ticker.xmi").text
+				.replace('id="ticker"', 'id="unknown"').replace('scheme="timer"', 'scheme="nosuch"'))
+			if (unknown.contains('accepted="true"') || !unknown.contains("scheme=nosuch")) {
+				throw new GradleException("CamelFlow demo: a flow the catalog cannot resolve was not refused:\n${unknown}")
+			}
+			steps << String.format("  %-44s %6d ms", "unknown component refused", ms())
+			def withdrawn = post("${service}/withdraw?flowId=ticker", null)
+			if (!withdrawn.contains('accepted="true"')) {
+				throw new GradleException("CamelFlow demo: withdraw not accepted:\n${withdrawn}")
+			}
+			await("ticker stopped, feature removed", { logs.contains("Flow ticker 1.0.0 stopped") && logs.contains("is gone") })
+			def memory = run(["podman", "stats", "--no-stream", "--format", "{{.MemUsage}}", camelflowContainer], 30)[1].trim()
+			def report = """CamelFlow container ${runnerImageName} (base feature ${new JsonSlurper().parse(camelflowBaseFile.asFile).bundles.size()} bundles), service ${service}
+${steps.join("\n")}
+  memory (podman stats):                        ${memory}
+"""
+			new File(reportDir, "demo-report.txt").text = report
+			new File(reportDir, "container.log").text = logs
+			logger.lifecycle(report)
+		} finally {
+			run(["podman", "rm", "-f", "-i", camelflowContainer], 60)
+		}
+	}
+}

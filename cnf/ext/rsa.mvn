@@ -1,0 +1,19 @@
+# Remote Service Admin of Eclipse Fennec Services (emf.services, bnd library enableFennecServicesRsa) and
+# the HTTP stack a serving node needs, for the executor variant executor-ddsr.bndrun: the executor
+# serves the DDSR service CamelFlow (org.eclipse.fennec.camel.flow.service). Not used by any adapter.
+# The Jakarta REST whiteboard (osgitech.rest 1.3.0-SNAPSHOT) comes from cnf/local (local.mvn).
+org.eclipse.fennec.services:org.eclipse.fennec.services.rsa:0.1.0-SNAPSHOT
+org.eclipse.fennec.services:org.eclipse.fennec.services.rsa.config:0.1.0-SNAPSHOT
+org.eclipse.fennec.services:org.eclipse.fennec.services.rsa.distribution.rest:0.1.0-SNAPSHOT
+org.eclipse.fennec.services:org.eclipse.fennec.services.rsa.discovery.rest:0.1.0-SNAPSHOT
+org.eclipse.fennec.services:org.eclipse.fennec.services.rsa.topology:0.1.0-SNAPSHOT
+org.eclipse.fennec.services:org.eclipse.fennec.services.provider.rest:0.1.0-SNAPSHOT
+org.osgi:org.osgi.service.remoteserviceadmin:1.1.0
+
+# Serving over HTTP: Felix HTTP Jetty 12 (servlet whiteboard), Jersey's servlet container.
+org.apache.felix:org.apache.felix.http.jetty12:1.1.10
+org.apache.felix:org.apache.felix.http.servlet-api:6.1.0
+org.osgi:org.osgi.service.servlet:2.0.0
+org.glassfish.jersey.containers:jersey-container-servlet:3.1.3
+org.glassfish.jersey.containers:jersey-container-servlet-core:3.1.3
+commons-fileupload:commons-fileupload:1.6.0

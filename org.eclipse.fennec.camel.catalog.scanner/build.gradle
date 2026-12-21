@@ -12,10 +12,11 @@ def platformDir = rootProject.layout.projectDirectory.dir("org.eclipse.fennec.ca
 def adapterDirs = rootProject.layout.projectDirectory.asFile.listFiles()
 	.findAll { it.isDirectory() && it.name.startsWith("org.eclipse.fennec.camel.adapter.") && new File(it, "adapter.bndrun").isFile() }
 	.sort { it.name }
-// executor.bndrun and executor-atlas.bndrun last: their bundles beyond the base go into the repository
+// executor.bndrun, executor-atlas.bndrun and executor-ddsr.bndrun last: their bundles beyond the base go into the repository
 // and into the base features of the executor container, not into the catalog
 def bndruns = [platformDir.file("base.bndrun").asFile] + adapterDirs.collect { new File(it, "adapter.bndrun") } +
-	[platformDir.file("executor.bndrun").asFile, platformDir.file("executor-atlas.bndrun").asFile]
+	[platformDir.file("executor.bndrun").asFile, platformDir.file("executor-atlas.bndrun").asFile,
+	platformDir.file("executor-ddsr.bndrun").asFile]
 
 // workspace bundles (wraps) the bndruns refer to with version=snapshot must be built first
 def snapshotProjects = bndruns.collectMany { f ->
@@ -31,6 +32,8 @@ def catalogFile = layout.buildDirectory.file("catalog/camel-4.18.4.catalog")
 def executorFeatureFile = layout.buildDirectory.file("catalog/executor-base.json")
 // the same with the Model Atlas client (executor-atlas.bndrun, variable atlas.url)
 def executorAtlasFeatureFile = layout.buildDirectory.file("catalog/executor-atlas-base.json")
+// the executor serving the DDSR service CamelFlow (executor-ddsr.bndrun, variable ddsr.url)
+def executorDdsrFeatureFile = layout.buildDirectory.file("catalog/executor-ddsr-base.json")
 
 def inventory = tasks.register("inventory") {
 	group = "fennec"
@@ -88,8 +91,8 @@ def inventory = tasks.register("inventory") {
 					def executor = run.runbundles.findAll { !baseBsns.contains(it.bundleSymbolicName + ";" + it.version) }
 					add("executor", executor, [] as Set)
 					executor.each { executorBsns << it.bundleSymbolicName + ";" + it.version }
-				} else if (f.name == "executor-atlas.bndrun") {
-					add("executor-atlas", run.runbundles.findAll { !baseBsns.contains(it.bundleSymbolicName + ";" + it.version)
+				} else if (f.name == "executor-atlas.bndrun" || f.name == "executor-ddsr.bndrun") {
+					add(f.name - ".bndrun", run.runbundles.findAll { !baseBsns.contains(it.bundleSymbolicName + ";" + it.version)
 						&& !executorBsns.contains(it.bundleSymbolicName + ";" + it.version) }, [] as Set)
 				} else if (f.parentFile.name == "org.eclipse.fennec.camel.platform") {
 					add("framework", run.runFw, [] as Set)
@@ -130,7 +133,8 @@ tasks.register("scan", JavaExec) {
 		"--platform", "linux-aarch64:osname=Linux,processor=aarch64",
 		"--out", catalogFile.get().asFile.path,
 		"--executor-feature", executorFeatureFile.get().asFile.path,
-		"--executor-atlas-feature", executorAtlasFeatureFile.get().asFile.path
+		"--executor-atlas-feature", executorAtlasFeatureFile.get().asFile.path,
+		"--executor-ddsr-feature", executorDdsrFeatureFile.get().asFile.path
 	] + templates.collectMany { ["--template", it.path] } +
 		// generatedAt only when given (-PcatalogTimestamp=2026-12-19T12:00:00Z): without it the catalog of
 		// a release is reproducible, same bytes, same digest (the one the features record)

@@ -11,3 +11,9 @@ org.example.spi:org.example.spi.weaver.java21:1.0.0
 # services.mvn and delete cnf/local/org/eclipse/osgi-technology.
 org.eclipse.osgi-technology.rest:org.eclipse.osgitech.rest.client:1.3.0-SNAPSHOT
 org.eclipse.osgi-technology.rest:org.eclipse.osgitech.rest.sse:1.3.0-SNAPSHOT
+
+# The server side of the same 1.3.0-SNAPSHOT (Jakarta REST whiteboard on the servlet whiteboard), only for
+# the executor variant that serves the DDSR service CamelFlow (executor-ddsr.bndrun): same origin and the
+# same rule as the client above.
+org.eclipse.osgi-technology.rest:org.eclipse.osgitech.rest:1.3.0-SNAPSHOT
+org.eclipse.osgi-technology.rest:org.eclipse.osgitech.rest.servlet.whiteboard:1.3.0-SNAPSHOT

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<flow:Flow xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:flow="http://fennec.eclipse.org/camel/flow/1.0" id="ticker" version="1.0.0" name="Ticks">
+  <routes id="tick">
+    <from scheme="timer" path="tick">
+      <parameters name="period" value="1000"/>
+      <parameters name="includeMetadata" value="true"/>
+    </from>
+    <steps xsi:type="flow:SetBody">
+      <expression language="constant" text="hello from camelflow"/>
+    </steps>
+    <steps xsi:type="flow:Log" message="tick ${header.CamelTimerCounter}: ${body}"/>
+  </routes>
+</flow:Flow>
