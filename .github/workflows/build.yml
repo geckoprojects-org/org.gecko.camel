@@ -39,6 +39,22 @@ jobs:
           distribution: temurin
           java-version: '21'
 
+      # The bnd repositories (cnf/ext/*.mvn) download into ~/.m2/repository, which the Gradle cache
+      # does not cover: without this cache every run fetches some hundred jars and Maven Central
+      # answers with 429 (rate limit). Only released artifacts are cached; they never change on
+      # Central. SNAPSHOT directories are left out, so a broken snapshot of another build is never
+      # carried over: they are fetched fresh (Sonatype snapshots) in every run. The key follows the
+      # indexes. A cache written by a PR is visible to that PR only, not to snapshot.
+      - name: Cache the released artifacts of the bnd repositories
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.m2/repository
+            !~/.m2/repository/**/*-SNAPSHOT
+          key: m2-${{ runner.os }}-${{ hashFiles('cnf/ext/*.mvn') }}
+          restore-keys: |
+            m2-${{ runner.os }}-
+
       # Handles the Gradle distribution and dependency caching.
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
