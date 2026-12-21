@@ -1,0 +1,7 @@
+// The tests deploy flows against the release catalog the scanner builds from the release gate.
+tasks.named("test") {
+	dependsOn ":org.eclipse.fennec.camel.catalog.scanner:scan"
+	def catalogDir = rootProject.layout.projectDirectory.dir("org.eclipse.fennec.camel.catalog.scanner/generated/catalog")
+	inputs.dir(catalogDir)
+	systemProperty "catalog.dir", catalogDir.asFile.path
+}
