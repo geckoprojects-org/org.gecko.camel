@@ -14,9 +14,12 @@
 package org.eclipse.fennec.camel.catalog.scanner;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Path;
 
+import org.eclipse.fennec.camel.catalog.scanner.Inventory.Entry;
 import org.junit.jupiter.api.Test;
 
 class CatalogScannerTest {
@@ -29,5 +32,17 @@ class CatalogScannerTest {
 		assertEquals("repository/", CatalogScanner.repositoryUrl(generated.resolve("camel.catalog"),
 				generated.resolve("repository")));
 		assertEquals("./", CatalogScanner.repositoryUrl(generated.resolve("camel.catalog"), generated));
+	}
+
+	@Test
+	void workspaceBundles_areTheOnesNotFromAMavenLayout() {
+		assertTrue(CatalogScanner.isWorkspaceBundle(entry("/ws/io.minio/generated/io.minio.jar")));
+		assertFalse(CatalogScanner.isWorkspaceBundle(entry("/home/u/.m2/repository/org/x/a/1.0/a-1.0.jar")));
+		// cnf/local: published nowhere yet, but not built here (nslm, osgitech.rest.client)
+		assertFalse(CatalogScanner.isWorkspaceBundle(entry("/ws/cnf/local/org/x/a/1.0/a-1.0.jar")));
+	}
+
+	private static Entry entry(String file) {
+		return new Entry("base", "a", "1.0.0", Path.of(file), MavenCoordinates.parse("org.x:a:1.0"), false);
 	}
 }

@@ -12,10 +12,10 @@ def platformDir = rootProject.layout.projectDirectory.dir("org.eclipse.fennec.ca
 def adapterDirs = rootProject.layout.projectDirectory.asFile.listFiles()
 	.findAll { it.isDirectory() && it.name.startsWith("org.eclipse.fennec.camel.adapter.") && new File(it, "adapter.bndrun").isFile() }
 	.sort { it.name }
-// executor.bndrun last: its bundles beyond the base go into the repository and into the base
-// feature of the executor container, not into the catalog
+// executor.bndrun and executor-atlas.bndrun last: their bundles beyond the base go into the repository
+// and into the base features of the executor container, not into the catalog
 def bndruns = [platformDir.file("base.bndrun").asFile] + adapterDirs.collect { new File(it, "adapter.bndrun") } +
-	[platformDir.file("executor.bndrun").asFile]
+	[platformDir.file("executor.bndrun").asFile, platformDir.file("executor-atlas.bndrun").asFile]
 
 // workspace bundles (wraps) the bndruns refer to with version=snapshot must be built first
 def snapshotProjects = bndruns.collectMany { f ->
@@ -29,6 +29,8 @@ def repository = layout.buildDirectory.dir("repository")
 def catalogFile = layout.buildDirectory.file("catalog/camel-4.18.4.catalog")
 // the base feature of the executor container (platform base + Feature Runtime + deployer)
 def executorFeatureFile = layout.buildDirectory.file("catalog/executor-base.json")
+// the same with the Model Atlas client (executor-atlas.bndrun, variable atlas.url)
+def executorAtlasFeatureFile = layout.buildDirectory.file("catalog/executor-atlas-base.json")
 
 def inventory = tasks.register("inventory") {
 	group = "fennec"
@@ -43,11 +45,15 @@ def inventory = tasks.register("inventory") {
 	outputs.file(inventoryFile)
 	doLast {
 		def ws = rootProject.bndWorkspace
-		def m2 = new File(System.getProperty("user.home"), ".m2/repository").canonicalFile
+		// Maven layouts: the local Maven repository, and cnf/local (the repository Local reads directly:
+		// nslm, osgitech.rest.client/.sse)
+		def mavenRoots = [new File(System.getProperty("user.home"), ".m2/repository").canonicalFile,
+			rootProject.file("cnf/local").canonicalFile]
 		def groupId = rootProject.findProperty("maven_group_id")
 		def gav = { Container c ->
 			File f = c.file.canonicalFile
-			if (f.path.startsWith(m2.path + File.separator)) {
+			def m2 = mavenRoots.find { f.path.startsWith(it.path + File.separator) }
+			if (m2 != null) {
 				def parts = m2.toPath().relativize(f.toPath()).collect { it.toString() }
 				def version = parts[-2]
 				def artifactId = parts[-3]
@@ -73,12 +79,18 @@ def inventory = tasks.register("inventory") {
 			}
 		}
 		def baseBsns = [] as Set
+		def executorBsns = [] as Set
 		bndruns.each { File f ->
 			Run run = Run.createRun(ws, f)
 			try {
 				def roots = ((run.getProperty("-runrequires") ?: "") =~ /id=['"]?([\w.\-]+)/).collect { it[1] } as Set
 				if (f.name == "executor.bndrun") {
-					add("executor", run.runbundles.findAll { !baseBsns.contains(it.bundleSymbolicName + ";" + it.version) }, [] as Set)
+					def executor = run.runbundles.findAll { !baseBsns.contains(it.bundleSymbolicName + ";" + it.version) }
+					add("executor", executor, [] as Set)
+					executor.each { executorBsns << it.bundleSymbolicName + ";" + it.version }
+				} else if (f.name == "executor-atlas.bndrun") {
+					add("executor-atlas", run.runbundles.findAll { !baseBsns.contains(it.bundleSymbolicName + ";" + it.version)
+						&& !executorBsns.contains(it.bundleSymbolicName + ";" + it.version) }, [] as Set)
 				} else if (f.parentFile.name == "org.eclipse.fennec.camel.platform") {
 					add("framework", run.runFw, [] as Set)
 					add("base", run.runbundles, [] as Set)
@@ -117,7 +129,8 @@ tasks.register("scan", JavaExec) {
 		"--platform", "linux-x86_64:osname=Linux,processor=x86-64",
 		"--platform", "linux-aarch64:osname=Linux,processor=aarch64",
 		"--out", catalogFile.get().asFile.path,
-		"--executor-feature", executorFeatureFile.get().asFile.path
+		"--executor-feature", executorFeatureFile.get().asFile.path,
+		"--executor-atlas-feature", executorAtlasFeatureFile.get().asFile.path
 	] + templates.collectMany { ["--template", it.path] } +
 		// generatedAt only when given (-PcatalogTimestamp=2026-12-19T12:00:00Z): without it the catalog of
 		// a release is reproducible, same bytes, same digest (the one the features record)

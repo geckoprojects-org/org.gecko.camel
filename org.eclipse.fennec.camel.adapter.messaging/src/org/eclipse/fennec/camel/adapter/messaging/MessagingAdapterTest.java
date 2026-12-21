@@ -29,6 +29,8 @@ import org.apache.camel.Exchange;
 import org.apache.camel.ProducerTemplate;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.karaf.core.OsgiDefaultCamelContext;
+import org.gecko.messaging.api.MessageContextBuilder;
+import org.gecko.messaging.api.MessagePublisher;
 import org.gecko.messaging.api.MessageSubscription;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -82,12 +84,16 @@ class MessagingAdapterTest {
 		Dictionary<String, Object> properties = new Hashtable<>();
 		properties.put("osgi.messaging.name", "gate");
 		instance.update(properties);
-		assertNotNull(awaitSubscription(true), "messaging instance gate not registered");
+		// the instance registers its services one after the other: the consumer needs the subscription,
+		// the producer the publisher and the context builder
+		for (Class<?> type : new Class<?>[] { MessageSubscription.class, MessagePublisher.class, MessageContextBuilder.class }) {
+			assertNotNull(await(type, true), "messaging instance gate without " + type.getSimpleName());
+		}
 	}
 
-	private Object awaitSubscription(boolean present) throws Exception {
+	private Object await(Class<?> type, boolean present) throws Exception {
 		ServiceTracker<Object, Object> tracker = new ServiceTracker<>(bundleContext, FrameworkUtil.createFilter(
-				"(&(objectClass=" + MessageSubscription.class.getName() + ")(osgi.messaging.name=gate))"), null);
+				"(&(objectClass=" + type.getName() + ")(osgi.messaging.name=gate))"), null);
 		tracker.open();
 		try {
 			long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
@@ -131,7 +137,7 @@ class MessagingAdapterTest {
 		assertEquals("ONE", roundTrip("one"));
 		instance.delete();
 		instance = null;
-		assertNull(awaitSubscription(false), "instance gate still there");
+		assertNull(await(MessageSubscription.class, false), "instance gate still there");
 		configureInstance();
 		assertEquals("TWO", roundTrip("two"));
 	}
