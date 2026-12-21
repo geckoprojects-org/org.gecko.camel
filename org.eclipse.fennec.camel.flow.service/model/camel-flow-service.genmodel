@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<genmodel:GenModel xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" xmlns:genmodel="http://www.eclipse.org/emf/2002/GenModel"
+    copyrightText="Copyright (c) 2012 - 2026 Data In Motion and others.&#xA;All rights reserved.&#xA;&#xA;This program and the accompanying materials are made&#xA;available under the terms of the Eclipse Public License 2.0&#xA;which is available at https://www.eclipse.org/legal/epl-2.0/&#xA;&#xA;SPDX-License-Identifier: EPL-2.0&#xA;&#xA;Contributors:&#xA;     Mark Hoffmann - initial API and implementation"
+    modelDirectory="/org.eclipse.fennec.camel.flow.service/src-gen" modelPluginID="org.eclipse.fennec.camel.flow.service"
+    modelName="Model" rootExtendsClass="org.eclipse.emf.ecore.impl.MinimalEObjectImpl$Container"
+    importerID="org.eclipse.emf.importer.ecore" bundleManifest="false" complianceLevel="17.0"
+    copyrightFields="false" operationReflection="true" importOrganizing="true" oSGiCompatible="true">
+  <foreignModel>camel-flow-service.ecore</foreignModel>
+  <genPackages prefix="FlowService" basePackage="org.eclipse.fennec.camel.flow.service"
+      resource="XMI" disposableProviderFactory="true">
+    <ecorePackage href="camel-flow-service.ecore#/"/>
+    <genEnums typeSafeEnumCompatible="false">
+      <ecoreEnum href="camel-flow-service.ecore#//FlowRunState"/>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="camel-flow-service.ecore#//FlowRunState/UNKNOWN"/>
+      </genEnumLiterals>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="camel-flow-service.ecore#//FlowRunState/DEPLOYED"/>
+      </genEnumLiterals>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="camel-flow-service.ecore#//FlowRunState/WAITING"/>
+      </genEnumLiterals>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="camel-flow-service.ecore#//FlowRunState/RUNNING"/>
+      </genEnumLiterals>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="camel-flow-service.ecore#//FlowRunState/FAILED"/>
+      </genEnumLiterals>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="camel-flow-service.ecore#//FlowRunState/STOPPED"/>
+      </genEnumLiterals>
+    </genEnums>
+    <genClasses>
+      <ecoreClass href="camel-flow-service.ecore#//DeployResult"/>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-flow-service.ecore#//DeployResult/accepted"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-flow-service.ecore#//DeployResult/featureId"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-flow-service.ecore#//DeployResult/featureVersion"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-flow-service.ecore#//DeployResult/flowIds"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-flow-service.ecore#//DeployResult/problems"/>
+      </genFeatures>
+    </genClasses>
+    <genClasses>
+      <ecoreClass href="camel-flow-service.ecore#//FlowReport"/>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-flow-service.ecore#//FlowReport/flowId"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-flow-service.ecore#//FlowReport/flowVersion"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-flow-service.ecore#//FlowReport/state"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-flow-service.ecore#//FlowReport/since"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-flow-service.ecore#//FlowReport/missing"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="camel-flow-service.ecore#//FlowReport/failure"/>
+      </genFeatures>
+    </genClasses>
+  </genPackages>
+</genmodel:GenModel>

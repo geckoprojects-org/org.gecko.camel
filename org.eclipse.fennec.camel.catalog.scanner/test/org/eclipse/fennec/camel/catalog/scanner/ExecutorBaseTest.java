@@ -72,6 +72,30 @@ class ExecutorBaseTest {
 	}
 
 	@Test
+	void ddsr_servesCamelFlowWithItsVariablesAndConfigurations() throws Exception {
+		Inventory inventory = inventory(true);
+		Path out = dir.resolve("executor-ddsr-base.json");
+		assertEquals(3, ExecutorBase.write(inventory, new LocalRepository(dir.resolve("repo")), "1.0.0", out,
+				Variant.DDSR));
+		String json = Files.readString(out, StandardCharsets.UTF_8);
+		assertTrue(json.contains("\"org.geckoprojects.camel.platform:executor-ddsr-base:1.0.0\""), json);
+		assertTrue(json.contains("\"ddsr.url\": null"), json);
+		assertTrue(json.contains("\"executor.id\": \"executor\""), json);
+		assertTrue(json.contains("\"org.eclipse.fennec.camel.flow.service\": {\n\t\t\t\"executor\": \"${executor.id}\""), json);
+		assertTrue(json.contains("\"service.exported.configs\": \"fennec.rest\""), json);
+		assertTrue(json.contains("\"broker.url\": \"${ddsr.url}\""), json);
+		assertTrue(json.contains("\"fennec.reason\": \"ddsr\""), json);
+		assertFalse(json.contains("atlas"), json);
+	}
+
+	@Test
+	void ddsr_withoutTheServiceInTheInventory() throws Exception {
+		Inventory inventory = inventory(false);
+		assertThrows(IllegalArgumentException.class, () -> ExecutorBase.write(inventory,
+				new LocalRepository(dir.resolve("repo")), "1.0.0", dir.resolve("x.json"), Variant.DDSR));
+	}
+
+	@Test
 	void theClientIsNotInTheCatalog() throws Exception {
 		assertEquals(List.of("org.example:base:1.0.0"),
 				inventory(true).artifacts().keySet().stream().filter(k -> !k.contains("felix")).toList());
@@ -84,6 +108,7 @@ class ExecutorBaseTest {
 		entries.add(entry(Inventory.EXECUTOR, "org.example:deployer:1.0.0"));
 		if (withAtlas) {
 			entries.add(entry(Inventory.EXECUTOR_ATLAS, "org.example:atlas.client:1.0.0"));
+			entries.add(entry(Inventory.EXECUTOR_DDSR, "org.example:flow.service:1.0.0"));
 		}
 		return new Inventory(entries);
 	}

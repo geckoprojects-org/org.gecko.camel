@@ -1,0 +1,33 @@
+Bundle-Name: Fennec Camel Flow Service
+Bundle-Description: The DDSR service CamelFlow of an executor: deploy, withdraw and the state of flows. A flow is resolved against the catalog (models from the runtime), the executor's feature with all its flows is written for the deployer, the state comes from the FlowStatus services of the executor. Exported through Remote Service Admin (fennec.rest), the contract is derived from the interface.
+src: src-gen,src
+
+-library: enableEMF
+
+# Generated from the ecore alone (GenModel annotations in the ecore, the genmodel is a build artifact).
+-generate:\
+	model/camel-flow-service.ecore;\
+		generate=fennecEMF;\
+		ecore=model/camel-flow-service.ecore;\
+		lineEndings=lf;\
+		output=src-gen
+
+-includeresource.model: model=model
+
+-buildpath: \
+	org.osgi.framework;version=latest,\
+	org.osgi.service.component.annotations;version=latest,\
+	org.osgi.service.metatype.annotations;version=latest,\
+	org.osgi.service.resolver;version=latest,\
+	org.osgi.resource;version=latest,\
+	org.eclipse.fennec.camel.flow;version=snapshot,\
+	org.eclipse.fennec.camel.catalog;version=snapshot,\
+	org.eclipse.fennec.camel.catalog.resolver;version=snapshot,\
+	com.grack.nanojson;version=latest,\
+	slf4j.api;version=latest
+
+-testpath: \
+	org.apache.felix.resolver;version=latest,\
+	slf4j.simple;version=latest
+
+# Exports through package-info (@Export): the generated model package and the API package.

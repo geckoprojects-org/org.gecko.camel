@@ -27,7 +27,7 @@ import java.util.Set;
 /**
  * The bundles of the release gate, as the inventory task of the build lists them from the resolved
  * bndruns: one line per bundle and role, {@code role TAB bsn TAB version TAB file TAB gav TAB root}.
- * Roles are {@code framework}, {@code base}, {@code executor}, {@code executor-atlas} and {@code adapter:<name>}; {@code root} marks the bundles
+ * Roles are {@code framework}, {@code base}, {@code executor}, {@code executor-atlas}, {@code executor-ddsr} and {@code adapter:<name>}; {@code root} marks the bundles
  * an adapter requires by identity (its component bundle and deliberately shipped dependencies).
  */
 public record Inventory(List<Entry> entries) {
@@ -42,6 +42,9 @@ public record Inventory(List<Entry> entries) {
 	 * runtime: into the repository, not into the catalog.
 	 */
 	public static final String EXECUTOR_ATLAS = "executor-atlas";
+
+	/** The bundles of the executor variant serving the DDSR service CamelFlow beyond the executor. */
+	public static final String EXECUTOR_DDSR = "executor-ddsr";
 
 	public record Entry(String role, String bsn, String version, Path file, MavenCoordinates coordinates, boolean root) {
 	}
@@ -87,7 +90,8 @@ public record Inventory(List<Entry> entries) {
 	 */
 	public Map<String, Entry> artifacts() {
 		Map<String, Entry> result = new LinkedHashMap<>();
-		entries.stream().filter(e -> !e.role().equals(EXECUTOR) && !e.role().equals(EXECUTOR_ATLAS)).forEach(e -> result.putIfAbsent(e.coordinates().toString(), e));
+		entries.stream().filter(e -> !e.role().equals(EXECUTOR) && !e.role().equals(EXECUTOR_ATLAS)
+				&& !e.role().equals(EXECUTOR_DDSR)).forEach(e -> result.putIfAbsent(e.coordinates().toString(), e));
 		return result;
 	}
 

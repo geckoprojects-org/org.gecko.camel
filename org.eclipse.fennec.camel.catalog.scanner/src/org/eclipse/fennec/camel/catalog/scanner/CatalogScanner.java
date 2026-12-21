@@ -309,7 +309,7 @@ public class CatalogScanner {
 	/**
 	 * Arguments: {@code --inventory <file> --repo <dir> --out <file> --catalog-version <v> [--name <name>]
 	 * [--camel-version <v>] [--ee <ee>] [--platform <name:osname=..,processor=..>]... [--template <file>]...
-	 * [--executor-feature <file>] [--executor-atlas-feature <file>] [--generated-at <ISO-8601 instant>]}
+	 * [--executor-feature <file>] [--executor-atlas-feature <file>] [--executor-ddsr-feature <file>] [--generated-at <ISO-8601 instant>]}
 	 */
 	public static void main(String[] args) throws Exception {
 		Map<String, List<String>> opts = new HashMap<>();
@@ -343,6 +343,13 @@ public class CatalogScanner {
 			int bundles = ExecutorBase.write(config.inventory(), config.repository(), config.version(), file,
 					ExecutorBase.Variant.ATLAS);
 			System.out.printf("Executor base feature with the Model Atlas client: %d bundles -> %s%n", bundles, file);
+		}
+		List<String> executorDdsrFeature = opts.get("--executor-ddsr-feature");
+		if (executorDdsrFeature != null) {
+			Path file = Path.of(executorDdsrFeature.get(0));
+			int bundles = ExecutorBase.write(config.inventory(), config.repository(), config.version(), file,
+					ExecutorBase.Variant.DDSR);
+			System.out.printf("Executor base feature serving CamelFlow: %d bundles -> %s%n", bundles, file);
 		}
 		Map<ArtifactOrigin, Integer> origins = new LinkedHashMap<>();
 		catalog.getArtifacts().forEach(a -> origins.merge(a.getOrigin(), 1, Integer::sum));

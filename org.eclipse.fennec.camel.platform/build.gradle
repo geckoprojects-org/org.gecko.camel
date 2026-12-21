@@ -20,3 +20,13 @@ tasks.named("resolve.executor-atlas") {
 tasks.named("check") {
 	dependsOn "resolve.executor-atlas"
 }
+
+// executor-ddsr.bndrun (the executor runtime serving the DDSR service CamelFlow) is checked the same way.
+tasks.named("resolve.executor-ddsr") {
+	failOnChanges = !providers.gradleProperty("updatePlatform").isPresent()
+	inputs.files("executor-ddsr.bndrun", "executor.bndrun", "base.bndrun")
+	dependsOn "resolve.executor"
+}
+tasks.named("check") {
+	dependsOn "resolve.executor-ddsr"
+}
