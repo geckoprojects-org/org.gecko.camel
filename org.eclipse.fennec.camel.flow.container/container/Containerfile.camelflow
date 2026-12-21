@@ -1,0 +1,25 @@
+# Copyright (c) 2012 - 2026 Data In Motion and others.
+# All rights reserved.
+#
+# This program and the accompanying materials are made
+# available under the terms of the Eclipse Public License 2.0
+# which is available at https://www.eclipse.org/legal/epl-2.0/
+#
+# SPDX-License-Identifier: EPL-2.0
+#
+# Contributors:
+#     Mark Hoffmann - initial API and implementation
+
+# The CamelFlow executor: the flow executor plus the DDSR service CamelFlow. Only what executor-ddsr-base
+# adds to executor-base comes in (CamelFlow service, catalog resolver, Remote Service Admin, the Jakarta
+# REST stack with Jetty 12), into the same /base/repository, and executor-ddsr-base.json becomes the
+# default FEATURE_FILE. Flows are deployed through CamelFlow, which resolves them against the catalog:
+#   /catalog   subpath catalog of the release image volume (or any directory with exactly one *.catalog)
+# The default HTTP service of the platform stays off; the RSA provider role starts its own on
+# camelflow.port.
+ARG EXECUTOR=localhost/fennec-camel/flow-executor:latest
+FROM ${EXECUTOR}
+COPY base /base
+ENV FEATURE_FILE=/base/executor-ddsr-base.json \
+	EXECUTOR_NEEDS="/repository /catalog" \
+	EXECUTOR_ARGS="-l org.osgi.service.http.port=-1"
