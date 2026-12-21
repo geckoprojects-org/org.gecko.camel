@@ -16,6 +16,7 @@ package org.eclipse.fennec.camel.adapter.messaging;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Dictionary;
@@ -32,6 +33,8 @@ import org.apache.camel.karaf.core.OsgiDefaultCamelContext;
 import org.gecko.messaging.api.MessageContextBuilder;
 import org.gecko.messaging.api.MessagePublisher;
 import org.gecko.messaging.api.MessageSubscription;
+import org.gecko.messaging.api.runtime.ConnectionState;
+import org.gecko.messaging.api.runtime.MessageServiceRuntime;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -89,6 +92,21 @@ class MessagingAdapterTest {
 		for (Class<?> type : new Class<?>[] { MessageSubscription.class, MessagePublisher.class, MessageContextBuilder.class }) {
 			assertNotNull(await(type, true), "messaging instance gate without " + type.getSimpleName());
 		}
+		// the services come before the connection: publishing while CONNECTING fails
+		assertTrue(awaitConnected(), "messaging instance gate not connected");
+	}
+
+	private boolean awaitConnected() throws Exception {
+		MessageServiceRuntime runtime = (MessageServiceRuntime) await(MessageServiceRuntime.class, true);
+		assertNotNull(runtime, "messaging instance gate without MessageServiceRuntime");
+		long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+		while (System.nanoTime() < deadline) {
+			if (runtime.getConnectionState() == ConnectionState.CONNECTED) {
+				return true;
+			}
+			Thread.sleep(50);
+		}
+		return false;
 	}
 
 	private Object await(Class<?> type, boolean present) throws Exception {
