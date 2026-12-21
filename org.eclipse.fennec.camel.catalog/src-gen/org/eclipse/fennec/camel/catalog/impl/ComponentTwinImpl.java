@@ -117,6 +117,15 @@ public class ComponentTwinImpl extends MinimalEObjectImpl.Container implements C
 	protected ComponentKind kind = KIND_EDEFAULT;
 
 	/**
+	 * This is true if the Kind attribute has been set.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	protected boolean kindESet;
+
+	/**
 	 * The default value of the '{@link #getTitle() <em>Title</em>}' attribute.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -285,6 +294,15 @@ public class ComponentTwinImpl extends MinimalEObjectImpl.Container implements C
 	 * @ordered
 	 */
 	protected SupportLevel supportLevel = SUPPORT_LEVEL_EDEFAULT;
+
+	/**
+	 * This is true if the Support Level attribute has been set.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	protected boolean supportLevelESet;
 
 	/**
 	 * The default value of the '{@link #isDeprecated() <em>Deprecated</em>}' attribute.
@@ -537,8 +555,35 @@ public class ComponentTwinImpl extends MinimalEObjectImpl.Container implements C
 	public void setKind(ComponentKind newKind) {
 		ComponentKind oldKind = kind;
 		kind = newKind == null ? KIND_EDEFAULT : newKind;
+		boolean oldKindESet = kindESet;
+		kindESet = true;
 		if (eNotificationRequired())
-			eNotify(new ENotificationImpl(this, Notification.SET, CatalogPackage.COMPONENT_TWIN__KIND, oldKind, kind));
+			eNotify(new ENotificationImpl(this, Notification.SET, CatalogPackage.COMPONENT_TWIN__KIND, oldKind, kind, !oldKindESet));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void unsetKind() {
+		ComponentKind oldKind = kind;
+		boolean oldKindESet = kindESet;
+		kind = KIND_EDEFAULT;
+		kindESet = false;
+		if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.UNSET, CatalogPackage.COMPONENT_TWIN__KIND, oldKind, KIND_EDEFAULT, oldKindESet));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public boolean isSetKind() {
+		return kindESet;
 	}
 
 	/**
@@ -734,8 +779,35 @@ public class ComponentTwinImpl extends MinimalEObjectImpl.Container implements C
 	public void setSupportLevel(SupportLevel newSupportLevel) {
 		SupportLevel oldSupportLevel = supportLevel;
 		supportLevel = newSupportLevel == null ? SUPPORT_LEVEL_EDEFAULT : newSupportLevel;
+		boolean oldSupportLevelESet = supportLevelESet;
+		supportLevelESet = true;
 		if (eNotificationRequired())
-			eNotify(new ENotificationImpl(this, Notification.SET, CatalogPackage.COMPONENT_TWIN__SUPPORT_LEVEL, oldSupportLevel, supportLevel));
+			eNotify(new ENotificationImpl(this, Notification.SET, CatalogPackage.COMPONENT_TWIN__SUPPORT_LEVEL, oldSupportLevel, supportLevel, !oldSupportLevelESet));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void unsetSupportLevel() {
+		SupportLevel oldSupportLevel = supportLevel;
+		boolean oldSupportLevelESet = supportLevelESet;
+		supportLevel = SUPPORT_LEVEL_EDEFAULT;
+		supportLevelESet = false;
+		if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.UNSET, CatalogPackage.COMPONENT_TWIN__SUPPORT_LEVEL, oldSupportLevel, SUPPORT_LEVEL_EDEFAULT, oldSupportLevelESet));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public boolean isSetSupportLevel() {
+		return supportLevelESet;
 	}
 
 	/**
@@ -1200,7 +1272,7 @@ public class ComponentTwinImpl extends MinimalEObjectImpl.Container implements C
 				setName(NAME_EDEFAULT);
 				return;
 			case CatalogPackage.COMPONENT_TWIN__KIND:
-				setKind(KIND_EDEFAULT);
+				unsetKind();
 				return;
 			case CatalogPackage.COMPONENT_TWIN__TITLE:
 				setTitle(TITLE_EDEFAULT);
@@ -1227,7 +1299,7 @@ public class ComponentTwinImpl extends MinimalEObjectImpl.Container implements C
 				getLabels().clear();
 				return;
 			case CatalogPackage.COMPONENT_TWIN__SUPPORT_LEVEL:
-				setSupportLevel(SUPPORT_LEVEL_EDEFAULT);
+				unsetSupportLevel();
 				return;
 			case CatalogPackage.COMPONENT_TWIN__DEPRECATED:
 				setDeprecated(DEPRECATED_EDEFAULT);
@@ -1280,7 +1352,7 @@ public class ComponentTwinImpl extends MinimalEObjectImpl.Container implements C
 			case CatalogPackage.COMPONENT_TWIN__NAME:
 				return NAME_EDEFAULT == null ? name != null : !NAME_EDEFAULT.equals(name);
 			case CatalogPackage.COMPONENT_TWIN__KIND:
-				return kind != KIND_EDEFAULT;
+				return isSetKind();
 			case CatalogPackage.COMPONENT_TWIN__TITLE:
 				return TITLE_EDEFAULT == null ? title != null : !TITLE_EDEFAULT.equals(title);
 			case CatalogPackage.COMPONENT_TWIN__DESCRIPTION:
@@ -1298,7 +1370,7 @@ public class ComponentTwinImpl extends MinimalEObjectImpl.Container implements C
 			case CatalogPackage.COMPONENT_TWIN__LABELS:
 				return labels != null && !labels.isEmpty();
 			case CatalogPackage.COMPONENT_TWIN__SUPPORT_LEVEL:
-				return supportLevel != SUPPORT_LEVEL_EDEFAULT;
+				return isSetSupportLevel();
 			case CatalogPackage.COMPONENT_TWIN__DEPRECATED:
 				return deprecated != DEPRECATED_EDEFAULT;
 			case CatalogPackage.COMPONENT_TWIN__CONSUMER_ONLY:
@@ -1340,7 +1412,7 @@ public class ComponentTwinImpl extends MinimalEObjectImpl.Container implements C
 		result.append(" (name: ");
 		result.append(name);
 		result.append(", kind: ");
-		result.append(kind);
+		if (kindESet) result.append(kind); else result.append("<unset>");
 		result.append(", title: ");
 		result.append(title);
 		result.append(", description: ");
@@ -1358,7 +1430,7 @@ public class ComponentTwinImpl extends MinimalEObjectImpl.Container implements C
 		result.append(", labels: ");
 		result.append(labels);
 		result.append(", supportLevel: ");
-		result.append(supportLevel);
+		if (supportLevelESet) result.append(supportLevel); else result.append("<unset>");
 		result.append(", deprecated: ");
 		result.append(deprecated);
 		result.append(", consumerOnly: ");

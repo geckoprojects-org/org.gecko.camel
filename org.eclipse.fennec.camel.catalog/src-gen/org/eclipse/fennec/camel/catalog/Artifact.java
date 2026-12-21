@@ -334,9 +334,11 @@ public interface Artifact extends EObject {
 	 * <!-- end-model-doc -->
 	 * @return the value of the '<em>Origin</em>' attribute.
 	 * @see org.eclipse.fennec.camel.catalog.ArtifactOrigin
+	 * @see #isSetOrigin()
+	 * @see #unsetOrigin()
 	 * @see #setOrigin(ArtifactOrigin)
 	 * @see org.eclipse.fennec.camel.catalog.CatalogPackage#getArtifact_Origin()
-	 * @model
+	 * @model unsettable="true"
 	 * @generated
 	 */
 	ArtifactOrigin getOrigin();
@@ -347,10 +349,35 @@ public interface Artifact extends EObject {
 	 * <!-- end-user-doc -->
 	 * @param value the new value of the '<em>Origin</em>' attribute.
 	 * @see org.eclipse.fennec.camel.catalog.ArtifactOrigin
+	 * @see #isSetOrigin()
+	 * @see #unsetOrigin()
 	 * @see #getOrigin()
 	 * @generated
 	 */
 	void setOrigin(ArtifactOrigin value);
+
+	/**
+	 * Unsets the value of the '{@link org.eclipse.fennec.camel.catalog.Artifact#getOrigin <em>Origin</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #isSetOrigin()
+	 * @see #getOrigin()
+	 * @see #setOrigin(ArtifactOrigin)
+	 * @generated
+	 */
+	void unsetOrigin();
+
+	/**
+	 * Returns whether the value of the '{@link org.eclipse.fennec.camel.catalog.Artifact#getOrigin <em>Origin</em>}' attribute is set.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return whether the value of the '<em>Origin</em>' attribute is set.
+	 * @see #unsetOrigin()
+	 * @see #getOrigin()
+	 * @see #setOrigin(ArtifactOrigin)
+	 * @generated
+	 */
+	boolean isSetOrigin();
 
 	/**
 	 * Returns the value of the '<em><b>Wrap</b></em>' containment reference.

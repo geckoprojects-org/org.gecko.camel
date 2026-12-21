@@ -95,9 +95,11 @@ public interface ComponentTwin extends EObject {
 	 * <!-- end-user-doc -->
 	 * @return the value of the '<em>Kind</em>' attribute.
 	 * @see org.eclipse.fennec.camel.catalog.ComponentKind
+	 * @see #isSetKind()
+	 * @see #unsetKind()
 	 * @see #setKind(ComponentKind)
 	 * @see org.eclipse.fennec.camel.catalog.CatalogPackage#getComponentTwin_Kind()
-	 * @model required="true"
+	 * @model unsettable="true" required="true"
 	 * @generated
 	 */
 	ComponentKind getKind();
@@ -108,10 +110,35 @@ public interface ComponentTwin extends EObject {
 	 * <!-- end-user-doc -->
 	 * @param value the new value of the '<em>Kind</em>' attribute.
 	 * @see org.eclipse.fennec.camel.catalog.ComponentKind
+	 * @see #isSetKind()
+	 * @see #unsetKind()
 	 * @see #getKind()
 	 * @generated
 	 */
 	void setKind(ComponentKind value);
+
+	/**
+	 * Unsets the value of the '{@link org.eclipse.fennec.camel.catalog.ComponentTwin#getKind <em>Kind</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #isSetKind()
+	 * @see #getKind()
+	 * @see #setKind(ComponentKind)
+	 * @generated
+	 */
+	void unsetKind();
+
+	/**
+	 * Returns whether the value of the '{@link org.eclipse.fennec.camel.catalog.ComponentTwin#getKind <em>Kind</em>}' attribute is set.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return whether the value of the '<em>Kind</em>' attribute is set.
+	 * @see #unsetKind()
+	 * @see #getKind()
+	 * @see #setKind(ComponentKind)
+	 * @generated
+	 */
+	boolean isSetKind();
 
 	/**
 	 * Returns the value of the '<em><b>Title</b></em>' attribute.
@@ -295,9 +322,11 @@ public interface ComponentTwin extends EObject {
 	 * <!-- end-user-doc -->
 	 * @return the value of the '<em>Support Level</em>' attribute.
 	 * @see org.eclipse.fennec.camel.catalog.SupportLevel
+	 * @see #isSetSupportLevel()
+	 * @see #unsetSupportLevel()
 	 * @see #setSupportLevel(SupportLevel)
 	 * @see org.eclipse.fennec.camel.catalog.CatalogPackage#getComponentTwin_SupportLevel()
-	 * @model
+	 * @model unsettable="true"
 	 * @generated
 	 */
 	SupportLevel getSupportLevel();
@@ -308,10 +337,35 @@ public interface ComponentTwin extends EObject {
 	 * <!-- end-user-doc -->
 	 * @param value the new value of the '<em>Support Level</em>' attribute.
 	 * @see org.eclipse.fennec.camel.catalog.SupportLevel
+	 * @see #isSetSupportLevel()
+	 * @see #unsetSupportLevel()
 	 * @see #getSupportLevel()
 	 * @generated
 	 */
 	void setSupportLevel(SupportLevel value);
+
+	/**
+	 * Unsets the value of the '{@link org.eclipse.fennec.camel.catalog.ComponentTwin#getSupportLevel <em>Support Level</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #isSetSupportLevel()
+	 * @see #getSupportLevel()
+	 * @see #setSupportLevel(SupportLevel)
+	 * @generated
+	 */
+	void unsetSupportLevel();
+
+	/**
+	 * Returns whether the value of the '{@link org.eclipse.fennec.camel.catalog.ComponentTwin#getSupportLevel <em>Support Level</em>}' attribute is set.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return whether the value of the '<em>Support Level</em>' attribute is set.
+	 * @see #unsetSupportLevel()
+	 * @see #getSupportLevel()
+	 * @see #setSupportLevel(SupportLevel)
+	 * @generated
+	 */
+	boolean isSetSupportLevel();
 
 	/**
 	 * Returns the value of the '<em><b>Deprecated</b></em>' attribute.

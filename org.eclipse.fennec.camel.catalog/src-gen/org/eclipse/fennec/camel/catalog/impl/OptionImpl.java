@@ -100,6 +100,15 @@ public class OptionImpl extends MinimalEObjectImpl.Container implements Option {
 	protected OptionKind kind = KIND_EDEFAULT;
 
 	/**
+	 * This is true if the Kind attribute has been set.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	protected boolean kindESet;
+
+	/**
 	 * The default value of the '{@link #getDisplayName() <em>Display Name</em>}' attribute.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -420,8 +429,35 @@ public class OptionImpl extends MinimalEObjectImpl.Container implements Option {
 	public void setKind(OptionKind newKind) {
 		OptionKind oldKind = kind;
 		kind = newKind == null ? KIND_EDEFAULT : newKind;
+		boolean oldKindESet = kindESet;
+		kindESet = true;
 		if (eNotificationRequired())
-			eNotify(new ENotificationImpl(this, Notification.SET, CatalogPackage.OPTION__KIND, oldKind, kind));
+			eNotify(new ENotificationImpl(this, Notification.SET, CatalogPackage.OPTION__KIND, oldKind, kind, !oldKindESet));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void unsetKind() {
+		OptionKind oldKind = kind;
+		boolean oldKindESet = kindESet;
+		kind = KIND_EDEFAULT;
+		kindESet = false;
+		if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.UNSET, CatalogPackage.OPTION__KIND, oldKind, KIND_EDEFAULT, oldKindESet));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public boolean isSetKind() {
+		return kindESet;
 	}
 
 	/**
@@ -845,7 +881,7 @@ public class OptionImpl extends MinimalEObjectImpl.Container implements Option {
 				setName(NAME_EDEFAULT);
 				return;
 			case CatalogPackage.OPTION__KIND:
-				setKind(KIND_EDEFAULT);
+				unsetKind();
 				return;
 			case CatalogPackage.OPTION__DISPLAY_NAME:
 				setDisplayName(DISPLAY_NAME_EDEFAULT);
@@ -904,7 +940,7 @@ public class OptionImpl extends MinimalEObjectImpl.Container implements Option {
 			case CatalogPackage.OPTION__NAME:
 				return NAME_EDEFAULT == null ? name != null : !NAME_EDEFAULT.equals(name);
 			case CatalogPackage.OPTION__KIND:
-				return kind != KIND_EDEFAULT;
+				return isSetKind();
 			case CatalogPackage.OPTION__DISPLAY_NAME:
 				return DISPLAY_NAME_EDEFAULT == null ? displayName != null : !DISPLAY_NAME_EDEFAULT.equals(displayName);
 			case CatalogPackage.OPTION__DESCRIPTION:
@@ -950,7 +986,7 @@ public class OptionImpl extends MinimalEObjectImpl.Container implements Option {
 		result.append(" (name: ");
 		result.append(name);
 		result.append(", kind: ");
-		result.append(kind);
+		if (kindESet) result.append(kind); else result.append("<unset>");
 		result.append(", displayName: ");
 		result.append(displayName);
 		result.append(", description: ");

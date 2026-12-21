@@ -85,9 +85,11 @@ public interface Option extends EObject {
 	 * <!-- end-user-doc -->
 	 * @return the value of the '<em>Kind</em>' attribute.
 	 * @see org.eclipse.fennec.camel.catalog.OptionKind
+	 * @see #isSetKind()
+	 * @see #unsetKind()
 	 * @see #setKind(OptionKind)
 	 * @see org.eclipse.fennec.camel.catalog.CatalogPackage#getOption_Kind()
-	 * @model required="true"
+	 * @model unsettable="true" required="true"
 	 * @generated
 	 */
 	OptionKind getKind();
@@ -98,10 +100,35 @@ public interface Option extends EObject {
 	 * <!-- end-user-doc -->
 	 * @param value the new value of the '<em>Kind</em>' attribute.
 	 * @see org.eclipse.fennec.camel.catalog.OptionKind
+	 * @see #isSetKind()
+	 * @see #unsetKind()
 	 * @see #getKind()
 	 * @generated
 	 */
 	void setKind(OptionKind value);
+
+	/**
+	 * Unsets the value of the '{@link org.eclipse.fennec.camel.catalog.Option#getKind <em>Kind</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #isSetKind()
+	 * @see #getKind()
+	 * @see #setKind(OptionKind)
+	 * @generated
+	 */
+	void unsetKind();
+
+	/**
+	 * Returns whether the value of the '{@link org.eclipse.fennec.camel.catalog.Option#getKind <em>Kind</em>}' attribute is set.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return whether the value of the '<em>Kind</em>' attribute is set.
+	 * @see #unsetKind()
+	 * @see #getKind()
+	 * @see #setKind(OptionKind)
+	 * @generated
+	 */
+	boolean isSetKind();
 
 	/**
 	 * Returns the value of the '<em><b>Display Name</b></em>' attribute.

@@ -298,6 +298,15 @@ public class ArtifactImpl extends MinimalEObjectImpl.Container implements Artifa
 	protected ArtifactOrigin origin = ORIGIN_EDEFAULT;
 
 	/**
+	 * This is true if the Origin attribute has been set.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	protected boolean originESet;
+
+	/**
 	 * The cached value of the '{@link #getWrap() <em>Wrap</em>}' containment reference.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -645,8 +654,35 @@ public class ArtifactImpl extends MinimalEObjectImpl.Container implements Artifa
 	public void setOrigin(ArtifactOrigin newOrigin) {
 		ArtifactOrigin oldOrigin = origin;
 		origin = newOrigin == null ? ORIGIN_EDEFAULT : newOrigin;
+		boolean oldOriginESet = originESet;
+		originESet = true;
 		if (eNotificationRequired())
-			eNotify(new ENotificationImpl(this, Notification.SET, CatalogPackage.ARTIFACT__ORIGIN, oldOrigin, origin));
+			eNotify(new ENotificationImpl(this, Notification.SET, CatalogPackage.ARTIFACT__ORIGIN, oldOrigin, origin, !oldOriginESet));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void unsetOrigin() {
+		ArtifactOrigin oldOrigin = origin;
+		boolean oldOriginESet = originESet;
+		origin = ORIGIN_EDEFAULT;
+		originESet = false;
+		if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.UNSET, CatalogPackage.ARTIFACT__ORIGIN, oldOrigin, ORIGIN_EDEFAULT, oldOriginESet));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public boolean isSetOrigin() {
+		return originESet;
 	}
 
 	/**
@@ -919,7 +955,7 @@ public class ArtifactImpl extends MinimalEObjectImpl.Container implements Artifa
 				setBundleVersion(BUNDLE_VERSION_EDEFAULT);
 				return;
 			case CatalogPackage.ARTIFACT__ORIGIN:
-				setOrigin(ORIGIN_EDEFAULT);
+				unsetOrigin();
 				return;
 			case CatalogPackage.ARTIFACT__WRAP:
 				setWrap((WrapInstruction)null);
@@ -968,7 +1004,7 @@ public class ArtifactImpl extends MinimalEObjectImpl.Container implements Artifa
 			case CatalogPackage.ARTIFACT__BUNDLE_VERSION:
 				return BUNDLE_VERSION_EDEFAULT == null ? bundleVersion != null : !BUNDLE_VERSION_EDEFAULT.equals(bundleVersion);
 			case CatalogPackage.ARTIFACT__ORIGIN:
-				return origin != ORIGIN_EDEFAULT;
+				return isSetOrigin();
 			case CatalogPackage.ARTIFACT__WRAP:
 				return wrap != null;
 			case CatalogPackage.ARTIFACT__CAPABILITIES:
@@ -1012,7 +1048,7 @@ public class ArtifactImpl extends MinimalEObjectImpl.Container implements Artifa
 		result.append(", bundleVersion: ");
 		result.append(bundleVersion);
 		result.append(", origin: ");
-		result.append(origin);
+		if (originESet) result.append(origin); else result.append("<unset>");
 		result.append(')');
 		return result.toString();
 	}

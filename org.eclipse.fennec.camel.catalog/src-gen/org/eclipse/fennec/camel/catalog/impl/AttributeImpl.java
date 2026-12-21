@@ -88,6 +88,15 @@ public class AttributeImpl extends MinimalEObjectImpl.Container implements Attri
 	protected AttributeType type = TYPE_EDEFAULT;
 
 	/**
+	 * This is true if the Type attribute has been set.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	protected boolean typeESet;
+
+	/**
 	 * The default value of the '{@link #getValue() <em>Value</em>}' attribute.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -178,8 +187,35 @@ public class AttributeImpl extends MinimalEObjectImpl.Container implements Attri
 	public void setType(AttributeType newType) {
 		AttributeType oldType = type;
 		type = newType == null ? TYPE_EDEFAULT : newType;
+		boolean oldTypeESet = typeESet;
+		typeESet = true;
 		if (eNotificationRequired())
-			eNotify(new ENotificationImpl(this, Notification.SET, CatalogPackage.ATTRIBUTE__TYPE, oldType, type));
+			eNotify(new ENotificationImpl(this, Notification.SET, CatalogPackage.ATTRIBUTE__TYPE, oldType, type, !oldTypeESet));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void unsetType() {
+		AttributeType oldType = type;
+		boolean oldTypeESet = typeESet;
+		type = TYPE_EDEFAULT;
+		typeESet = false;
+		if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.UNSET, CatalogPackage.ATTRIBUTE__TYPE, oldType, TYPE_EDEFAULT, oldTypeESet));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public boolean isSetType() {
+		return typeESet;
 	}
 
 	/**
@@ -276,7 +312,7 @@ public class AttributeImpl extends MinimalEObjectImpl.Container implements Attri
 				setName(NAME_EDEFAULT);
 				return;
 			case CatalogPackage.ATTRIBUTE__TYPE:
-				setType(TYPE_EDEFAULT);
+				unsetType();
 				return;
 			case CatalogPackage.ATTRIBUTE__VALUE:
 				setValue(VALUE_EDEFAULT);
@@ -299,7 +335,7 @@ public class AttributeImpl extends MinimalEObjectImpl.Container implements Attri
 			case CatalogPackage.ATTRIBUTE__NAME:
 				return NAME_EDEFAULT == null ? name != null : !NAME_EDEFAULT.equals(name);
 			case CatalogPackage.ATTRIBUTE__TYPE:
-				return type != TYPE_EDEFAULT;
+				return isSetType();
 			case CatalogPackage.ATTRIBUTE__VALUE:
 				return VALUE_EDEFAULT == null ? value != null : !VALUE_EDEFAULT.equals(value);
 			case CatalogPackage.ATTRIBUTE__VALUES:
@@ -321,7 +357,7 @@ public class AttributeImpl extends MinimalEObjectImpl.Container implements Attri
 		result.append(" (name: ");
 		result.append(name);
 		result.append(", type: ");
-		result.append(type);
+		if (typeESet) result.append(type); else result.append("<unset>");
 		result.append(", value: ");
 		result.append(value);
 		result.append(", values: ");

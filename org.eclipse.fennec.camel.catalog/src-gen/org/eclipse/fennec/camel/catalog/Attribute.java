@@ -76,9 +76,11 @@ public interface Attribute extends EObject {
 	 * <!-- end-model-doc -->
 	 * @return the value of the '<em>Type</em>' attribute.
 	 * @see org.eclipse.fennec.camel.catalog.AttributeType
+	 * @see #isSetType()
+	 * @see #unsetType()
 	 * @see #setType(AttributeType)
 	 * @see org.eclipse.fennec.camel.catalog.CatalogPackage#getAttribute_Type()
-	 * @model
+	 * @model unsettable="true"
 	 * @generated
 	 */
 	AttributeType getType();
@@ -89,10 +91,35 @@ public interface Attribute extends EObject {
 	 * <!-- end-user-doc -->
 	 * @param value the new value of the '<em>Type</em>' attribute.
 	 * @see org.eclipse.fennec.camel.catalog.AttributeType
+	 * @see #isSetType()
+	 * @see #unsetType()
 	 * @see #getType()
 	 * @generated
 	 */
 	void setType(AttributeType value);
+
+	/**
+	 * Unsets the value of the '{@link org.eclipse.fennec.camel.catalog.Attribute#getType <em>Type</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #isSetType()
+	 * @see #getType()
+	 * @see #setType(AttributeType)
+	 * @generated
+	 */
+	void unsetType();
+
+	/**
+	 * Returns whether the value of the '{@link org.eclipse.fennec.camel.catalog.Attribute#getType <em>Type</em>}' attribute is set.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return whether the value of the '<em>Type</em>' attribute is set.
+	 * @see #unsetType()
+	 * @see #getType()
+	 * @see #setType(AttributeType)
+	 * @generated
+	 */
+	boolean isSetType();
 
 	/**
 	 * Returns the value of the '<em><b>Value</b></em>' attribute.
