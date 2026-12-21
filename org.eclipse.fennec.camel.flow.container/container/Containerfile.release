@@ -1,0 +1,22 @@
+# Copyright (c) 2012 - 2026 Data In Motion and others.
+# All rights reserved.
+#
+# This program and the accompanying materials are made
+# available under the terms of the Eclipse Public License 2.0
+# which is available at https://www.eclipse.org/legal/epl-2.0/
+#
+# SPDX-License-Identifier: EPL-2.0
+#
+# Contributors:
+#     Mark Hoffmann - initial API and implementation
+
+# A release of the catalog as an OCI image, different from customer to customer: no runtime, only data. The CamelFlow executor gets it as an
+# image volume (podman volume create --driver image --opt image=<this image> <volume>), mounted twice:
+# --mount type=volume,src=<volume>,dst=/repository,subpath=repository,ro and the same for catalog.
+#   /repository  the artifacts of the catalog except the platform: the Camel components and their
+#                dependencies, from which features are made (Maven layout)
+#   /catalog     the catalog (exactly one *.catalog; its repository is ../repository/)
+# The platform of the catalog is the runtime of the executor image, which brings it.
+FROM scratch
+COPY repository /repository
+COPY catalog /catalog

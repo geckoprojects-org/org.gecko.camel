@@ -1,0 +1,32 @@
+# Copyright (c) 2012 - 2026 Data In Motion and others.
+# All rights reserved.
+#
+# This program and the accompanying materials are made
+# available under the terms of the Eclipse Public License 2.0
+# which is available at https://www.eclipse.org/legal/epl-2.0/
+#
+# SPDX-License-Identifier: EPL-2.0
+#
+# Contributors:
+#     Mark Hoffmann - initial API and implementation
+
+# The CamelFlow executor: the runtime without components. The flow runner launches executor-ddsr-base.json
+# (platform, Feature Runtime, deployer, CamelFlow service, RSA) from the bundles built in. The release,
+# different from customer to customer, comes from the release image (Containerfile.release) as an image
+# volume, its two parts mounted with subpath:
+#   /base/repository  the bundles of the runtime (FEATURE_REPOSITORY, the launcher's repository)
+#   /base             executor-ddsr-base.json, the default FEATURE_FILE (-e FEATURE_FILE=... for another)
+#   /repository       subpath repository of the release: the Camel components and their dependencies,
+#                     from which the deployer installs the executor's feature (or any Maven repository)
+#   /catalog          subpath catalog of the release (or any directory with exactly one *.catalog)
+#   /feature          written by the service (executor.json, flows), owned by the container user
+ARG RUNNER=localhost/fennec-camel/flow-runner:latest
+FROM ${RUNNER}
+USER root
+COPY base /base
+COPY executor-entrypoint.sh /app/
+RUN mkdir -p /feature && chown osgi:osgi /feature
+ENV FEATURE_FILE=/base/executor-ddsr-base.json
+ENV FEATURE_REPOSITORY=/base/repository
+USER osgi
+ENTRYPOINT ["/app/executor-entrypoint.sh"]
