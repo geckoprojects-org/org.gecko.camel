@@ -17,10 +17,9 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
-import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
-import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -52,7 +51,7 @@ final class FlowLifecycle {
 	private final RequirementWatch.Factory watches;
 	private final Function<Flow, CamelContext> contexts;
 	private final Consumer<Status> listener;
-	private final ScheduledExecutorService thread;
+	private final ScheduledThreadPoolExecutor thread;
 
 	// the configuration as last handed in (any thread)
 	private String configuredXmi;
@@ -74,11 +73,15 @@ final class FlowLifecycle {
 		this.watches = watches;
 		this.contexts = contexts;
 		this.listener = listener;
-		this.thread = Executors.newSingleThreadScheduledExecutor(r -> {
+		this.thread = new ScheduledThreadPoolExecutor(1, r -> {
 			Thread t = new Thread(r, "flow-" + name);
 			t.setDaemon(true);
 			return t;
 		});
+		// a pending readiness timeout must not keep the thread alive after close: a cancelled one leaves
+		// the queue, and one not yet cancelled is dropped on shutdown
+		thread.setRemoveOnCancelPolicy(true);
+		thread.setExecuteExistingDelayedTasksAfterShutdownPolicy(false);
 	}
 
 	/**

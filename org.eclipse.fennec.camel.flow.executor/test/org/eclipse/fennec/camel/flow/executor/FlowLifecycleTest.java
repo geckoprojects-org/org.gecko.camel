@@ -236,4 +236,32 @@ class FlowLifecycleTest {
 		List<FlowState> states = new ArrayList<>(statuses.stream().map(Status::state).toList());
 		assertEquals(List.of(FlowState.RUNNING, FlowState.STOPPED), states);
 	}
+
+	@Test
+	void closeWhileWaitingDoesNotWaitForTheTimeout() throws Exception {
+		start(flow("1.0.0"), LONG);
+		await(FlowState.WAITING);
+		long begin = System.nanoTime();
+		lifecycle.close();
+		assertClosedQuickly(begin);
+	}
+
+	@Test
+	void closeAfterTheRequirementsWentDoesNotWaitForTheTimeout() throws Exception {
+		// an undeployed feature: its bundles go first, then the configuration of the flow
+		present.addAll(List.of("timer", "direct"));
+		start(flow("1.0.0"), LONG);
+		await(FlowState.RUNNING);
+		leave("timer");
+		await(FlowState.WAITING);
+		long begin = System.nanoTime();
+		lifecycle.close();
+		assertClosedQuickly(begin);
+		assertEquals(FlowState.STOPPED, lifecycle.status().state());
+	}
+
+	private static void assertClosedQuickly(long begin) {
+		long millis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - begin);
+		assertTrue(millis < 5_000, "close took " + millis + " ms");
+	}
 }
