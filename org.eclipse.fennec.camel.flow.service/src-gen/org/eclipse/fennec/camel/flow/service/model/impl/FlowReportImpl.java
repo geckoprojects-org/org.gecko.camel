@@ -110,6 +110,15 @@ public class FlowReportImpl extends MinimalEObjectImpl.Container implements Flow
 	protected FlowRunState state = STATE_EDEFAULT;
 
 	/**
+	 * This is true if the State attribute has been set.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	protected boolean stateESet;
+
+	/**
 	 * The default value of the '{@link #getSince() <em>Since</em>}' attribute.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -243,8 +252,35 @@ public class FlowReportImpl extends MinimalEObjectImpl.Container implements Flow
 	public void setState(FlowRunState newState) {
 		FlowRunState oldState = state;
 		state = newState == null ? STATE_EDEFAULT : newState;
+		boolean oldStateESet = stateESet;
+		stateESet = true;
 		if (eNotificationRequired())
-			eNotify(new ENotificationImpl(this, Notification.SET, FlowServicePackage.FLOW_REPORT__STATE, oldState, state));
+			eNotify(new ENotificationImpl(this, Notification.SET, FlowServicePackage.FLOW_REPORT__STATE, oldState, state, !oldStateESet));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void unsetState() {
+		FlowRunState oldState = state;
+		boolean oldStateESet = stateESet;
+		state = STATE_EDEFAULT;
+		stateESet = false;
+		if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.UNSET, FlowServicePackage.FLOW_REPORT__STATE, oldState, STATE_EDEFAULT, oldStateESet));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public boolean isSetState() {
+		return stateESet;
 	}
 
 	/**
@@ -377,7 +413,7 @@ public class FlowReportImpl extends MinimalEObjectImpl.Container implements Flow
 				setFlowVersion(FLOW_VERSION_EDEFAULT);
 				return;
 			case FlowServicePackage.FLOW_REPORT__STATE:
-				setState(STATE_EDEFAULT);
+				unsetState();
 				return;
 			case FlowServicePackage.FLOW_REPORT__SINCE:
 				setSince(SINCE_EDEFAULT);
@@ -405,7 +441,7 @@ public class FlowReportImpl extends MinimalEObjectImpl.Container implements Flow
 			case FlowServicePackage.FLOW_REPORT__FLOW_VERSION:
 				return FLOW_VERSION_EDEFAULT == null ? flowVersion != null : !FLOW_VERSION_EDEFAULT.equals(flowVersion);
 			case FlowServicePackage.FLOW_REPORT__STATE:
-				return state != STATE_EDEFAULT;
+				return isSetState();
 			case FlowServicePackage.FLOW_REPORT__SINCE:
 				return SINCE_EDEFAULT == null ? since != null : !SINCE_EDEFAULT.equals(since);
 			case FlowServicePackage.FLOW_REPORT__MISSING:
@@ -431,7 +467,7 @@ public class FlowReportImpl extends MinimalEObjectImpl.Container implements Flow
 		result.append(", flowVersion: ");
 		result.append(flowVersion);
 		result.append(", state: ");
-		result.append(state);
+		if (stateESet) result.append(state); else result.append("<unset>");
 		result.append(", since: ");
 		result.append(since);
 		result.append(", missing: ");

@@ -333,7 +333,7 @@ public class FlowServicePackageImpl extends EPackageImpl implements FlowServiceP
 
 		// Initialize classes, features, and operations; add parameters
 		initEClass(deployResultEClass, DeployResult.class, "DeployResult", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
-		initEAttribute(getDeployResult_Accepted(), ecorePackage.getEBoolean(), "accepted", null, 1, 1, DeployResult.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getDeployResult_Accepted(), ecorePackage.getEBoolean(), "accepted", null, 1, 1, DeployResult.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getDeployResult_FeatureId(), ecorePackage.getEString(), "featureId", null, 0, 1, DeployResult.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getDeployResult_FeatureVersion(), ecorePackage.getEString(), "featureVersion", null, 0, 1, DeployResult.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getDeployResult_FlowIds(), ecorePackage.getEString(), "flowIds", null, 0, -1, DeployResult.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
@@ -342,7 +342,7 @@ public class FlowServicePackageImpl extends EPackageImpl implements FlowServiceP
 		initEClass(flowReportEClass, FlowReport.class, "FlowReport", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getFlowReport_FlowId(), ecorePackage.getEString(), "flowId", null, 1, 1, FlowReport.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getFlowReport_FlowVersion(), ecorePackage.getEString(), "flowVersion", null, 0, 1, FlowReport.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEAttribute(getFlowReport_State(), this.getFlowRunState(), "state", null, 1, 1, FlowReport.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getFlowReport_State(), this.getFlowRunState(), "state", null, 1, 1, FlowReport.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getFlowReport_Since(), ecorePackage.getEString(), "since", null, 0, 1, FlowReport.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getFlowReport_Missing(), ecorePackage.getEString(), "missing", null, 0, -1, FlowReport.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getFlowReport_Failure(), ecorePackage.getEString(), "failure", null, 0, 1, FlowReport.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);

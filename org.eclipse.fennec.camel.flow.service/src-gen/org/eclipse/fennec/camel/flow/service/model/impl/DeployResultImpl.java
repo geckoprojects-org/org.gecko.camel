@@ -68,6 +68,15 @@ public class DeployResultImpl extends MinimalEObjectImpl.Container implements De
 	protected boolean accepted = ACCEPTED_EDEFAULT;
 
 	/**
+	 * This is true if the Accepted attribute has been set.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	protected boolean acceptedESet;
+
+	/**
 	 * The default value of the '{@link #getFeatureId() <em>Feature Id</em>}' attribute.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -165,8 +174,35 @@ public class DeployResultImpl extends MinimalEObjectImpl.Container implements De
 	public void setAccepted(boolean newAccepted) {
 		boolean oldAccepted = accepted;
 		accepted = newAccepted;
+		boolean oldAcceptedESet = acceptedESet;
+		acceptedESet = true;
 		if (eNotificationRequired())
-			eNotify(new ENotificationImpl(this, Notification.SET, FlowServicePackage.DEPLOY_RESULT__ACCEPTED, oldAccepted, accepted));
+			eNotify(new ENotificationImpl(this, Notification.SET, FlowServicePackage.DEPLOY_RESULT__ACCEPTED, oldAccepted, accepted, !oldAcceptedESet));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void unsetAccepted() {
+		boolean oldAccepted = accepted;
+		boolean oldAcceptedESet = acceptedESet;
+		accepted = ACCEPTED_EDEFAULT;
+		acceptedESet = false;
+		if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.UNSET, FlowServicePackage.DEPLOY_RESULT__ACCEPTED, oldAccepted, ACCEPTED_EDEFAULT, oldAcceptedESet));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public boolean isSetAccepted() {
+		return acceptedESet;
 	}
 
 	/**
@@ -302,7 +338,7 @@ public class DeployResultImpl extends MinimalEObjectImpl.Container implements De
 	public void eUnset(int featureID) {
 		switch (featureID) {
 			case FlowServicePackage.DEPLOY_RESULT__ACCEPTED:
-				setAccepted(ACCEPTED_EDEFAULT);
+				unsetAccepted();
 				return;
 			case FlowServicePackage.DEPLOY_RESULT__FEATURE_ID:
 				setFeatureId(FEATURE_ID_EDEFAULT);
@@ -329,7 +365,7 @@ public class DeployResultImpl extends MinimalEObjectImpl.Container implements De
 	public boolean eIsSet(int featureID) {
 		switch (featureID) {
 			case FlowServicePackage.DEPLOY_RESULT__ACCEPTED:
-				return accepted != ACCEPTED_EDEFAULT;
+				return isSetAccepted();
 			case FlowServicePackage.DEPLOY_RESULT__FEATURE_ID:
 				return FEATURE_ID_EDEFAULT == null ? featureId != null : !FEATURE_ID_EDEFAULT.equals(featureId);
 			case FlowServicePackage.DEPLOY_RESULT__FEATURE_VERSION:
@@ -353,7 +389,7 @@ public class DeployResultImpl extends MinimalEObjectImpl.Container implements De
 
 		StringBuilder result = new StringBuilder(super.toString());
 		result.append(" (accepted: ");
-		result.append(accepted);
+		if (acceptedESet) result.append(accepted); else result.append("<unset>");
 		result.append(", featureId: ");
 		result.append(featureId);
 		result.append(", featureVersion: ");

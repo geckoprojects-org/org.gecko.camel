@@ -199,6 +199,7 @@ class ExecutorFeatureTest {
 	void withdraw_aFlowNotDeployed() {
 		DeployResult result = executor.withdraw("nothing");
 		assertFalse(result.isAccepted());
+		assertTrue(result.isSetAccepted(), "written in XMI although it is the default");
 		assertEquals(List.of("The flow nothing is not deployed"), result.getProblems());
 	}
 

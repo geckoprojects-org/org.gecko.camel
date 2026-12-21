@@ -97,9 +97,11 @@ public interface FlowReport extends EObject {
 	 * <!-- end-user-doc -->
 	 * @return the value of the '<em>State</em>' attribute.
 	 * @see org.eclipse.fennec.camel.flow.service.model.FlowRunState
+	 * @see #isSetState()
+	 * @see #unsetState()
 	 * @see #setState(FlowRunState)
 	 * @see org.eclipse.fennec.camel.flow.service.model.FlowServicePackage#getFlowReport_State()
-	 * @model required="true"
+	 * @model unsettable="true" required="true"
 	 * @generated
 	 */
 	FlowRunState getState();
@@ -110,10 +112,35 @@ public interface FlowReport extends EObject {
 	 * <!-- end-user-doc -->
 	 * @param value the new value of the '<em>State</em>' attribute.
 	 * @see org.eclipse.fennec.camel.flow.service.model.FlowRunState
+	 * @see #isSetState()
+	 * @see #unsetState()
 	 * @see #getState()
 	 * @generated
 	 */
 	void setState(FlowRunState value);
+
+	/**
+	 * Unsets the value of the '{@link org.eclipse.fennec.camel.flow.service.model.FlowReport#getState <em>State</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #isSetState()
+	 * @see #getState()
+	 * @see #setState(FlowRunState)
+	 * @generated
+	 */
+	void unsetState();
+
+	/**
+	 * Returns whether the value of the '{@link org.eclipse.fennec.camel.flow.service.model.FlowReport#getState <em>State</em>}' attribute is set.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return whether the value of the '<em>State</em>' attribute is set.
+	 * @see #unsetState()
+	 * @see #getState()
+	 * @see #setState(FlowRunState)
+	 * @generated
+	 */
+	boolean isSetState();
 
 	/**
 	 * Returns the value of the '<em><b>Since</b></em>' attribute.

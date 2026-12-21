@@ -50,9 +50,11 @@ public interface DeployResult extends EObject {
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @return the value of the '<em>Accepted</em>' attribute.
+	 * @see #isSetAccepted()
+	 * @see #unsetAccepted()
 	 * @see #setAccepted(boolean)
 	 * @see org.eclipse.fennec.camel.flow.service.model.FlowServicePackage#getDeployResult_Accepted()
-	 * @model required="true"
+	 * @model unsettable="true" required="true"
 	 * @generated
 	 */
 	boolean isAccepted();
@@ -62,10 +64,35 @@ public interface DeployResult extends EObject {
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @param value the new value of the '<em>Accepted</em>' attribute.
+	 * @see #isSetAccepted()
+	 * @see #unsetAccepted()
 	 * @see #isAccepted()
 	 * @generated
 	 */
 	void setAccepted(boolean value);
+
+	/**
+	 * Unsets the value of the '{@link org.eclipse.fennec.camel.flow.service.model.DeployResult#isAccepted <em>Accepted</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #isSetAccepted()
+	 * @see #isAccepted()
+	 * @see #setAccepted(boolean)
+	 * @generated
+	 */
+	void unsetAccepted();
+
+	/**
+	 * Returns whether the value of the '{@link org.eclipse.fennec.camel.flow.service.model.DeployResult#isAccepted <em>Accepted</em>}' attribute is set.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return whether the value of the '<em>Accepted</em>' attribute is set.
+	 * @see #unsetAccepted()
+	 * @see #isAccepted()
+	 * @see #setAccepted(boolean)
+	 * @generated
+	 */
+	boolean isSetAccepted();
 
 	/**
 	 * Returns the value of the '<em><b>Feature Id</b></em>' attribute.

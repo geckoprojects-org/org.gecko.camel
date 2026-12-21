@@ -15,6 +15,7 @@ package org.eclipse.fennec.camel.flow.service.internal;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Instant;
 import java.util.List;
@@ -33,6 +34,7 @@ class ReportsTest {
 	void notDeployedAndNotRunning_isUnknown() {
 		FlowReport report = Reports.of("x", null, null);
 		assertEquals(FlowRunState.UNKNOWN, report.getState());
+		assertTrue(report.isSetState(), "written in XMI although it is the default");
 		assertNull(report.getFlowVersion());
 	}
 

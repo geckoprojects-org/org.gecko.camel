@@ -409,7 +409,7 @@ tasks.register("camelflowDemo") {
 			await("ticker logs", { logs.contains("tick 1: hello from camelflow") })
 			def unknown = post("${service}/deploy", file("camelflow/ticker.xmi").text
 				.replace('id="ticker"', 'id="unknown"').replace('scheme="timer"', 'scheme="nosuch"'))
-			if (unknown.contains('accepted="true"') || !unknown.contains("scheme=nosuch")) {
+			if (!unknown.contains('accepted="false"') || !unknown.contains("scheme=nosuch")) {
 				throw new GradleException("CamelFlow demo: a flow the catalog cannot resolve was not refused:\n${unknown}")
 			}
 			steps << String.format("  %-44s %6d ms", "unknown component refused", ms())
