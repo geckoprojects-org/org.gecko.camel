@@ -1,7 +1,8 @@
 // The flow runner image and the container demo.
 //
 //   ./gradlew :org.eclipse.fennec.camel.flow.container:runnerImage    builds localhost/fennec-camel/flow-runner
-//   ./gradlew :org.eclipse.fennec.camel.flow.container:executorImage  the CamelFlow executor (runtime, no components)
+//   ./gradlew :org.eclipse.fennec.camel.flow.container:executorImage  the flow executor (runtime, no components, no DDSR)
+//   ./gradlew :org.eclipse.fennec.camel.flow.container:camelflowImage the CamelFlow executor (flow executor + DDSR service)
 //   ./gradlew :org.eclipse.fennec.camel.flow.container:releaseImage   the release (catalog + components), FROM scratch
 //   ./gradlew :org.eclipse.fennec.camel.flow.container:containerDemo  resolves the kafka round trip flow
 //       against the release catalog (resolver test), starts Redpanda, runs the flow's feature in the
@@ -205,124 +206,32 @@ tasks.register("containerDemo") {
 	}
 }
 
-// The executor container (standard mode, #35): the runner launches the base feature of the executor
-// (platform + Feature Runtime + deployer, written by the scanner), the executor's feature comes from
-// /feature/executor.json and is installed and updated in the running framework. The demo plays the
-// update states of the resolver test (executor-update-1..4: ticker; + persons; persons changed;
-// persons removed) and checks that ticker runs through all of them without a restart.
-def executorContainer = "fennec-executor-demo"
+// The images of an executor, on top of the runner, and the release they get as a volume:
+//   flow-executor       (container/Containerfile.executor) the runtime without components and without
+//                       DDSR: the bundles of executor-base in /base/repository; flows come as
+//                       /feature/executor.json. Tagged <project version> (e.g. 1.0.0-SNAPSHOT) and latest.
+//   camelflow-executor  (container/Containerfile.camelflow) FROM flow-executor: only what
+//                       executor-ddsr-base adds (CamelFlow service, RSA, Jakarta REST, Jetty 12); flows
+//                       come through the DDSR service CamelFlow. Same tags.
+//   camel-release       (container/Containerfile.release, FROM scratch) different from customer to
+//                       customer: the catalog and the artifacts of the catalog except the platform (Camel
+//                       components and their dependencies). Tagged <catalog name>-<catalog version>
+//                       (e.g. camel-4.18.4-1.0.0) and latest. An executor gets it as an image volume, the
+//                       subpaths repository and catalog at /repository (the deployer's) and /catalog (the
+//                       CamelFlow service's).
 def executorBaseFile = rootProject.layout.projectDirectory.file("org.eclipse.fennec.camel.catalog.scanner/generated/catalog/executor-base.json")
-def updatesDir = rootProject.layout.projectDirectory.dir("org.eclipse.fennec.camel.catalog.resolver/generated/flows")
-tasks.register("executorDemo") {
-	group = "container"
-	description = "Runs the executor container: base feature launched, the executor's feature installed and updated through the Feature Runtime"
-	dependsOn runnerImage, ":org.eclipse.fennec.camel.catalog.resolver:test"
-	outputs.upToDateWhen { false }
-	onlyIf {
-		if (!podmanAvailable()) {
-			logger.warn("Executor demo: Podman not found, skipped")
-			return false
-		}
-		return true
-	}
-	doLast {
-		def reportDir = layout.buildDirectory.dir("demo/executor").get().asFile
-		project.delete(reportDir)
-		def featureDir = new File(reportDir, "feature")
-		featureDir.mkdirs()
-		featureDir.setReadable(true, false)
-		featureDir.setExecutable(true, false)
-		def deploy = { int step ->
-			def next = new File(featureDir, "executor.json.next")
-			next.text = updatesDir.file("executor-update-${step}.json").asFile.text
-			next.setReadable(true, false)
-			Files.move(next.toPath(), new File(featureDir, "executor.json").toPath(),
-				java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE)
-		}
-		run(["podman", "rm", "-f", "-i", executorContainer], 60)
-		long start = System.nanoTime()
-		def started = run(["podman", "run", "-d", "--name", executorContainer,
-			"-e", "FEATURE_FILE=/base/feature.json",
-			"-v", "${executorBaseFile.asFile}:/base/feature.json:ro".toString(),
-			"-v", "${featureDir}:/feature:ro".toString(),
-			"-v", "${repositoryDir.asFile}:/repository:ro".toString(),
-			runnerImageName], 60)
-		if (started[0] != 0) {
-			throw new GradleException("Executor container did not start:\n" + started[1])
-		}
-		String logs = ""
-		def steps = []
-		def ms = { TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start) }
-		def awaitLog = { String what, String marker ->
-			long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(90)
-			while (System.nanoTime() < deadline) {
-				logs = run(["podman", "logs", executorContainer], 30)[1]
-				if (logs.contains(marker)) {
-					steps << String.format("  %-44s %6d ms", what, ms())
-					return
-				}
-				if (run(["podman", "container", "inspect", "-f", "{{.State.Running}}", executorContainer], 30)[1].trim() != "true") {
-					break
-				}
-				Thread.sleep(200)
-			}
-			new File(reportDir, "container.log").text = logs
-			throw new GradleException("Executor demo: ${what} not seen; log: ${new File(reportDir, 'container.log')}")
-		}
-		try {
-			awaitLog("base feature launched", "Started FeatureRuntime")
-			deploy(1)
-			awaitLog("1: ticker started", "Flow ticker 1.0.0 started")
-			deploy(2)
-			awaitLog("2: persons added", "Flow persons 1.0.0 started")
-			deploy(3)
-			awaitLog("3: persons replaced by 1.0.1", "Flow persons 1.0.1 started")
-			deploy(4)
-			awaitLog("4: persons removed", "update-test:1.0.4 updated")
-			Thread.sleep(1500)
-			logs = run(["podman", "logs", executorContainer], 30)[1]
-			def memory = run(["podman", "stats", "--no-stream", "--format", "{{.MemUsage}}", executorContainer], 30)[1].trim()
-			def tickerRestarts = logs.count("Flow ticker 1.0.0 stopped") + logs.count("Flow ticker 1.0.0 replaced")
-			def report = """Executor container ${runnerImageName} (base feature ${new groovy.json.JsonSlurper().parse(executorBaseFile.asFile).bundles.size()} bundles)
-${steps.join("\n")}
-  ticker stopped or replaced:                   ${tickerRestarts}
-  memory (podman stats):                        ${memory}
-"""
-			new File(reportDir, "demo-report.txt").text = report
-			new File(reportDir, "container.log").text = logs
-			logger.lifecycle(report)
-			if (tickerRestarts != 0) {
-				throw new GradleException("ticker was restarted by an update; log: ${new File(reportDir, 'container.log')}")
-			}
-		} finally {
-			run(["podman", "rm", "-f", "-i", executorContainer], 60)
-		}
-	}
-}
-
-// The DDSR service CamelFlow (org.eclipse.fennec.camel.flow.service): the executor container launched
-// with executor-ddsr-base.json announces CamelFlow to the DDSR broker of the ddsr gate; the demo finds
-// it there, deploys camelflow/ticker.xmi (timer -> setBody -> log) over REST, reads its status until it
-// runs, and withdraws it again.
-def camelflowContainer = "fennec-camelflow-demo"
 def camelflowBaseFile = rootProject.layout.projectDirectory.file("org.eclipse.fennec.camel.catalog.scanner/generated/catalog/executor-ddsr-base.json")
 def camelflowCatalogFile = rootProject.layout.projectDirectory.file("org.eclipse.fennec.camel.catalog.scanner/generated/catalog/camel-4.18.4.catalog")
-def camelflowPort = 9096
-
-// The CamelFlow executor image (container/Containerfile.executor): the runtime without components, i.e.
-// the runner with the bundles of executor-ddsr-base (platform, Feature Runtime, deployer, CamelFlow
-// service, RSA) in /base/repository; tagged <project version> (e.g. 1.0.0-SNAPSHOT) and latest. The
-// release image (container/Containerfile.release, FROM scratch), different from customer to customer:
-// the catalog and what features are made of, the artifacts of the catalog except the platform (Camel
-// components and their dependencies); tagged <catalog name>-<catalog version> (e.g. camel-4.18.4-1.0.0)
-// and latest. The executor gets the release as an image volume, the subpaths repository and catalog at
-// /repository (the deployer's) and /catalog (the CamelFlow service's).
 def releaseImageRepository = "localhost/fennec-camel/camel-release"
 def releaseImageLatest = "${releaseImageRepository}:latest".toString()
-def executorImageRepository = "localhost/fennec-camel/camelflow-executor"
+def executorImageRepository = "localhost/fennec-camel/flow-executor"
 def executorImageLatest = "${executorImageRepository}:latest".toString()
+def camelflowImageRepository = "localhost/fennec-camel/camelflow-executor"
+def camelflowImageLatest = "${camelflowImageRepository}:latest".toString()
 def imagesDir = layout.buildDirectory.dir("images")
 def projectVersion = "${bnd.get('base-version')}-SNAPSHOT".toString()
+// the release image as a named volume (podman image volume), as a tester mounts it
+def releaseVolume = "fennec-camel-release"
 
 def buildImage = { File context, String containerfile, List<String> tags, List<String> extra ->
 	Files.copy(file("container/${containerfile}").toPath(), new File(context, containerfile).toPath())
@@ -339,6 +248,13 @@ def buildImage = { File context, String containerfile, List<String> tags, List<S
 def gavPath = { String id ->
 	def parts = id.split(":")
 	return "${parts[0].replace('.', '/')}/${parts[1]}/${parts[2]}/${parts[1]}-${parts[2]}.jar".toString()
+}
+// the runtime a base feature launches: its bundles and the framework its launch-framework extension names
+def runtimeOf = { File baseFeature ->
+	def feature = new JsonSlurper().parse(baseFeature)
+	def runtime = new TreeSet<String>(feature.bundles.collect { gavPath(it.id) })
+	feature.extensions?."launch-framework"?.artifacts?.each { runtime << gavPath(it.id) }
+	return runtime
 }
 // copies the jars at the given paths of the scanner repository into a repository of an image; their size
 def copyJars = { Collection<String> paths, File repository ->
@@ -400,11 +316,11 @@ def releaseImage = tasks.register("releaseImage") {
 
 def executorImage = tasks.register("executorImage") {
 	group = "container"
-	description = "Builds the CamelFlow executor image ${executorImageRepository} (runner + the bundles of executor-ddsr-base; the release comes as a volume)"
-	dependsOn runnerImage
+	description = "Builds the flow executor image ${executorImageRepository} (runner + the bundles of executor-base, no DDSR)"
+	dependsOn runnerImage, ":org.eclipse.fennec.camel.catalog.scanner:scan"
 	onlyIf {
 		if (!podmanAvailable()) {
-			logger.warn("Executor image: Podman not found, image not built")
+			logger.warn("Flow executor image: Podman not found, image not built")
 			return false
 		}
 		return true
@@ -414,31 +330,155 @@ def executorImage = tasks.register("executorImage") {
 		project.delete(context)
 		def baseDir = new File(context, "base")
 		baseDir.mkdirs()
-		Files.copy(camelflowBaseFile.asFile.toPath(), new File(baseDir, camelflowBaseFile.asFile.name).toPath())
-		// the runtime the launcher starts: the bundles of the base feature and the framework its
-		// launch-framework extension names
-		def base = new JsonSlurper().parse(camelflowBaseFile.asFile)
-		def runtime = new TreeSet<String>(base.bundles.collect { gavPath(it.id) })
-		base.extensions?."launch-framework"?.artifacts?.each { runtime << gavPath(it.id) }
-		def jars = copyJars(runtime, new File(baseDir, "repository"))
+		Files.copy(executorBaseFile.asFile.toPath(), new File(baseDir, executorBaseFile.asFile.name).toPath())
+		def jars = copyJars(runtimeOf(executorBaseFile.asFile), new File(baseDir, "repository"))
 		Files.copy(file("container/executor-entrypoint.sh").toPath(), new File(context, "executor-entrypoint.sh").toPath())
 		new File(context, "executor-entrypoint.sh").setExecutable(true, false)
 		def tag = "${executorImageRepository}:${projectVersion}".toString()
 		def size = buildImage(context, "Containerfile.executor", [tag, executorImageLatest],
 			["--build-arg", "RUNNER=${runnerImageName}".toString()])
-		logger.lifecycle("CamelFlow executor image ${tag} (also latest): ${size}; runtime: ${jars}")
+		logger.lifecycle("Flow executor image ${tag} (also latest): ${size}; runtime: ${jars}")
 	}
 }
-// the base feature comes from the scanner
-executorImage.configure { dependsOn ":org.eclipse.fennec.camel.catalog.scanner:scan" }
 
-// the release image as a named volume (podman image volume), as a tester mounts it
-def releaseVolume = "fennec-camel-release"
+def camelflowImage = tasks.register("camelflowImage") {
+	group = "container"
+	description = "Builds the CamelFlow executor image ${camelflowImageRepository} (flow executor + what executor-ddsr-base adds)"
+	dependsOn executorImage
+	onlyIf {
+		if (!podmanAvailable()) {
+			logger.warn("CamelFlow executor image: Podman not found, image not built")
+			return false
+		}
+		return true
+	}
+	doLast {
+		def context = imagesDir.get().dir("camelflow").asFile
+		project.delete(context)
+		def baseDir = new File(context, "base")
+		baseDir.mkdirs()
+		Files.copy(camelflowBaseFile.asFile.toPath(), new File(baseDir, camelflowBaseFile.asFile.name).toPath())
+		// only what the flow executor image does not have yet
+		def added = runtimeOf(camelflowBaseFile.asFile)
+		added.removeAll(runtimeOf(executorBaseFile.asFile))
+		def jars = copyJars(added, new File(baseDir, "repository"))
+		def tag = "${camelflowImageRepository}:${projectVersion}".toString()
+		def size = buildImage(context, "Containerfile.camelflow", [tag, camelflowImageLatest],
+			["--build-arg", "EXECUTOR=${executorImageLatest}".toString()])
+		logger.lifecycle("CamelFlow executor image ${tag} (also latest): ${size}; added to the flow executor: ${jars}")
+	}
+}
+
+// The executor container (standard mode, #35): the flow executor image launches the base feature of the
+// executor (platform + Feature Runtime + deployer, written by the scanner), the executor's feature comes
+// from /feature/executor.json and is installed from the release (image volume) and updated in the
+// running framework. The demo plays the
+// update states of the resolver test (executor-update-1..4: ticker; + persons; persons changed;
+// persons removed) and checks that ticker runs through all of them without a restart.
+def executorContainer = "fennec-executor-demo"
+def updatesDir = rootProject.layout.projectDirectory.dir("org.eclipse.fennec.camel.catalog.resolver/generated/flows")
+tasks.register("executorDemo") {
+	group = "container"
+	description = "Runs the flow executor image with the release image as a volume: the executor's feature installed and updated through the Feature Runtime"
+	dependsOn executorImage, releaseImage, ":org.eclipse.fennec.camel.catalog.resolver:test"
+	outputs.upToDateWhen { false }
+	onlyIf {
+		if (!podmanAvailable()) {
+			logger.warn("Executor demo: Podman not found, skipped")
+			return false
+		}
+		return true
+	}
+	doLast {
+		def reportDir = layout.buildDirectory.dir("demo/executor").get().asFile
+		project.delete(reportDir)
+		def featureDir = new File(reportDir, "feature")
+		featureDir.mkdirs()
+		featureDir.setReadable(true, false)
+		featureDir.setExecutable(true, false)
+		def deploy = { int step ->
+			def next = new File(featureDir, "executor.json.next")
+			next.text = updatesDir.file("executor-update-${step}.json").asFile.text
+			next.setReadable(true, false)
+			Files.move(next.toPath(), new File(featureDir, "executor.json").toPath(),
+				java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE)
+		}
+		run(["podman", "rm", "-f", "-i", executorContainer], 60)
+		run(["podman", "volume", "rm", "-f", releaseVolume], 60)
+		def volume = run(["podman", "volume", "create", "--driver", "image", "--opt", "image=${releaseImageLatest}".toString(), releaseVolume], 60)
+		if (volume[0] != 0) {
+			throw new GradleException("Release volume not created:\n" + volume[1])
+		}
+		long start = System.nanoTime()
+		def started = run(["podman", "run", "-d", "--name", executorContainer,
+			"-v", "${featureDir}:/feature:ro".toString(),
+			"--mount", "type=volume,src=${releaseVolume},dst=/repository,subpath=repository,ro".toString(),
+			executorImageLatest], 60)
+		if (started[0] != 0) {
+			throw new GradleException("Executor container did not start:\n" + started[1])
+		}
+		String logs = ""
+		def steps = []
+		def ms = { TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start) }
+		def awaitLog = { String what, String marker ->
+			long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(90)
+			while (System.nanoTime() < deadline) {
+				logs = run(["podman", "logs", executorContainer], 30)[1]
+				if (logs.contains(marker)) {
+					steps << String.format("  %-44s %6d ms", what, ms())
+					return
+				}
+				if (run(["podman", "container", "inspect", "-f", "{{.State.Running}}", executorContainer], 30)[1].trim() != "true") {
+					break
+				}
+				Thread.sleep(200)
+			}
+			new File(reportDir, "container.log").text = logs
+			throw new GradleException("Executor demo: ${what} not seen; log: ${new File(reportDir, 'container.log')}")
+		}
+		try {
+			awaitLog("base feature launched", "Started FeatureRuntime")
+			deploy(1)
+			awaitLog("1: ticker started", "Flow ticker 1.0.0 started")
+			deploy(2)
+			awaitLog("2: persons added", "Flow persons 1.0.0 started")
+			deploy(3)
+			awaitLog("3: persons replaced by 1.0.1", "Flow persons 1.0.1 started")
+			deploy(4)
+			awaitLog("4: persons removed", "update-test:1.0.4 updated")
+			Thread.sleep(1500)
+			logs = run(["podman", "logs", executorContainer], 30)[1]
+			def memory = run(["podman", "stats", "--no-stream", "--format", "{{.MemUsage}}", executorContainer], 30)[1].trim()
+			def tickerRestarts = logs.count("Flow ticker 1.0.0 stopped") + logs.count("Flow ticker 1.0.0 replaced")
+			def report = """Executor container ${executorImageLatest} (base feature ${new groovy.json.JsonSlurper().parse(executorBaseFile.asFile).bundles.size()} bundles)
+${steps.join("\n")}
+  ticker stopped or replaced:                   ${tickerRestarts}
+  memory (podman stats):                        ${memory}
+"""
+			new File(reportDir, "demo-report.txt").text = report
+			new File(reportDir, "container.log").text = logs
+			logger.lifecycle(report)
+			if (tickerRestarts != 0) {
+				throw new GradleException("ticker was restarted by an update; log: ${new File(reportDir, 'container.log')}")
+			}
+		} finally {
+			run(["podman", "rm", "-f", "-i", executorContainer], 60)
+			run(["podman", "volume", "rm", "-f", releaseVolume], 60)
+		}
+	}
+}
+
+// The DDSR service CamelFlow (org.eclipse.fennec.camel.flow.service): the executor container launched
+// with executor-ddsr-base.json announces CamelFlow to the DDSR broker of the ddsr gate; the demo finds
+// it there, deploys camelflow/ticker.xmi (timer -> setBody -> log) over REST, reads its status until it
+// runs, and withdraws it again.
+def camelflowContainer = "fennec-camelflow-demo"
+def camelflowPort = 9096
 
 tasks.register("camelflowDemo") {
 	group = "container"
 	description = "Runs the CamelFlow executor image with the release image as a volume: deploy, status and withdraw of a flow through the DDSR broker"
-	dependsOn executorImage, releaseImage, ":org.eclipse.fennec.camel.adapter.ddsr:ddsrBrokerStart"
+	dependsOn camelflowImage, releaseImage, ":org.eclipse.fennec.camel.adapter.ddsr:ddsrBrokerStart"
 	finalizedBy ":org.eclipse.fennec.camel.adapter.ddsr:ddsrBrokerStop"
 	outputs.upToDateWhen { false }
 	onlyIf {
@@ -478,7 +518,7 @@ tasks.register("camelflowDemo") {
 		def started = run(["podman", "run", "-d", "--name", camelflowContainer, "--network", "host",
 			"--mount", "type=volume,src=${releaseVolume},dst=/repository,subpath=repository,ro".toString(),
 			"--mount", "type=volume,src=${releaseVolume},dst=/catalog,subpath=catalog,ro".toString(),
-			executorImageLatest,
+			camelflowImageLatest,
 			"-v", "ddsr.url=${broker}".toString(), "-v", "executor.id=demo", "-v", "camelflow.port=${camelflowPort}".toString()], 60)
 		if (started[0] != 0) {
 			throw new GradleException("CamelFlow container did not start:\n" + started[1])
@@ -535,7 +575,7 @@ tasks.register("camelflowDemo") {
 			}
 			await("ticker stopped, feature removed", { logs.contains("Flow ticker 1.0.0 stopped") && logs.contains("is gone") })
 			def memory = run(["podman", "stats", "--no-stream", "--format", "{{.MemUsage}}", camelflowContainer], 30)[1].trim()
-			def report = """CamelFlow container ${executorImageLatest} (base feature ${new JsonSlurper().parse(camelflowBaseFile.asFile).bundles.size()} bundles), service ${service}
+			def report = """CamelFlow container ${camelflowImageLatest} (base feature ${new JsonSlurper().parse(camelflowBaseFile.asFile).bundles.size()} bundles), service ${service}
 ${steps.join("\n")}
   memory (podman stats):                        ${memory}
 """

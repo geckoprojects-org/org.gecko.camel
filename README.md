@@ -56,9 +56,10 @@ Flow (XMI)  --resolver-->  feature.json (bundles + the flow as configuration)
   `/feature/executor.json` with a new version (`org.geckoprojects.camel.executor:<executor.id>:1.0.<n>`)
   for the deployer; a flow the catalog cannot resolve is refused with the reason, and the feature stays.
   The state comes from the executor's `FlowStatus` services. Variables: `ddsr.url` (required),
-  `executor.id`, `camelflow.port`, `camelflow.host` (`camelflowDemo`). Images for testers: the
-  executor (`camelflow-executor`, the runtime without components) and the release (`camel-release`,
-  `FROM scratch`: catalog + components, mounted as an image volume), see
+  `executor.id`, `camelflow.port`, `camelflow.host` (`camelflowDemo`). Images: `flow-executor`
+  (the runtime without components and without DDSR, 43 bundles), `camelflow-executor` on top of it
+  (+ the DDSR service, 94 bundles) and the release (`camel-release`, `FROM scratch`: catalog +
+  components, mounted as an image volume), see
   [the container project](org.eclipse.fennec.camel.flow.container/README.md).
 - **Models**: a flow carries EMF objects with the data format `emf` (XMI or EMF binary). The
   property `nsURI` of the data format reference names the model; the model bundle is then a
@@ -167,11 +168,11 @@ nowhere yet, in `cnf/local`: nslm, and osgitech.rest.client/.sse 1.3.0-SNAPSHOT 
 ./gradlew :org.eclipse.fennec.camel.flow.container:containerDemo -PdemoFlow=person-messaging
 # a contract read from a DDSR broker (Podman, localhost:28887)
 ./gradlew :org.eclipse.fennec.camel.flow.container:containerDemo -PdemoFlow=contract-lookup
-# the executor container: base feature launched, the executor's feature installed and updated 4 times
+# flow-executor with the release as an image volume: the executor's feature installed and updated 4 times
 ./gradlew :org.eclipse.fennec.camel.flow.container:executorDemo
-# the images for testers: CamelFlow executor (runtime) and release (catalog + components)
-./gradlew :org.eclipse.fennec.camel.flow.container:executorImage :org.eclipse.fennec.camel.flow.container:releaseImage
-# both images, the release as an image volume: deploy, status, withdraw through the broker
+# the images: flow-executor (vanilla), camelflow-executor (on top, DDSR service) and the release
+./gradlew :org.eclipse.fennec.camel.flow.container:camelflowImage :org.eclipse.fennec.camel.flow.container:releaseImage
+# camelflow-executor with the release as an image volume: deploy, status, withdraw through the broker
 ./gradlew :org.eclipse.fennec.camel.flow.container:camelflowDemo
                                                   # persons over OSGi Messaging (in memory) -> vCards -> next channel
 ```

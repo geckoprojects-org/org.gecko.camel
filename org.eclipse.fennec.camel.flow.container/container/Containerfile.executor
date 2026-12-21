@@ -10,23 +10,24 @@
 # Contributors:
 #     Mark Hoffmann - initial API and implementation
 
-# The CamelFlow executor: the runtime without components. The flow runner launches executor-ddsr-base.json
-# (platform, Feature Runtime, deployer, CamelFlow service, RSA) from the bundles built in. The release,
-# different from customer to customer, comes from the release image (Containerfile.release) as an image
-# volume, its two parts mounted with subpath:
+# The flow executor (vanilla): the runtime without components and without DDSR. The flow runner
+# launches executor-base.json (platform, Feature Runtime, deployer, executor) from the bundles built in;
+# the deployer installs /feature/executor.json from /repository and follows its changes.
 #   /base/repository  the bundles of the runtime (FEATURE_REPOSITORY, the launcher's repository)
-#   /base             executor-ddsr-base.json, the default FEATURE_FILE (-e FEATURE_FILE=... for another)
-#   /repository       subpath repository of the release: the Camel components and their dependencies,
-#                     from which the deployer installs the executor's feature (or any Maven repository)
-#   /catalog          subpath catalog of the release (or any directory with exactly one *.catalog)
-#   /feature          written by the service (executor.json, flows), owned by the container user
+#   /base             executor-base.json, the default FEATURE_FILE (-e FEATURE_FILE=... for another)
+#   /repository       the Camel components and their dependencies: subpath repository of the release
+#                     image volume (Containerfile.release), or any Maven repository
+#   /feature          executor.json (and variables.json) of the executor, owned by the container user
+# camelflow-executor (Containerfile.camelflow) builds on this image.
 ARG RUNNER=localhost/fennec-camel/flow-runner:latest
 FROM ${RUNNER}
 USER root
 COPY base /base
 COPY executor-entrypoint.sh /app/
 RUN mkdir -p /feature && chown osgi:osgi /feature
-ENV FEATURE_FILE=/base/executor-ddsr-base.json
-ENV FEATURE_REPOSITORY=/base/repository
+ENV FEATURE_FILE=/base/executor-base.json \
+	FEATURE_REPOSITORY=/base/repository \
+	EXECUTOR_NEEDS=/repository \
+	EXECUTOR_ARGS=
 USER osgi
 ENTRYPOINT ["/app/executor-entrypoint.sh"]
