@@ -1,12 +1,13 @@
 // The publishing pipeline. GitHub Actions (.github/workflows/build.yml) builds and runs every
-// test, including the OSGi integration tests; Jenkins waits for that run, builds and publishes:
+// test, including the OSGi integration tests; Jenkins waits for that run of the same commit and
+// then only builds the bundles it publishes, without running the tests a second time:
 //
 // Taken from geckoprojects-org/org.gecko.messaging, with this repository's branches:
 //
-//   any other branch  build
-//   snapshot          build, release 1.0.0-SNAPSHOT bundles to the DIM Nexus (dim-snapshot)
+//   any other branch  nothing beyond the gate (GitHub Actions has built and tested it)
+//   snapshot          release 1.0.0-SNAPSHOT bundles to the DIM Nexus (dim-snapshot)
 //                     and the Portal's snapshot repository
-//   main              build, test, release bare-version bundles to the DIM Nexus (dim-release)
+//   main              release bare-version bundles to the DIM Nexus (dim-release)
 //                     and, signed, into dist/bundles, which bnd's sonatype-upload.sh hands to the
 //                     Sonatype Central Portal as one deployment
 //
@@ -73,7 +74,9 @@ def publish() {
             error("bnd would release to '${repos}' - expected ${expected.join(' and ')}. DO_RELEASE or GPG_PASSPHRASE did not reach bnd, or maven-central is off (cnf/ext/release.bnd, the fennec library's releng/central.bnd).")
         }
         sh 'rm -rf dist'
-        sh './gradlew clean build release $COMMON_ARGS'
+        // release builds the bundles; bnd's release does not depend on the tests, which GitHub
+        // Actions ran for this very commit (Wait for GitHub CI)
+        sh './gradlew clean release $COMMON_ARGS'
         if (release) {
             centralUpload()
         }
@@ -158,17 +161,6 @@ pipeline {
                 // Projects removed from git leave their ignored bin/ and generated/ folders
                 // behind, and the bnd workspace plugin takes every root folder for a project.
                 sh 'git clean -ffdx -e .m2'
-            }
-        }
-
-        // Compiles and assembles the bundles and runs the plain JUnit and OSGi tests.
-        stage('Build') {
-            when {
-                not { anyOf { branch 'snapshot'; branch 'main' } }
-            }
-            steps {
-                echo "Building ${env.BRANCH_NAME}"
-                sh './gradlew clean build $COMMON_ARGS'
             }
         }
 
