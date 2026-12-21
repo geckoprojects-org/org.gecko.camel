@@ -1,6 +1,8 @@
 // The flow runner image and the container demo.
 //
 //   ./gradlew :org.eclipse.fennec.camel.flow.container:runnerImage    builds localhost/fennec-camel/flow-runner
+//   ./gradlew :org.eclipse.fennec.camel.flow.container:executorImage  the CamelFlow executor (runtime, no components)
+//   ./gradlew :org.eclipse.fennec.camel.flow.container:releaseImage   the release (catalog + components), FROM scratch
 //   ./gradlew :org.eclipse.fennec.camel.flow.container:containerDemo  resolves the kafka round trip flow
 //       against the release catalog (resolver test), starts Redpanda, runs the flow's feature in the
 //       runner and checks that the flow produces and consumes; reports startup time and memory.
@@ -307,10 +309,136 @@ def camelflowBaseFile = rootProject.layout.projectDirectory.file("org.eclipse.fe
 def camelflowCatalogFile = rootProject.layout.projectDirectory.file("org.eclipse.fennec.camel.catalog.scanner/generated/catalog/camel-4.18.4.catalog")
 def camelflowPort = 9096
 
+// The CamelFlow executor image (container/Containerfile.executor): the runtime without components, i.e.
+// the runner with the bundles of executor-ddsr-base (platform, Feature Runtime, deployer, CamelFlow
+// service, RSA) in /base/repository; tagged <project version> (e.g. 1.0.0-SNAPSHOT) and latest. The
+// release image (container/Containerfile.release, FROM scratch), different from customer to customer:
+// the catalog and what features are made of, the artifacts of the catalog except the platform (Camel
+// components and their dependencies); tagged <catalog name>-<catalog version> (e.g. camel-4.18.4-1.0.0)
+// and latest. The executor gets the release as an image volume, the subpaths repository and catalog at
+// /repository (the deployer's) and /catalog (the CamelFlow service's).
+def releaseImageRepository = "localhost/fennec-camel/camel-release"
+def releaseImageLatest = "${releaseImageRepository}:latest".toString()
+def executorImageRepository = "localhost/fennec-camel/camelflow-executor"
+def executorImageLatest = "${executorImageRepository}:latest".toString()
+def imagesDir = layout.buildDirectory.dir("images")
+def projectVersion = "${bnd.get('base-version')}-SNAPSHOT".toString()
+
+def buildImage = { File context, String containerfile, List<String> tags, List<String> extra ->
+	Files.copy(file("container/${containerfile}").toPath(), new File(context, containerfile).toPath())
+	def command = ["podman", "build", "-q"]
+	tags.each { command += ["-t", it] }
+	def built = run(command + extra + ["-f", "${context}/${containerfile}".toString(), context.path], 600)
+	if (built[0] != 0) {
+		throw new GradleException("Image build failed:\n" + built[1])
+	}
+	def size = run(["podman", "image", "inspect", "-f", "{{.Size}}", tags[0]], 30)[1].trim()
+	return size.isLong() ? ((long) (size.toLong() / 1000 / 1000)) + " MB" : size
+}
+
+def gavPath = { String id ->
+	def parts = id.split(":")
+	return "${parts[0].replace('.', '/')}/${parts[1]}/${parts[2]}/${parts[1]}-${parts[2]}.jar".toString()
+}
+// copies the jars at the given paths of the scanner repository into a repository of an image; their size
+def copyJars = { Collection<String> paths, File repository ->
+	long bytes = 0
+	paths.each { path ->
+		def source = repositoryDir.file(path).asFile
+		if (!source.isFile()) {
+			throw new GradleException("Not in the catalog repository: ${source} (run the scanner's scan)")
+		}
+		def target = new File(repository, path)
+		target.parentFile.mkdirs()
+		Files.copy(source.toPath(), target.toPath())
+		bytes += source.length()
+	}
+	return "${paths.size()} jars, ${(long) (bytes / 1024 / 1024)} MB".toString()
+}
+
+def releaseImage = tasks.register("releaseImage") {
+	group = "container"
+	description = "Builds the release image ${releaseImageRepository} (catalog + components and their dependencies, FROM scratch)"
+	dependsOn ":org.eclipse.fennec.camel.catalog.scanner:scan"
+	onlyIf {
+		if (!podmanAvailable()) {
+			logger.warn("Release image: Podman not found, image not built")
+			return false
+		}
+		return true
+	}
+	doLast {
+		def context = imagesDir.get().dir("release").asFile
+		project.delete(context)
+		def repository = new File(context, "repository")
+		def catalogDir = new File(context, "catalog")
+		[repository, catalogDir].each { it.mkdirs() }
+		def catalogText = camelflowCatalogFile.asFile.text
+		def header = (catalogText =~ /<catalog:Catalog [^>]*>/)
+		if (!header.find()) {
+			throw new GradleException("No catalog in ${camelflowCatalogFile.asFile}")
+		}
+		def catalogName = (header.group() =~ / name="([^"]+)"/)
+		def catalogVersion = (header.group() =~ / version="([^"]+)"/)
+		if (!catalogName.find() || !catalogVersion.find()) {
+			throw new GradleException("No catalog name or version in ${camelflowCatalogFile.asFile}")
+		}
+		// what features are made of: the artifacts of the catalog except the platform (in the executor image)
+		def needed = new TreeSet<String>()
+		(catalogText =~ /<artifacts [^>]*>/).each { String artifact ->
+			if (!artifact.contains(' origin="platform"')) {
+				needed << (artifact =~ / location="([^"]+)"/)[0][1]
+			}
+		}
+		def jars = copyJars(needed, repository)
+		Files.copy(camelflowCatalogFile.asFile.toPath(), new File(catalogDir, camelflowCatalogFile.asFile.name).toPath())
+		def tag = "${releaseImageRepository}:${catalogName.group(1)}-${catalogVersion.group(1)}".toString()
+		def size = buildImage(context, "Containerfile.release", [tag, releaseImageLatest], [])
+		logger.lifecycle("Release image ${tag} (also latest): ${size}; components and their dependencies: ${jars}")
+	}
+}
+
+def executorImage = tasks.register("executorImage") {
+	group = "container"
+	description = "Builds the CamelFlow executor image ${executorImageRepository} (runner + the bundles of executor-ddsr-base; the release comes as a volume)"
+	dependsOn runnerImage
+	onlyIf {
+		if (!podmanAvailable()) {
+			logger.warn("Executor image: Podman not found, image not built")
+			return false
+		}
+		return true
+	}
+	doLast {
+		def context = imagesDir.get().dir("executor").asFile
+		project.delete(context)
+		def baseDir = new File(context, "base")
+		baseDir.mkdirs()
+		Files.copy(camelflowBaseFile.asFile.toPath(), new File(baseDir, camelflowBaseFile.asFile.name).toPath())
+		// the runtime the launcher starts: the bundles of the base feature and the framework its
+		// launch-framework extension names
+		def base = new JsonSlurper().parse(camelflowBaseFile.asFile)
+		def runtime = new TreeSet<String>(base.bundles.collect { gavPath(it.id) })
+		base.extensions?."launch-framework"?.artifacts?.each { runtime << gavPath(it.id) }
+		def jars = copyJars(runtime, new File(baseDir, "repository"))
+		Files.copy(file("container/executor-entrypoint.sh").toPath(), new File(context, "executor-entrypoint.sh").toPath())
+		new File(context, "executor-entrypoint.sh").setExecutable(true, false)
+		def tag = "${executorImageRepository}:${projectVersion}".toString()
+		def size = buildImage(context, "Containerfile.executor", [tag, executorImageLatest],
+			["--build-arg", "RUNNER=${runnerImageName}".toString()])
+		logger.lifecycle("CamelFlow executor image ${tag} (also latest): ${size}; runtime: ${jars}")
+	}
+}
+// the base feature comes from the scanner
+executorImage.configure { dependsOn ":org.eclipse.fennec.camel.catalog.scanner:scan" }
+
+// the release image as a named volume (podman image volume), as a tester mounts it
+def releaseVolume = "fennec-camel-release"
+
 tasks.register("camelflowDemo") {
 	group = "container"
-	description = "Runs the executor container serving the DDSR service CamelFlow: deploy, status and withdraw of a flow through the DDSR broker"
-	dependsOn runnerImage, ":org.eclipse.fennec.camel.adapter.ddsr:ddsrBrokerStart"
+	description = "Runs the CamelFlow executor image with the release image as a volume: deploy, status and withdraw of a flow through the DDSR broker"
+	dependsOn executorImage, releaseImage, ":org.eclipse.fennec.camel.adapter.ddsr:ddsrBrokerStart"
 	finalizedBy ":org.eclipse.fennec.camel.adapter.ddsr:ddsrBrokerStop"
 	outputs.upToDateWhen { false }
 	onlyIf {
@@ -323,17 +451,7 @@ tasks.register("camelflowDemo") {
 	doLast {
 		def reportDir = layout.buildDirectory.dir("demo/camelflow").get().asFile
 		project.delete(reportDir)
-		def featureDir = new File(reportDir, "feature")
-		def catalogDir = new File(reportDir, "catalog")
-		[featureDir, catalogDir].each { d ->
-			d.mkdirs()
-			d.setReadable(true, false)
-			d.setWritable(true, false)
-			d.setExecutable(true, false)
-		}
-		def catalogCopy = new File(catalogDir, camelflowCatalogFile.asFile.name)
-		Files.copy(camelflowCatalogFile.asFile.toPath(), catalogCopy.toPath())
-		catalogCopy.setReadable(true, false)
+		reportDir.mkdirs()
 		def broker = "http://localhost:28887/ddsr/rest"
 		def http = java.net.http.HttpClient.newHttpClient()
 		def post = { String url, String body ->
@@ -350,19 +468,17 @@ tasks.register("camelflowDemo") {
 		}
 		run(["podman", "rm", "-f", "-i", camelflowContainer], 60)
 		long start = System.nanoTime()
-		// the service writes /feature: as the user of this build, so that the files stay its own
-		def uid = run(["id", "-u"], 10)[1].trim()
-		def gid = run(["id", "-g"], 10)[1].trim()
+		// the release image as a volume, its repository at /repository and its catalog at /catalog; base
+		// feature and /feature (of the container user) built in
+		run(["podman", "volume", "rm", "-f", releaseVolume], 60)
+		def volume = run(["podman", "volume", "create", "--driver", "image", "--opt", "image=${releaseImageLatest}".toString(), releaseVolume], 60)
+		if (volume[0] != 0) {
+			throw new GradleException("Release volume not created:\n" + volume[1])
+		}
 		def started = run(["podman", "run", "-d", "--name", camelflowContainer, "--network", "host",
-			"--userns=keep-id", "--user", "${uid}:${gid}".toString(),
-			"-e", "FEATURE_FILE=/base/feature.json",
-			"-v", "${camelflowBaseFile.asFile}:/base/feature.json:ro".toString(),
-			"-v", "${featureDir}:/feature".toString(),
-			"-v", "${catalogDir}:/catalog:ro".toString(),
-			"-v", "${repositoryDir.asFile}:/repository:ro".toString(),
-			runnerImageName,
-			// the default HTTP service stays off: the RSA provider role starts its own on camelflow.port
-			"-l", "org.osgi.service.http.port=-1",
+			"--mount", "type=volume,src=${releaseVolume},dst=/repository,subpath=repository,ro".toString(),
+			"--mount", "type=volume,src=${releaseVolume},dst=/catalog,subpath=catalog,ro".toString(),
+			executorImageLatest,
 			"-v", "ddsr.url=${broker}".toString(), "-v", "executor.id=demo", "-v", "camelflow.port=${camelflowPort}".toString()], 60)
 		if (started[0] != 0) {
 			throw new GradleException("CamelFlow container did not start:\n" + started[1])
@@ -419,7 +535,7 @@ tasks.register("camelflowDemo") {
 			}
 			await("ticker stopped, feature removed", { logs.contains("Flow ticker 1.0.0 stopped") && logs.contains("is gone") })
 			def memory = run(["podman", "stats", "--no-stream", "--format", "{{.MemUsage}}", camelflowContainer], 30)[1].trim()
-			def report = """CamelFlow container ${runnerImageName} (base feature ${new JsonSlurper().parse(camelflowBaseFile.asFile).bundles.size()} bundles), service ${service}
+			def report = """CamelFlow container ${executorImageLatest} (base feature ${new JsonSlurper().parse(camelflowBaseFile.asFile).bundles.size()} bundles), service ${service}
 ${steps.join("\n")}
   memory (podman stats):                        ${memory}
 """
@@ -428,6 +544,7 @@ ${steps.join("\n")}
 			logger.lifecycle(report)
 		} finally {
 			run(["podman", "rm", "-f", "-i", camelflowContainer], 60)
+			run(["podman", "volume", "rm", "-f", releaseVolume], 60)
 		}
 	}
 }
